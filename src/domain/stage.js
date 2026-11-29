@@ -114,6 +114,7 @@ export function stageDomain(ctx) {
         links: (p.links || []).map((l) => l.url || l).filter((u) => /^https:\/\//.test(u)).slice(0, 8),
         // their live video up top, and more videos as posts (from their Linktree / YouTube, Sieng 29 Nov)
         youtube: ((postOf(p.youtube || '') || {}).videoId) || '',
+        age: p.young ? 'under18' : '', // a young artist: their page never shows an age or a school, and the invite goes to a parent or guardian
         posts: (p.videos || []).map((v) => ({ ...(postOf(v.url || v) || {}), caption: text(v.caption || '', 200) })).filter((x) => x.kind)
           .slice(0, 24).map((x) => ({ id: `S-${x.videoId || x.postId || x.href}`.slice(0, 40), ...x, at: '' })),
       };

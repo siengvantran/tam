@@ -209,6 +209,10 @@ test('every artist on a TAM festival line-up gets a microverse, and a short name
   assert.match(page.body, /"link":"https:\/\/molly\.tam\.tv"/);
   assert.match((await call('/stage/hugh-baker')).body, /"link":"https:\/\/hughbaker\.tam\.tv"/);
   assert.equal(app.ctx.content.shortBy.get('hughbaker'), 'hugh-baker');
+  // a young artist's page: music only, no age, and flagged under-18
+  const gemma = app.ctx.db.arArtists.find((a) => a.festivalArtist === 'gemma-schito');
+  assert.equal(gemma.age, 'under18');
+  assert.doesNotMatch(gemma.bio, /eleven|years? old|\baged?\b/i);
 
   // staff hand the page to Molly: her email goes on it and she gets a sign-in link to update it herself
   assert.equal((await call('/api/stage/invite', { method: 'POST', headers: staff, body: { slug: molly.slug, email: 'molly@artist.test', send: false } })).status, 200);
