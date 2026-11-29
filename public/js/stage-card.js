@@ -134,6 +134,21 @@ async function draw(canvas, d, fmt) {
   if (d.pledged > 0 && !gig) { g.fillStyle = C.dim; g.font = body(28, 500); g.fillText(`${d.pledged} pledged so far`, tx, qy + q * 0.84); }
 }
 
+// The words to post with the poster: Instagram, Facebook, TikTok, X, WhatsApp (Sieng, 29 Nov: "anyone can post
+// the posters to their socials like Instagram as a post with the poster and some copy"). Instagram ignores
+// shared text, so the caption is copied, ready to paste. Links in Instagram captions don't tap, so it uses short ones.
+const bare = (u) => String(u || '').replace(/^https?:\/\/(www\.)?/, '').replace(/[?#].*$/, '');
+function caption(d) {
+  const home = bare(d.link || d.url);
+  const tag = (s) => `#${String(s).replace(/[^A-Za-z0-9]/g, '')}`;
+  if (d.gig) {
+    const g = d.gig, [h, m] = String(g.doors || '').split(':').map(Number);
+    const doors = Number.isFinite(h) ? `, doors ${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''}${h < 12 ? 'am' : 'pm'}` : '';
+    return `🎄 Come and see ${d.act} live at ${g.title}!\n\n📅 ${g.weekday} ${g.day} ${g.month}${doors}\n📍 TAM (Temple of Art and Music), Elephant & Castle, London\n🎟 Tickets: ${bare(g.href)}\n✨ More from ${d.act}: ${home}\n\n${g.festival ? `${g.festival} at TAM. ` : ''}See you there!\n\n${tag(d.act)} ${g.festival ? `${tag(g.festival)} ` : ''}#TAM #LiveMusic #London #ElephantAndCastle #ChristmasInLondon`;
+  }
+  return `✨ ${d.act} on the TAM Stage${d.plays ? `: ${d.plays}` : ''}.\n\nPledge to see ${d.act} live at TAM, Elephant & Castle: ${home}\n\n${tag(d.act)} #TAM #LiveMusic #London #NewMusic`;
+}
+
 let dlg = null;
 async function open() {
   const d = cardData();
@@ -144,13 +159,28 @@ async function open() {
     dlg.innerHTML = `<form method="dialog" class="st-card-top"><h2>Make a poster</h2><button class="sh-x" aria-label="Close">×</button></form>
       <div class="st-card-tabs" role="group" aria-label="Size">${Object.entries(FORMATS).map(([k, f], i) => `<button type="button" data-fmt="${k}" class="${i ? '' : 'on'}">${f.label}</button>`).join('')}</div>
       <p class="small muted" data-note></p><canvas aria-label="Your poster"></canvas>
-      <div class="row-btn"><button class="btn hot" type="button" data-save>Download</button><button class="btn ghost" type="button" data-share-card hidden>Share</button></div>
+      <label class="field st-card-cap"><span>Your caption (edit it if you like)</span><textarea rows="7" data-caption></textarea></label>
+      <div class="row-btn"><button class="btn hot" type="button" data-share-card hidden>📲 Post it: Instagram, TikTok & more</button><button class="btn hot" type="button" data-save>Download the poster</button><button class="btn ghost" type="button" data-copy-cap>Copy the caption</button></div>
+      <div class="row-btn st-card-quick"><a class="btn ghost small" data-to="whatsapp" target="_blank" rel="noopener">WhatsApp</a><a class="btn ghost small" data-to="facebook" target="_blank" rel="noopener">Facebook</a><a class="btn ghost small" data-to="x" target="_blank" rel="noopener">X</a><a class="btn ghost small" data-to="threads" target="_blank" rel="noopener">Threads</a></div>
+      <p class="small muted" data-how></p>
       <p class="small muted" data-msg role="status" aria-live="polite"></p>`;
     document.body.append(dlg);
   }
-  let fmt = 'story';
+  let fmt = 'post'; // an Instagram post first; a story or an A4 poster are a tap away
+  dlg.querySelectorAll('[data-fmt]').forEach((x) => x.classList.toggle('on', x.dataset.fmt === fmt));
   const canvas = dlg.querySelector('canvas');
   const msg = dlg.querySelector('[data-msg]');
+  const cap = dlg.querySelector('[data-caption]');
+  cap.value = caption(d);
+  const pageUrl = (d.gig && d.gig.href) || d.url;
+  const quick = () => {
+    const t = encodeURIComponent(cap.value), u = encodeURIComponent(pageUrl);
+    const to = { whatsapp: `https://wa.me/?text=${t}`, facebook: `https://www.facebook.com/sharer/sharer.php?u=${u}`, x: `https://x.com/intent/post?text=${encodeURIComponent(cap.value.split('\n\n')[0])}&url=${u}`, threads: `https://www.threads.net/intent/post?text=${t}` };
+    dlg.querySelectorAll('[data-to]').forEach((a) => { a.href = to[a.dataset.to]; });
+  };
+  quick();
+  cap.oninput = quick;
+  const copyCap = async () => { try { await navigator.clipboard.writeText(cap.value); return true; } catch { cap.select(); return false; } };
   const render = async () => { dlg.querySelector('[data-note]').textContent = FORMATS[fmt].note; msg.textContent = ''; await draw(canvas, d, fmt); };
   const blob = () => new Promise((ok) => canvas.toBlob(ok, 'image/png'));
   const name = () => `${d.slug}-tam-${fmt}.png`;
@@ -162,14 +192,23 @@ async function open() {
     if (b.hasAttribute('data-save')) {
       const a = document.createElement('a'); a.href = URL.createObjectURL(await blob()); a.download = name(); a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      msg.innerHTML = `Saved. Post it with your link: <b>${esc((d.link || d.url).replace(/^https?:\/\//, ''))}</b>`;
+      const copied = await copyCap();
+      msg.innerHTML = `Saved${copied ? ', and the caption’s copied' : ''}. Open Instagram (or TikTok, Facebook…), start a new post, pick the poster from your photos and ${copied ? 'paste' : 'add'} the caption.`;
       counted();
     }
+    if (b.hasAttribute('data-copy-cap')) { msg.textContent = (await copyCap()) ? 'Caption copied. Paste it into your post.' : 'Select the caption and copy it.'; }
     if (b.hasAttribute('data-share-card')) {
-      try { await navigator.share({ files: [new File([await blob()], name(), { type: 'image/png' })], text: d.gig ? `Come and see ${d.act} live at ${d.gig.title}, TAM, ${d.gig.weekday} ${d.gig.day} ${d.gig.month}! Tickets: ${d.gig.href}` : `Pledge to see ${d.act} live at TAM: ${d.url}` }); counted(); } catch { /* cancelled */ }
+      const copied = await copyCap(); // Instagram drops shared text: the caption's on the clipboard, ready to paste
+      if (copied) msg.textContent = 'Caption copied: paste it into your post.';
+      try { await navigator.share({ files: [new File([await blob()], name(), { type: 'image/png' })], text: cap.value }); counted(); } catch { /* cancelled */ }
     }
   };
-  try { dlg.querySelector('[data-share-card]').hidden = !(navigator.canShare && navigator.canShare({ files: [new File([''], 'x.png', { type: 'image/png' })] })); } catch { /* no file sharing */ }
+  let canFiles = false;
+  try { canFiles = Boolean(navigator.canShare && navigator.canShare({ files: [new File([''], 'x.png', { type: 'image/png' })] })); } catch { /* no file sharing */ }
+  dlg.querySelector('[data-share-card]').hidden = !canFiles;
+  dlg.querySelector('[data-how]').textContent = canFiles
+    ? 'On your phone: tap “Post it”, choose Instagram (Feed or Story) and paste the caption. It’s already copied.'
+    : 'On a computer: download the poster, copy the caption, then post both from Instagram, Facebook or TikTok. Or share the caption straight to WhatsApp, Facebook, X or Threads with the buttons above.';
   dlg.showModal();
   await render();
 }
