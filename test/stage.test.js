@@ -184,6 +184,13 @@ test('every artist on a TAM festival line-up gets a microverse, and a short name
   const hugh = app.ctx.db.arArtists.find((a) => a.festivalArtist === 'hugh-baker');
   assert.ok(hugh);
   assert.doesNotMatch(hugh.bio, /Berklee|College/);
+  // his live video and more videos from his YouTube channel, embedded on the page
+  assert.equal(hugh.youtube, 'VCz3jO4J2Dw');
+  assert.ok(hugh.posts.length >= 4 && hugh.posts.every((p) => p.kind === 'youtube'));
+  const hp = await call(`/stage/${hugh.slug}`);
+  assert.match(hp.body, /youtube-nocookie\.com\/embed\/VCz3jO4J2Dw/);
+  assert.match(hp.body, /youtube-nocookie\.com\/embed\/LkYfYn0HtgA/);
+  assert.match(hp.body, /instagram\.com\/hughbakermusic/);
   // Dana and Gemma from the 16 December line-up too
   assert.ok(app.ctx.db.arArtists.find((a) => a.festivalArtist === 'danagillespie'));
   // seeding again changes nothing
