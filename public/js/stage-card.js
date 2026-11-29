@@ -48,7 +48,9 @@ async function draw(canvas, d, fmt) {
   canvas.width = W; canvas.height = H;
   const g = canvas.getContext('2d');
   try { await Promise.all([document.fonts.load('80px "Bebas Neue"'), document.fonts.load('600 40px Inter'), document.fonts.load('italic 40px "DM Serif Display"')]); } catch { /* system fonts */ }
-  const [photo, qr, logo] = await Promise.all([load(d.photo), load(`/live/qr.svg?u=${encodeURIComponent(`${d.url}#pledge`)}`), load('/img/tam-mark.png')]);
+  // a festival act's poster is an invitation to their show: the QR goes to the tickets (Sieng, 29 Nov)
+  const gig = d.gig || null;
+  const [photo, qr, logo] = await Promise.all([load(d.photo), load(`/live/qr.svg?u=${encodeURIComponent(gig ? gig.href : `${d.url}#pledge`)}`), load('/img/tam-mark.png')]);
   const pad = Math.round(W * 0.07);
   const display = (s) => `${s}px "Bebas Neue", Impact, sans-serif`;
   const body = (s, wt = 500) => `${wt} ${s}px Inter, system-ui, sans-serif`;
@@ -68,18 +70,22 @@ async function draw(canvas, d, fmt) {
   let y = pad;
   if (logo) g.drawImage(logo, pad, y - 6, 72, 72);
   g.fillStyle = C.gold; g.font = body(26, 700); g.textBaseline = 'middle';
-  g.fillText('THE TAM STAGE', pad + (logo ? 92 : 0), y + 30);
+  g.fillText(gig ? 'YOU’RE INVITED' : 'THE TAM STAGE', pad + (logo ? 92 : 0), y + 30);
   g.textAlign = 'right'; g.fillStyle = C.dim; g.font = body(24, 500);
-  g.fillText('tam.tv', W - pad, y + 30); g.textAlign = 'left';
+  g.fillText(gig ? 'TAM · Elephant & Castle' : 'tam.tv', W - pad, y + 30); g.textAlign = 'left';
   y += 100;
 
   // measure the words first: the photo takes the room that's left above the QR
   const q = Math.round(Math.min(W, H) * (fmt === 'post' ? 0.2 : 0.24));
   const qy = H - pad - q;
   const name = fit(g, d.act.toUpperCase(), display, fmt === 'story' ? 190 : 150, W - pad * 2, 2);
-  const p = d.plays ? fit(g, d.plays, serif, 46, W - pad * 2, 1, 0.6) : null;
-  const ask = fit(g, `Pledge to see ${d.act} live at TAM`, (s) => body(s, 700), fmt === 'post' ? 50 : 58, W - pad * 2, 2, 0.6);
-  const sub = d.paths && d.paths.length ? `Help them get booked: ${d.paths.join(' · ')}` : `On the TAM Stage: ${d.planet}${d.next ? `, on the way to ${d.next}` : ''}`;
+  const ampm = (t) => { const [h, m] = String(t || '').split(':').map(Number); if (!Number.isFinite(h)) return ''; return `${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''}${h < 12 ? 'am' : 'pm'}`; };
+  const lead = gig ? `at ${gig.title}` : d.plays;
+  const p = lead ? fit(g, lead, serif, 46, W - pad * 2, 1, 0.6) : null;
+  const ask = gig ? fit(g, `${gig.weekday} ${gig.day} ${gig.month}${gig.doors ? ` · doors ${ampm(gig.doors)}` : ''}`, (s) => body(s, 700), fmt === 'post' ? 50 : 58, W - pad * 2, 2, 0.6)
+    : fit(g, `Pledge to see ${d.act} live at TAM`, (s) => body(s, 700), fmt === 'post' ? 50 : 58, W - pad * 2, 2, 0.6);
+  const sub = gig ? `${gig.festival ? `${gig.festival} at ` : ''}TAM, Elephant & Castle. Come and see ${d.act} live!`
+    : d.paths && d.paths.length ? `Help them get booked: ${d.paths.join(' · ')}` : `On the TAM Stage: ${d.planet}${d.next ? `, on the way to ${d.next}` : ''}`;
   const sb = fit(g, sub, body, 32, W - pad * 2, 2, 0.7);
   const gap = Math.round(H * 0.03);
   const textH = name.lines.length * name.size * 0.88 + (p ? p.size * 1.45 : 0) + gap * 1.4 + ask.lines.length * ask.size * 1.15 + sb.lines.length * sb.size * 1.35;
@@ -119,12 +125,13 @@ async function draw(canvas, d, fmt) {
   g.fillStyle = '#fff'; roundRect(g, pad, qy, q, q, 18); g.fill();
   if (qr) g.drawImage(qr, pad + 10, qy + 10, q - 20, q - 20);
   const tx = pad + q + 36;
-  g.fillStyle = C.ink; g.font = display(72); g.fillText('SCAN TO PLEDGE', tx, qy + q * 0.42);
+  g.fillStyle = C.ink; g.font = display(72); g.fillText(gig ? 'SCAN FOR TICKETS' : 'SCAN TO PLEDGE', tx, qy + q * 0.42);
   g.fillStyle = C.gold; g.font = body(30, 600);
-  const short = d.url.replace(/^https?:\/\/(www\.)?/, '');
+  // the poster prints their personal address (molly.tam.tv) when they have one; the QR opens their page
+  const short = (d.link || d.url).replace(/^https?:\/\/(www\.)?/, '');
   const u = fit(g, short, (s) => body(s, 600), 30, W - tx - pad, 1, 0.6);
   g.font = body(u.size, 600); g.fillText(u.lines[0], tx, qy + q * 0.62);
-  if (d.pledged > 0) { g.fillStyle = C.dim; g.font = body(28, 500); g.fillText(`${d.pledged} pledged so far`, tx, qy + q * 0.84); }
+  if (d.pledged > 0 && !gig) { g.fillStyle = C.dim; g.font = body(28, 500); g.fillText(`${d.pledged} pledged so far`, tx, qy + q * 0.84); }
 }
 
 let dlg = null;
@@ -155,11 +162,11 @@ async function open() {
     if (b.hasAttribute('data-save')) {
       const a = document.createElement('a'); a.href = URL.createObjectURL(await blob()); a.download = name(); a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      msg.innerHTML = `Saved. Post it with your link: <b>${esc(d.url)}</b>`;
+      msg.innerHTML = `Saved. Post it with your link: <b>${esc((d.link || d.url).replace(/^https?:\/\//, ''))}</b>`;
       counted();
     }
     if (b.hasAttribute('data-share-card')) {
-      try { await navigator.share({ files: [new File([await blob()], name(), { type: 'image/png' })], text: `Pledge to see ${d.act} live at TAM: ${d.url}` }); counted(); } catch { /* cancelled */ }
+      try { await navigator.share({ files: [new File([await blob()], name(), { type: 'image/png' })], text: d.gig ? `Come and see ${d.act} live at ${d.gig.title}, TAM, ${d.gig.weekday} ${d.gig.day} ${d.gig.month}! Tickets: ${d.gig.href}` : `Pledge to see ${d.act} live at TAM: ${d.url}` }); counted(); } catch { /* cancelled */ }
     }
   };
   try { dlg.querySelector('[data-share-card]').hidden = !(navigator.canShare && navigator.canShare({ files: [new File([''], 'x.png', { type: 'image/png' })] })); } catch { /* no file sharing */ }

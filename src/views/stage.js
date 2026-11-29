@@ -82,7 +82,7 @@ function gigFeature(v) {
     <span class="btn hot small">Get tickets →</span></a>`;
 }
 // what the poster maker draws (public/js/stage-card.js)
-const cardData = (v, url) => jsonData('st-card-data', { act: v.act, plays: v.plays || '', photo: v.photo || '', slug: v.slug, url, planet: STAGES[v.stage].name, next: STAGES[v.stage + 1] ? STAGES[v.stage + 1].name : '', pledged: v.pledged, paths: v.paths || [] });
+const cardData = (v, url) => jsonData('st-card-data', { act: v.act, plays: v.plays || '', photo: v.photo || '', slug: v.slug, url, link: v.shortUrl || '', gig: v.gig || null, planet: STAGES[v.stage].name, next: STAGES[v.stage + 1] ? STAGES[v.stage + 1].name : '', pledged: v.pledged, paths: v.paths || [] });
 
 export function routes(r, ctx, stage) {
   const withProgress = (v) => ({ ...v, progress: stage.progress(v) });

@@ -203,6 +203,12 @@ test('every artist on a TAM festival line-up gets a microverse, and a short name
   assert.match(page.body, /Pledge a headline show/);
   assert.match(page.body, /Give Molly Chadwick their own headline show at TAM/);
   assert.match(molly.links.join(' '), /instagram\.com\/molly_ch_/);
+  // her live video and her YouTube videos, and her personal address printed on her poster
+  assert.equal(molly.youtube, 'H1t8MV9C5QQ');
+  assert.match(page.body, /youtube-nocookie\.com\/embed\/72ZaYpFIx0U/);
+  assert.match(page.body, /"link":"https:\/\/molly\.tam\.tv"/);
+  assert.match((await call('/stage/hugh-baker')).body, /"link":"https:\/\/hughbaker\.tam\.tv"/);
+  assert.equal(app.ctx.content.shortBy.get('hughbaker'), 'hugh-baker');
 
   // staff hand the page to Molly: her email goes on it and she gets a sign-in link to update it herself
   assert.equal((await call('/api/stage/invite', { method: 'POST', headers: staff, body: { slug: molly.slug, email: 'molly@artist.test', send: false } })).status, 200);

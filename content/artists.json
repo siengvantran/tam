@@ -42,7 +42,7 @@
   {
     "slug": "hugh-baker",
     "name": "Hugh Baker",
-    "short": "hugh",
+    "short": "hughbaker",
     "role": "Bandleader and drums, Baker’s Dozen",
     "photo": "/img/hootenanny/hugh-baker.jpg",
     "bio": [
@@ -141,20 +141,63 @@
     "photo": "/img/hootenanny/molly-chadwick.jpg",
     "bio": [
       "Molly Chadwick is a soul singer-songwriter “blending genres and vibes”: infectious grooves, soulful vocals and contemporary R&B, with a soul, funk and pop edge. She takes her cues from Prince, Erykah Badu and Michael Jackson, and brings an energetic, captivating live show to every stage she plays. (And no, she’s not Lola Young.)",
-      "She has been building her following across London’s live circuit, with shows at Dingwalls in Camden, The Star in Shoreditch, Jago’s Jam at Next Door Records, Bohemia and The Hamlet London.",
+      "Her singles “Seductress” and “Passenger Train” are out now on all streaming platforms. She has been building her following across London’s live circuit, with shows at Dingwalls in Camden, The Star in Shoreditch, Jago’s Jam at Next Door Records, Bohemia, The Hamlet London and the Nate James Jam at the Century Club in Soho, and she puts her own spin on everything from Minnie Riperton to Prince and Justin Timberlake.",
       "This December she joins Baker’s Dozen as a special guest at The Big Christmas Hootenanny, the opening night of The Best Christmas Ever at TAM. Come and see her, then pledge for Molly’s own headline show at TAM."
     ],
     "links": [
       {
+        "label": "Spotify",
+        "url": "https://open.spotify.com/artist/2cLlV33Joc2KhR5aJ4Jq7T"
+      },
+      {
         "label": "Instagram",
         "url": "https://www.instagram.com/molly_ch_/"
+      },
+      {
+        "label": "TikTok",
+        "url": "https://www.tiktok.com/@mollychadwickx"
+      },
+      {
+        "label": "YouTube",
+        "url": "https://www.youtube.com/channel/UCgzzuGya19Lh_rGUBDytM6g"
+      },
+      {
+        "label": "SoundCloud",
+        "url": "https://soundcloud.com/user-994489065"
       },
       {
         "label": "All her links",
         "url": "https://linktr.ee/mollychadwick_"
       }
     ],
-    "invite": "molly"
+    "invite": "molly",
+    "youtube": "https://www.youtube.com/watch?v=H1t8MV9C5QQ",
+    "videos": [
+      {
+        "url": "https://www.youtube.com/watch?v=72ZaYpFIx0U",
+        "caption": "“Seductress”: the official music video"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=Zq3UXYmJ4S8",
+        "caption": "“Loving You” by Minnie Riperton, but R&B"
+      },
+      {
+        "url": "https://www.youtube.com/shorts/5KyFnhfb_Dc",
+        "caption": "“Constantly”: a new one"
+      },
+      {
+        "url": "https://www.youtube.com/shorts/AdlFTAZ4SDI",
+        "caption": "“Kiss” by Prince"
+      },
+      {
+        "url": "https://www.youtube.com/shorts/0J-zQP8y2tA",
+        "caption": "“Human Nature” by Michael Jackson"
+      },
+      {
+        "url": "https://www.youtube.com/shorts/7wAim3Wdipg",
+        "caption": "“Mirrors” by Justin Timberlake"
+      }
+    ]
   },
   {
     "slug": "haydn-bardoe",
