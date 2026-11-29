@@ -91,6 +91,54 @@ export function stageDomain(ctx) {
   const RESERVED = new Set(['apply', 'in', 'me', 'manage']);
   const uniqueSlug = (name) => { const b = RESERVED.has(slugOf(name)) ? `${slugOf(name)}-act` : slugOf(name); let s = b, i = 2; while (bySlug(s)) s = `${b}-${i++}`; return s; };
 
+  // ---------- festival line-ups: every artist on a TAM festival stage gets a microverse ----------
+  // Made from their artist profile (content/artists.json) when the site starts, live at the Festival planet.
+  // Until the artist claims it, the page follows their profile; nothing about schools or colleges goes on it.
+  const byFestival = (slug) => db.arArtists.find((a) => a.festivalArtist === slug);
+  const SCHOOLING = /\b(school|college|universit|academy|conservatoire)/i;
+  const bioFrom = (p) => (p.bio || []).map((para) => para.split(/(?<=[.!?…])\s+/).filter((x) => !SCHOOLING.test(x)).join(' ')).filter(Boolean).join('\n\n').slice(0, 1500);
+  function seedFestivalArtists() {
+    const c = ctx.content;
+    if (!c || !c.nights) return 0;
+    const played = new Map(); // artist → their first festival night
+    for (const n of c.nights) {
+      if (!n.festival) continue;
+      for (const s of n.artists || []) if (!played.has(s) || n.date < played.get(s)) played.set(s, n.date);
+    }
+    let changed = 0;
+    for (const [slug, date] of played) {
+      const p = c.artistBy.get(slug);
+      if (!p) continue;
+      const fields = {
+        act: p.name, plays: p.role || '', bio: bioFrom(p), photo: /^\/img\//.test(p.photo || '') ? p.photo : '',
+        links: (p.links || []).map((l) => l.url || l).filter((u) => /^https:\/\//.test(u)).slice(0, 8),
+      };
+      let a = byFestival(slug);
+      if (!a) {
+        a = {
+          id: newId('AR', 6), slug: bySlug(slug) ? uniqueSlug(p.name) : slug, email: '', name: '', from: '', youtube: '', vibe: 'stage', ownWork: true,
+          status: 'live', stage: STAGES.findIndex((x) => x.id === 'festival'), source: 'festival', festivalArtist: slug, createdAt: iso(), updatedAt: iso(),
+          views: {}, shares: 0, ratings: {}, notes: [], played: { festival: date }, decisions: [{ at: iso(), by: 'TAM', action: 'festival', from: 0, to: 5, message: '' }],
+          ...fields,
+        };
+        db.arArtists.push(a);
+        changed++;
+      } else if (!a.email && !a.ownerEdited && Object.keys(fields).some((k) => JSON.stringify(a[k]) !== JSON.stringify(fields[k]))) {
+        Object.assign(a, fields, { updatedAt: iso() }); // still unclaimed: keep it in step with the profile
+        changed++;
+      }
+    }
+    if (changed) save();
+    return changed;
+  }
+  seedFestivalArtists();
+  // the microverse a short name (molly.tam.tv) points to
+  const shortHref = (short) => {
+    const slug = ctx.content && ctx.content.shortBy && ctx.content.shortBy.get(short);
+    const a = slug && (byFestival(slug) || bySlug(slug));
+    return a && isPublic(a) ? `/stage/${a.slug}` : slug ? `/artists/${slug}` : null;
+  };
+
   // ---------- signals and the score ----------
   function stats(a) {
     const boosts = db.arBoosts.filter((b) => b.a === a.id);
@@ -197,7 +245,18 @@ export function stageDomain(ctx) {
       backers: backers(a), href: `/stage/${a.slug}`, posts: (a.posts || []).slice().reverse(),
       jom: a.jom ? { slug: a.jomSlug, group: a.plays } : null,
       audience: a.audience === false ? null : audienceOf(a),
+      gig: gigOf(a), festival: Boolean(a.festivalArtist),
     };
+  }
+  // a festival act's next TAM festival night: the key feature of their page (Sieng, 29 Nov)
+  function gigOf(a) {
+    if (!a.festivalArtist || !ctx.content || !ctx.content.nights) return null;
+    const n = ctx.content.nights.filter((x) => x.festival && (x.artists || []).includes(a.festivalArtist) && x.date >= today()).sort((x, y) => x.date.localeCompare(y.date))[0];
+    if (!n) return null;
+    const f = ctx.content.festivalBy && ctx.content.festivalBy.get(n.festival);
+    const p = ctx.content.artistBy.get(a.festivalArtist) || {};
+    const href = n.page ? `${n.page}${p.invite ? `${n.page.includes('?') ? '&' : '?'}via=${encodeURIComponent(p.invite)}` : ''}` : `/events/${n.slug}`;
+    return { date: n.date, weekday: n.weekday, day: n.day, month: n.month, doors: n.doors || '', title: n.title, label: n.label || '', festival: f ? f.name : '', href };
   }
   const progress = (v) => (v.goals.length ? v.goals.reduce((t, g) => t + g.part, 0) / v.goals.length : 1);
   function backers(a) {
@@ -217,7 +276,9 @@ export function stageDomain(ctx) {
     return { ...publicView(a), name: a.name, email: a.email, status: a.status, ownWork: Boolean(a.ownWork), checks: pageChecks(a), boosters: boosters(a, s), shareable: isPublic(a), stillPlay: a.stillPlay || null,
       canSubmit: a.status === 'draft' && pageChecks(a).every((c) => c.done), views: s.views, shares: s.shares, vibes: VIBES,
       audienceAll: audienceOf(a, { all: true }),
-      messages: (a.decisions || []).filter((d) => d.message).map((d) => ({ at: d.at, message: d.message })).reverse(), shareUrl: `${site()}/stage/${a.slug}` };
+      messages: (a.decisions || []).filter((d) => d.message).map((d) => ({ at: d.at, message: d.message })).reverse(), shareUrl: `${site()}/stage/${a.slug}`,
+      // the other pages this person looks after (Hugh Baker: his own page and Baker's Dozen's), and nothing else
+      others: a.email ? db.arArtists.filter((x) => x.id !== a.id && x.email === a.email && !x.jom).map((x) => ({ slug: x.slug, act: x.act || x.name })) : [] };
   }
   function staffView(a) {
     const s = stats(a);
@@ -289,11 +350,11 @@ export function stageDomain(ctx) {
     if (!ctx.mail.enabled()) return;
     const url = `${site()}/stage/in?t=${t}`;
     const inner = `<h1 style="font-size:28px;margin:0 0 10px">Your TAM Stage page${a.act ? `: ${e(a.act)}` : ''}</h1>
-      <p>Thanks for asking to play at TAM. Every act gets its own page on the TAM Stage: your <b>microverse</b>. It shows your music to TAM’s crowd and your path to a festival spot, planet by planet: Signal, Orbit, Open Night, Showcase, Headline, Festival.</p>
+      ${a.festivalArtist ? `<p>Here’s your link to update your <b>microverse</b> on the TAM Stage: your story, photos, video, links and posts. Your December show is the headline on it, and fans can pledge for your own headline show at TAM.</p>${clubButton('Update my page', url)}<p style="font-size:13px;color:#8a7f86">The link works once, for 3 days. Ask for a new one any time at ${e(site())}/stage/in.</p>` : `<p>Thanks for asking to play at TAM. Every act gets its own page on the TAM Stage: your <b>microverse</b>. It shows your music to TAM’s crowd and your path to a festival spot, planet by planet: Signal, Orbit, Open Night, Showcase, Headline, Festival.</p>
       ${fresh && a.shareable ? `<p>Your basic page is up already: <a href="${e(site())}/stage/${e(a.slug)}">${e(site())}/stage/${e(a.slug)}</a>. Share it, and make a poster for it, so friends, fans and family can <b>pledge to see you live</b>. Every pledge moves you along the path five times as fast as a boost.</p>` : ''}
       <p>Tap below to build it: add a photo, your story, your links and a live video, tick the checklist, and send it to us to review. The more you add, and the more pledges you get, the faster you move.</p>
-      ${clubButton('Build my page', url)}<p style="font-size:13px;color:#8a7f86">The link works once, for 3 days. Ask for a new one any time at ${e(site())}/stage/in.</p>`;
-    await ctx.mail.send({ to: a.email, subject: 'Your TAM Stage page: build your microverse', html: clubShell(inner, { preheader: 'Your path to a festival spot at TAM starts here.' }), text: `Build your TAM Stage page: ${url}` });
+      ${clubButton('Build my page', url)}<p style="font-size:13px;color:#8a7f86">The link works once, for 3 days. Ask for a new one any time at ${e(site())}/stage/in.</p>`}`;
+    await ctx.mail.send({ to: a.email, subject: a.festivalArtist ? `Update your TAM page: ${a.act}` : 'Your TAM Stage page: build your microverse', html: clubShell(inner, { preheader: 'Your path to a festival spot at TAM starts here.' }), text: `Build your TAM Stage page: ${url}` });
   }
   // A new application from /stage/apply goes to the team's enquiries inbox, like other enquiries.
   async function tellTeam(a, app, created) {
@@ -325,7 +386,8 @@ export function stageDomain(ctx) {
     const url = `${site()}/stage/in?t=${t}`, page = `${site()}/stage/${a.slug}`;
     const young = a.age === 'under18';
     const inner = `<h1 style="font-size:28px;margin:0 0 10px">Your TAM artist page${a.act ? `: ${e(a.act)}` : ''}</h1>
-      <p>Thank you for getting in touch about playing at TAM. We’ve made you an artist page on the <b>TAM Stage</b> from what you sent us. It’s yours to update and share.</p>
+      ${a.festivalArtist ? (() => { const g = gigOf(a); return `<p>${g ? `You’re playing <b>${e(g.title)}</b> at TAM on <b>${e(g.weekday)} ${g.day} ${e(g.month)}</b>, and we can’t wait. ` : ''}We’ve made you your own <b>microverse</b> on the TAM Stage: an artist page with your December show as the headline, and pledges from fans who want to see <b>your own headline show at TAM</b>. It’s yours to update and share.</p>`; })()
+    : `<p>Thank you for getting in touch about playing at TAM. We’ve made you an artist page on the <b>TAM Stage</b> from what you sent us. It’s yours to update and share.</p>`}
       ${young ? `<p>Because the performer is under 18, the page stays private until TAM has checked it, and a parent or guardian looks after it. The <b>Junior &amp; Youth Open Mic</b> (with JOM Youth Music) is the usual first stage for young performers at TAM.</p>`
     : `<p><b>Share it</b> with fans, friends, family and the TAM community so they can <b>pledge to see you live</b>. A pledge tells us people will come, and you can make a poster or story card for it in one tap. (First, tick the box on your page to confirm everyone in the act is 18 or over: then the page can be shared.)</p>`}
       <p><b>Still keen to play?</b> Tap “Yes, we’d still love to play at TAM” on your page, and add anything we should know (dates, line-up, what you’d like to do).</p>
@@ -397,8 +459,8 @@ export function stageDomain(ctx) {
       const b = await readJson(req, 1024);
       const mail = cleanEmail(b.email);
       if (!mail) throw fail(400, 'Add a valid email address.');
-      const a = db.arArtists.find((x) => x.email === mail && !x.jom);
-      if (a) await mailLink(a).catch((err) => console.warn(`Stage link ${a.id}: ${err.message}`));
+      // every page this email looks after gets its own link (Hugh Baker: his page and Baker's Dozen)
+      for (const a of db.arArtists.filter((x) => x.email === mail && !x.jom)) await mailLink(a).catch((err) => console.warn(`Stage link ${a.id}: ${err.message}`));
       send(res, 200, { ok: true }); // the same answer either way: nobody learns which emails have a page
     });
     r.post('/api/stage/in', async (req, res) => {
@@ -431,9 +493,19 @@ export function stageDomain(ctx) {
       if (b.youtube !== undefined) { a.youtube = ytId(b.youtube); if (b.youtube && !a.youtube) throw fail(400, 'That doesn’t look like a YouTube link.'); }
       if (b.vibe !== undefined && VIBES[b.vibe]) a.vibe = b.vibe;
       if (typeof b.ownWork === 'boolean') a.ownWork = b.ownWork;
+      if (a.festivalArtist) a.ownerEdited = true; // their own words from now on, not the profile's
       a.updatedAt = iso();
       await save();
       send(res, 200, { artist: ownerView(a) });
+    });
+    // move between the pages one person looks after: only pages registered to the same email
+    r.post('/api/stage/me/switch', async (req, res) => {
+      const a = mine(req);
+      const b = await readJson(req, 1024);
+      const to = bySlug(text(b.slug, 80));
+      if (!to || to.id === a.id || !a.email || to.email !== a.email || to.jom) throw fail(403, 'You can only open your own pages.');
+      await startSession(res, to);
+      send(res, 200, { artist: ownerView(to) });
     });
     r.post('/api/stage/me/photo', async (req, res) => {
       const a = mine(req);
@@ -648,6 +720,20 @@ export function stageDomain(ctx) {
       const b = await readJson(req, 16 * 1024);
       const mail = cleanEmail(b.email);
       if (!mail) throw fail(400, 'Add the artist’s email.');
+      // a festival act's page made from their profile: give it to the artist (Sieng, 29 Nov: "allow her to update her page")
+      if (b.slug) {
+        const f = bySlug(text(b.slug, 80));
+        if (!f || !f.festivalArtist) throw fail(404, 'No festival page with that address.');
+        if (f.email && f.email !== mail) throw fail(409, 'That page already belongs to someone. Ask Sieng to move it.');
+        // one person can look after several festival pages (Hugh Baker runs his own and Baker’s Dozen's), but not mix them with an applicant's page
+        if (db.arArtists.some((x) => x.email === mail && x.id !== f.id && !x.festivalArtist && !x.jom)) throw fail(409, 'That email already has a TAM Stage page.');
+        f.email = mail;
+        f.decisions = (f.decisions || []).concat({ at: iso(), by: who.name, action: 'invite', message: '' });
+        f.updatedAt = iso();
+        await save();
+        if (b.send !== false) await mailInvite(f).catch((err) => console.warn(`Stage invite ${f.id}: ${err.message}`));
+        return send(res, 200, { artist: staffView(f) });
+      }
       let a = byEmail(mail);
       if (!a) {
         const act = text(b.act, 80) || text(b.name, 80);
@@ -752,8 +838,8 @@ export function stageDomain(ctx) {
   const live = () => db.arArtists.filter((a) => a.status === 'live').map(publicView);
   // Acts that want to play at TAM and can be shown (live, or shared by the artist; never private or under-18 drafts):
   // those who've said they'd still love to play first, then by pledges and boosts.
-  const wanting = () => db.arArtists.filter((a) => isPublic(a) && !['paused', 'declined'].includes(a.status) && (a.age !== 'under18' || a.status === 'live'))
+  const wanting = () => db.arArtists.filter((a) => isPublic(a) && !a.festivalArtist && !['paused', 'declined'].includes(a.status) && (a.age !== 'under18' || a.status === 'live'))
     .map((a) => ({ ...publicView(a), keen: Boolean(a.stillPlay) }))
     .sort((x, y) => (y.keen - x.keen) || (y.pledged + y.boosts) - (x.pledged + x.boosts));
-  return { routes, apply, publicView, ownerView, artistOf, bySlug, isPublic, live, wanting, viewed, progress, stats, score, suggest, linkJom, syncJom, unlinkJom, jomStatus };
+  return { routes, apply, shortHref, seedFestivalArtists, publicView, ownerView, artistOf, bySlug, isPublic, live, wanting, viewed, progress, stats, score, suggest, linkJom, syncJom, unlinkJom, jomStatus };
 }

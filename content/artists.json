@@ -2,6 +2,7 @@
   {
     "slug": "bakers-dozen",
     "name": "Baker’s Dozen",
+    "short": "bakersdozen",
     "role": "The house band",
     "photo": "/img/hootenanny/bakers-dozen.jpg",
     "bio": [
@@ -13,6 +14,7 @@
   {
     "slug": "hugh-baker",
     "name": "Hugh Baker",
+    "short": "hugh",
     "role": "Bandleader and drums, Baker’s Dozen",
     "photo": "/img/hootenanny/hugh-baker.jpg",
     "bio": [
@@ -25,6 +27,7 @@
   {
     "slug": "matt-hootenanny-host",
     "name": "Matt",
+    "short": "matt",
     "role": "Host of the Hootenanny",
     "photo": "/img/hootenanny/matt.jpg",
     "bio": [
@@ -36,6 +39,7 @@
   {
     "slug": "thomas-caulfield",
     "name": "Thomas Caulfield",
+    "short": "thomas",
     "role": "Singer-songwriter · special guest at the Hootenanny",
     "photo": "/img/hootenanny/thomas-caulfield.jpg",
     "bio": [
@@ -47,6 +51,7 @@
   {
     "slug": "queenie-slinger",
     "name": "Queenie Slinger",
+    "short": "queenie",
     "role": "Singer-songwriter · special guest at the Hootenanny",
     "photo": "/img/hootenanny/queenie-slinger.jpg",
     "bio": [
@@ -58,17 +63,30 @@
   {
     "slug": "molly-chadwick",
     "name": "Molly Chadwick",
+    "short": "molly",
     "role": "Singer-songwriter · special guest at the Hootenanny",
     "photo": "/img/hootenanny/molly-chadwick.jpg",
     "bio": [
-      "Molly Chadwick is an emerging soul singer-songwriter blending infectious grooves, soulful vocals and contemporary R&B. Inspired by artists such as Prince, Erykah Badu and Michael Jackson, she brings a unique blend of soul, funk and pop to the stage. With captivating vocals and an energetic live presence, Molly is quickly making her mark on the UK music scene."
+      "Molly Chadwick is a soul singer-songwriter “blending genres and vibes”: infectious grooves, soulful vocals and contemporary R&B, with a soul, funk and pop edge. She takes her cues from Prince, Erykah Badu and Michael Jackson, and brings an energetic, captivating live show to every stage she plays. (And no, she’s not Lola Young.)",
+      "She has been building her following across London’s live circuit, with shows at Dingwalls in Camden, The Star in Shoreditch, Jago’s Jam at Next Door Records, Bohemia and The Hamlet London.",
+      "This December she joins Baker’s Dozen as a special guest at The Big Christmas Hootenanny, the opening night of The Best Christmas Ever at TAM. Come and see her, then pledge for Molly’s own headline show at TAM."
     ],
-    "links": [],
+    "links": [
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/molly_ch_/"
+      },
+      {
+        "label": "All her links",
+        "url": "https://linktr.ee/mollychadwick_"
+      }
+    ],
     "invite": "molly"
   },
   {
     "slug": "haydn-bardoe",
     "name": "Haydn Bardoe",
+    "short": "haydn",
     "role": "Singer-songwriter · special guest at the Hootenanny",
     "photo": "/img/hootenanny/haydn-bardoe.jpg",
     "bio": [
@@ -80,6 +98,7 @@
   {
     "slug": "ger-ohanlon",
     "name": "Ger O’Hanlon",
+    "short": "ger",
     "role": "Singer-songwriter · special guest at the Hootenanny",
     "photo": "/img/hootenanny/ger-ohanlon.jpg",
     "bio": [
@@ -91,6 +110,7 @@
   {
     "slug": "felix-cassell",
     "name": "Felix Cassell",
+    "short": "felix",
     "role": "Singer-songwriter · special guest at the Hootenanny",
     "photo": "/img/hootenanny/felix-cassell.jpg",
     "bio": [
@@ -102,6 +122,7 @@
   {
     "slug": "danagillespie",
     "name": "Dana Gillespie",
+    "short": "dana",
     "role": "Singer, songwriter, Queen of the Blues",
     "photo": "/img/dana/bowie4.jpg",
     "bio": [
@@ -115,6 +136,7 @@
   {
     "slug": "gemma-schito",
     "name": "Gemma Schito",
+    "short": "gemma",
     "role": "Singer-songwriter · TAM Fellow",
     "photo": "/img/dana/gemma-schito.jpg",
     "bio": [
@@ -137,6 +159,7 @@
   {
     "slug": "mazza",
     "name": "MAZZA",
+    "short": "mazza",
     "role": "Host of The Great British Blues Jam",
     "photo": "/img/artists/mazza/tunnel.webp",
     "bio": [

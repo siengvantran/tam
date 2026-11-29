@@ -62,7 +62,7 @@ test('artists add posts, photos and videos to their TAM Stage page and Sunday Sh
   assert.match(video, /^\/uploads\/stage-.+\.mp4$/);
   assert.equal((await fetch(`${B}${video}`, { headers: { range: 'bytes=0-99' } })).status, 206); // plays on iPhones
   // live: they show on the microverse
-  const a = app.ctx.db.arArtists[0]; a.status = 'live';
+  const a = app.ctx.db.arArtists.find((x) => !x.festivalArtist); a.status = 'live';
   const pg = (await call(`/stage/${a.slug}`)).body;
   assert.match(pg, /From Jo Waves/);
   assert.match(pg, /tiktok\.com\/embed\/v2\/7301234567890123456/);

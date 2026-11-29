@@ -169,3 +169,75 @@ test('from the audience: photos and messages the crowd sent at the act\'s Sunday
   // nobody else can change it
   assert.equal((await call('/api/stage/me/audience', { method: 'POST', body: { show: false } })).status, 401);
 });
+
+test('every artist on a TAM festival line-up gets a microverse, and a short name.tam.tv link to it', async (t) => {
+  const { app, call, staff } = await setup(t);
+  const molly = app.ctx.db.arArtists.find((a) => a.festivalArtist === 'molly-chadwick');
+  assert.ok(molly, 'Molly has a microverse');
+  assert.equal(molly.status, 'live');
+  assert.equal(molly.source, 'festival');
+  assert.match(molly.bio, /soul singer-songwriter/);
+  const page = await call(`/stage/${molly.slug}`);
+  assert.equal(page.status, 200);
+  assert.match(page.body, /Molly Chadwick/);
+  // no school or college on a public page
+  const hugh = app.ctx.db.arArtists.find((a) => a.festivalArtist === 'hugh-baker');
+  assert.ok(hugh);
+  assert.doesNotMatch(hugh.bio, /Berklee|College/);
+  // Dana and Gemma from the 16 December line-up too
+  assert.ok(app.ctx.db.arArtists.find((a) => a.festivalArtist === 'danagillespie'));
+  // seeding again changes nothing
+  assert.equal(app.ctx.stage.seedFestivalArtists(), 0);
+  // the December show is the key feature, and the pledge is for their own headline show (Sieng, 29 Nov)
+  if (new Date(app.ctx.now()).toISOString().slice(0, 10) <= '2026-12-04') {
+    assert.match(page.body, /class="st-gig" href="https:\/\/christmas\.tam\.tv\/opening-night\?via=molly"/);
+    assert.match(page.body, /Get tickets/);
+  }
+  assert.match(page.body, /Pledge a headline show/);
+  assert.match(page.body, /Give Molly Chadwick their own headline show at TAM/);
+  assert.match(molly.links.join(' '), /instagram\.com\/molly_ch_/);
+
+  // staff hand the page to Molly: her email goes on it and she gets a sign-in link to update it herself
+  assert.equal((await call('/api/stage/invite', { method: 'POST', headers: staff, body: { slug: molly.slug, email: 'molly@artist.test', send: false } })).status, 200);
+  assert.equal(molly.email, 'molly@artist.test');
+  assert.equal(app.ctx.db.arArtists.filter((a) => a.act === 'Molly Chadwick').length, 1, 'no second page');
+  assert.equal((await call('/api/stage/invite', { method: 'POST', headers: staff, body: { slug: molly.slug, email: 'someone@else.test', send: false } })).status, 409);
+  // one person can look after several festival pages: Hugh runs his own page and Baker's Dozen's
+  const hughPage = app.ctx.db.arArtists.find((a) => a.festivalArtist === 'hugh-baker');
+  const band = app.ctx.db.arArtists.find((a) => a.festivalArtist === 'bakers-dozen');
+  for (const p of [hughPage, band]) assert.equal((await call('/api/stage/invite', { method: 'POST', headers: staff, body: { slug: p.slug, email: 'hugh@artist.test', send: false } })).status, 200);
+  assert.equal(hughPage.email, 'hugh@artist.test');
+  assert.equal(band.email, 'hugh@artist.test');
+  // asking for a sign-in link sends one for each of his pages, and each opens its own page
+  const before = app.ctx.db.arLinks.length;
+  assert.equal((await call('/api/stage/link', { method: 'POST', body: { email: 'hugh@artist.test' } })).status, 200);
+  const fresh = app.ctx.db.arLinks.slice(before).map((l) => l.a).sort();
+  assert.deepEqual(fresh, [hughPage.id, band.id].sort());
+  // signed in as Hugh: he edits his own page, switches to Baker's Dozen, and can't open anyone else's
+  const tok = 'hugh-test-token';
+  app.ctx.db.arLinks.push({ hash: (await import('node:crypto')).createHash('sha256').update(tok).digest('hex'), a: hughPage.id, expires: new Date(Date.now() + 864e5).toISOString() });
+  const signin = await call('/api/stage/in', { method: 'POST', body: { t: tok } });
+  assert.equal(signin.status, 200);
+  const cookie = (signin.headers.get('set-cookie') || '').split(';')[0];
+  const me = await call('/api/stage/me', { cookie });
+  assert.deepEqual(me.body.artist.others.map((o) => o.slug), [band.slug]);
+  assert.equal((await call('/api/stage/me', { method: 'POST', cookie, body: { links: 'https://www.instagram.com/hugh\nhttps://open.spotify.com/artist/x' } })).status, 200);
+  assert.equal(hughPage.links.length, 2);
+  const sw = await call('/api/stage/me/switch', { method: 'POST', cookie, body: { slug: band.slug } });
+  assert.equal(sw.status, 200);
+  assert.equal(sw.body.artist.slug, band.slug);
+  const cookie2 = (sw.headers.get('set-cookie') || '').split(';')[0];
+  assert.equal((await call('/api/stage/me/switch', { method: 'POST', cookie: cookie2, body: { slug: molly.slug } })).status, 403, 'not Molly\'s page');
+  assert.equal((await call('/api/stage/manage', { cookie: cookie2 })).status, 401, 'no staff pages for artists');
+
+  // molly.tam.tv → her microverse, keeping a campaign tag
+  const r = await fetch(`${app.ctx.cfg.siteUrl}/?utm_source=instagram`, { redirect: 'manual', headers: { 'x-forwarded-host': 'molly.tam.tv' } });
+  assert.equal(r.status, 302);
+  assert.equal(r.headers.get('location'), `${app.ctx.cfg.siteUrl}/stage/${molly.slug}?utm_source=instagram`);
+  // an unknown name goes home; the real site and jom.tam.tv are untouched
+  const x = await fetch(`${app.ctx.cfg.siteUrl}/`, { redirect: 'manual', headers: { 'x-forwarded-host': 'nobody.tam.tv' } });
+  assert.equal(x.status, 302);
+  assert.equal(x.headers.get('location'), `${app.ctx.cfg.siteUrl}/`);
+  assert.equal((await fetch(`${app.ctx.cfg.siteUrl}/`, { redirect: 'manual', headers: { 'x-forwarded-host': 'www.tam.tv' } })).status, 200);
+  assert.notEqual((await fetch(`${app.ctx.cfg.siteUrl}/`, { redirect: 'manual', headers: { 'x-forwarded-host': 'jom.tam.tv' } })).headers.get('location') || '', `${app.ctx.cfg.siteUrl}/`);
+});
