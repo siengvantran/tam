@@ -116,10 +116,51 @@
     "role": "Singer-songwriter · special guest at the Hootenanny",
     "photo": "/img/hootenanny/thomas-caulfield.jpg",
     "bio": [
-      "Thomas Caulfield is a London-based multi-instrumentalist and singer-songwriter, blending influences from classic rock, alternative and British indie. Drawing inspiration from artists such as The Beatles, Pink Floyd, Radiohead and Blur, he combines melodic songwriting with guitar-driven arrangements and a distinctive musical style. Equally at home on guitar, drums, bass and piano, Thomas brings a versatile approach to his music and live performances."
+      "Thomas Caulfield is a London-based multi-instrumentalist and singer-songwriter, blending influences from classic rock, alternative and British indie. Drawing inspiration from artists such as The Beatles, Pink Floyd, Radiohead and Blur, he combines melodic songwriting with guitar-driven arrangements and a distinctive musical style. Equally at home on guitar, drums, bass and piano, Thomas brings a versatile approach to his music and live performances.",
+      "His YouTube channel of classic-rock guitar playthroughs, from George Harrison to The Who and Eric Clapton, has more than 268,000 subscribers. His own songs include “It’s A Precious Thing” (2023), “Lonely Nights” (2024) and his new single “Where Will You Go”, and he has played The Barfly, The Spice of Life in Soho and Wanstead Festival. In January 2027 he headlines his own night at The Spice of Life."
     ],
-    "links": [],
-    "invite": "thomas"
+    "links": [
+      {
+        "label": "YouTube",
+        "url": "https://www.youtube.com/@guitarkidtj261"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/_thomas.caulfield"
+      },
+      {
+        "label": "SoundCloud",
+        "url": "https://soundcloud.com/thomascaulfield"
+      }
+    ],
+    "invite": "thomas",
+    "youtube": "https://www.youtube.com/watch?v=xZsDjXYhZFo",
+    "videos": [
+      {
+        "url": "https://www.youtube.com/watch?v=myu2BtYZeVM",
+        "caption": "“Where Will You Go”: the lyric video"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=qyw2xJ7TT1I",
+        "caption": "“Where Will We Go?”, live at The Barfly"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=wGcYf-HpN2w",
+        "caption": "“Believe Your Lies”, live at The Barfly"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=F2N6SzzNCbE",
+        "caption": "“Lonely Nights”, live at The Spice of Life"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=iIV5ZnDCW0Y",
+        "caption": "“Lonely Nights” at Wanstead Festival"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=MLRiZcwmHkY",
+        "caption": "“It’s A Precious Thing”: the official video"
+      }
+    ]
   },
   {
     "slug": "queenie-slinger",
@@ -206,10 +247,43 @@
     "role": "Singer-songwriter · special guest at the Hootenanny",
     "photo": "/img/hootenanny/haydn-bardoe.jpg",
     "bio": [
-      "Haydn Bardoe is a London-based session singer whose sound blends contemporary soul, R&B and jazz influences. Drawing inspiration from artists such as Donny Hathaway, Moses Sumney, James Blake and Cleo Sol, he combines rich vocals with a distinctive modern sound. Having appeared on The Voice UK in 2024, Haydn is steadily building a name on the UK live music scene, performing at renowned venues including Ronnie Scott’s, KOKO Camden and most recently Blue Note London."
+      "Haydn Bardoe is a London-based session singer whose sound blends contemporary soul, R&B and jazz influences. Drawing inspiration from artists such as Donny Hathaway, Moses Sumney, James Blake and Cleo Sol, he combines rich vocals with a distinctive modern sound. Having appeared on The Voice UK in 2024, Haydn is steadily building a name on the UK live music scene, performing at renowned venues including Ronnie Scott’s, KOKO Camden and most recently Blue Note London.",
+      "On The Voice UK he sang the Bee Gees’ “How Can You Mend A Broken Heart” at the blind auditions, then Rihanna’s “Love On The Brain” at the callbacks. He calls his sound a blend of neo-soul, soul, jazz and alt-R&B."
     ],
-    "links": [],
-    "invite": "haydn"
+    "links": [
+      {
+        "label": "Instagram",
+        "url": "https://instagram.com/haydnbardoe"
+      },
+      {
+        "label": "TikTok",
+        "url": "https://www.tiktok.com/@haydnbardoe"
+      },
+      {
+        "label": "SoundCloud",
+        "url": "https://soundcloud.com/haydnbardoe"
+      },
+      {
+        "label": "Linktree",
+        "url": "https://linktr.ee/haydnbardoe"
+      }
+    ],
+    "invite": "haydn",
+    "youtube": "https://www.youtube.com/watch?v=ZnoJm6hgPZg",
+    "videos": [
+      {
+        "url": "https://www.youtube.com/watch?v=ozmWvZ_tJLw",
+        "caption": "“All I Want For Christmas Is You”, live at Next Door Records"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=1nvT22NX1Po",
+        "caption": "“Love On The Brain”: The Voice UK callbacks"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=tU_Bp-wmYwA",
+        "caption": "Radiohead’s “High & Dry”, live at Open Mic UK"
+      }
+    ]
   },
   {
     "slug": "ger-ohanlon",
@@ -230,9 +304,23 @@
     "role": "Singer-songwriter · special guest at the Hootenanny",
     "photo": "/img/hootenanny/felix-cassell.jpg",
     "bio": [
-      "Felix Cassell is an exciting up-and-coming rock and indie singer-songwriter, known for his powerful vocals and commanding stage presence. With a raw, distinctive rock voice and a passion for guitar-driven music, Felix brings an infectious energy and authenticity to his performances. A rising talent on the live music scene, he is an artist to keep an eye on."
+      "Felix Cassell is an exciting up-and-coming rock and indie singer-songwriter, known for his powerful vocals and commanding stage presence. With a raw, distinctive rock voice and a passion for guitar-driven music, Felix brings an infectious energy and authenticity to his performances. A rising talent on the live music scene, he is an artist to keep an eye on.",
+      "Based between London and Brighton, he has released the singles “Overgrown Garden” (2024) and “Wet Rain” (2025)."
     ],
-    "links": [],
+    "links": [
+      {
+        "label": "Apple Music",
+        "url": "https://music.apple.com/gb/artist/felix-cassell/1755283973"
+      },
+      {
+        "label": "SoundCloud",
+        "url": "https://soundcloud.com/felixcassell"
+      },
+      {
+        "label": "TikTok",
+        "url": "https://www.tiktok.com/@felixcassell"
+      }
+    ],
     "invite": "felix"
   },
   {
@@ -245,9 +333,45 @@
       "Bowie’s friend from the age of fifteen. The first London Mary Magdalene. The UK’s long-reigning Queen of the Blues, with more than seventy albums. And the woman who gave the Temple of Art and Music its name.",
       "This December she comes home to the room she named."
     ],
-    "links": [],
+    "links": [
+      {
+        "label": "dana-gillespie.com",
+        "url": "https://www.dana-gillespie.com/"
+      },
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/DanaGillespieOfficial"
+      },
+      {
+        "label": "TAM TV on YouTube",
+        "url": "https://www.youtube.com/@TAM88"
+      }
+    ],
     "legend": true,
-    "invite": "dana-tam"
+    "invite": "dana-tam",
+    "youtube": "https://www.youtube.com/watch?v=ygBGBOnM5ug",
+    "videos": [
+      {
+        "url": "https://www.youtube.com/watch?v=jVXxNIpPhos",
+        "caption": "“Andy Warhol”, written for her by David Bowie"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=uxwqR6ZJk1o",
+        "caption": "“I Don’t Know How To Love Him”, from Jesus Christ Superstar"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=oF1TEIGJ--Q",
+        "caption": "“Om Shakti”, live at SXSW, Austin"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=UaPfIale7Dg",
+        "caption": "“Trains and Boats and Planes”: BBC Seaside Special, 1975"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=1ytHbrjp-cc",
+        "caption": "Randy Newman’s “Guilty”, live at Jazzland, Vienna"
+      }
+    ]
   },
   {
     "slug": "gemma-schito",
@@ -256,21 +380,49 @@
     "role": "Singer-songwriter · TAM Fellow",
     "photo": "/img/dana/gemma-schito.jpg",
     "bio": [
-      "From Palermo to London: Gemma moved here at eleven without speaking English, and music became her first language.",
+      "From Palermo to London: Gemma arrived in London without speaking English, and music became her first language.",
       "She has written sixteen songs and released three: “Smile Like She Did” (October 2025), “Another Stupid Fight” (January 2026) and “Mask” (March 2026), an ISC 2025 semi-finalist.",
       "A TAM Fellow mentored by Dana Gillespie, she gave the world premiere of Dana’s 1966 song “Foolish Seasons” at TAM on 31 May 2026, and joins Dana as her special guest on 16 December."
     ],
     "links": [
       {
-        "label": "Gemma at Everywhere",
-        "url": "https://everywhere.tam.tv/gemma/"
-      },
-      {
         "label": "YouTube",
         "url": "https://www.youtube.com/@gemmaschito"
+      },
+      {
+        "label": "Spotify",
+        "url": "https://open.spotify.com/artist/5azfm1NUGsCpZS6PeVhISA"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/gemmas_official"
+      },
+      {
+        "label": "Gemma at Everywhere",
+        "url": "https://everywhere.tam.tv/gemma/"
       }
     ],
-    "invite": "dana-gemma"
+    "invite": "dana-gemma",
+    "young": true,
+    "youtube": "https://www.youtube.com/shorts/Om1ctEHSES4",
+    "videos": [
+      {
+        "url": "https://www.youtube.com/watch?v=9fCXfWgGZDo",
+        "caption": "“Under The Same Sky”: her Christmas song"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=6tmaQg9Tbss",
+        "caption": "“Mask”: the official video"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=2AXNA2yH6Rs",
+        "caption": "“Another Stupid Fight”: the official video"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=WJf2FqaBmcQ",
+        "caption": "“Smile Like She Did”: the official video"
+      }
+    ]
   },
   {
     "slug": "mazza",
