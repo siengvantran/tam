@@ -87,9 +87,27 @@ if (pledge) pledge.addEventListener('submit', async (e) => {
   try {
     const r = await api(`/api/stage/${pledge.dataset.pledge}/pledge`, { method: 'POST', body: { name: f.get('name'), email: f.get('email'), n: f.get('n'), consent: true } });
     $$('[data-pledged]').forEach((x) => { x.textContent = r.pledged; });
-    pledge.innerHTML = `<p class="ok"><b>${r.updated ? 'Pledge updated.' : 'Thank you!'}</b> We’ll email you when they’re booked at TAM. Now share their page, or make them a poster, so your friends pledge too.</p><p><button class="btn ghost small" type="button" data-poster>🖼 Make a poster</button></p>`;
+    pledge.innerHTML = r.pending
+      ? `<p class="ok"><b>Nearly there: check your email.</b> We’ve sent a link to ${esc(f.get('email'))}. Tap it to confirm your pledge: only confirmed pledges count.</p><p class="small muted">Can’t see it? Check your spam folder.</p><p><button class="btn ghost small" type="button" data-poster>🖼 Make a poster while you wait</button></p>`
+      : `<p class="ok"><b>${r.updated ? 'Pledge updated.' : 'Thank you!'}</b> We’ll email you when they’re booked at TAM. Now share their page, or make them a poster, so your friends pledge too.</p><p><button class="btn ghost small" type="button" data-poster>🖼 Make a poster</button></p>`;
     track('stage_pledge', { act: pledge.dataset.pledge });
   } catch (err) { formMessage(pledge, err.message); }
+});
+
+// ---------- a fan starts a pledge page (/stage/start) ----------
+const fanStart = $('[data-fan-start]');
+if (fanStart) fanStart.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = new FormData(fanStart);
+  const body = { act: f.get('act'), instagram: f.get('instagram'), plays: f.get('plays'), why: f.get('why'), name: f.get('name'), email: f.get('email'), adult: Boolean(f.get('adult')), consent: Boolean(f.get('consent')) };
+  try {
+    const res = await fetch('/api/stage/fan-start', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const r = await res.json().catch(() => ({}));
+    if (res.status === 409 && r.href) { fanStart.innerHTML = `<p class="ok"><b>${esc(r.error)}</b></p><p><a class="btn hot" href="${esc(r.href)}">Go to their page and pledge</a></p>`; return; }
+    if (!res.ok) throw new Error(r.error || 'Something went wrong. Try again.');
+    fanStart.innerHTML = `<p class="ok"><b>Check your email.</b> We’ve sent a link to ${esc(body.email)}. Tap it to put the page live: your pledge is the first.</p><p class="small muted">Can’t see it? Check your spam folder.</p>`;
+    track('stage_fan_start', { act: r.slug });
+  } catch (err) { formMessage(fanStart, err.message); }
 });
 
 // ---------- /stage: filter by planet ----------

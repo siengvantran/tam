@@ -81,6 +81,7 @@ export function configFrom(env = process.env) {
     aiEffort: env.TAM_AI_EFFORT || 'low',
     agentDailyLimit: Number(env.AGENT_DAILY_LIMIT) || 1500,
     enquiriesTo: env.ENQUIRIES_TO || '',
+    fanPledgeTarget: env.FAN_PLEDGE_TARGET || '50', // confirmed pledges a fan-started page needs before TAM makes the artist an offer
     stageCc: String(env.STAGE_CC || '').split(',').map((x) => x.trim()).filter(Boolean), // who gets a copy when an artist is invited to their page (Vivian, Sieng 29 Nov)
     staff: env.STAFF || '', // the team: "Vivian <vivian@…> ops; …" (src/domain/team.js)
     indexing: env.INDEXING === 'on', // only the real tam.tv: previews are never indexed

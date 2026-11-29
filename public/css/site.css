@@ -1943,3 +1943,13 @@ body.ssc-screen { margin: 0; height: 100vh; overflow: hidden; background: #06040
 .st-card-cap textarea { width: 100%; font: 14px/1.45 Inter, system-ui, sans-serif; resize: vertical; }
 .st-card-dlg .row-btn { flex-wrap: wrap; gap: 8px; }
 .st-card-quick { margin-top: 8px; }
+
+/* a fan-started pledge page: who started it, why, and the pledge target */
+.st-fan { margin: 18px 0 8px; padding: 14px 16px; border-radius: 16px; border: 1px dashed color-mix(in srgb, var(--v-2, #ff2e88) 60%, transparent); background: color-mix(in srgb, var(--v-2, #ff2e88) 8%, transparent); }
+.st-fan-tag { margin: 0 0 8px; font-weight: 600; color: var(--gold); }
+.st-fan-why { margin: 0 0 12px; font-style: italic; }
+.st-fan-why cite { display: block; margin-top: 4px; font-style: normal; font-size: 14px; opacity: .8; }
+.st-fan-why cite::before { content: '— '; }
+.st-target { height: 12px; border-radius: 999px; background: rgba(255,255,255,.12); overflow: hidden; }
+.st-target i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--gold), var(--v-2, #ff2e88)); }
+.st-target-n { margin: 8px 0 0; font-size: 15px; }

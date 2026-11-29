@@ -88,7 +88,7 @@ export function stageDomain(ctx) {
 
   const bySlug = (slug) => db.arArtists.find((a) => a.slug === slug);
   const byEmail = (mail) => db.arArtists.find((a) => a.email === mail && !a.jom); // a JOM act's profile belongs to its JOM page, not to an email
-  const RESERVED = new Set(['apply', 'in', 'me', 'manage']);
+  const RESERVED = new Set(['apply', 'in', 'me', 'manage', 'start', 'pledge']);
   const uniqueSlug = (name) => { const b = RESERVED.has(slugOf(name)) ? `${slugOf(name)}-act` : slugOf(name); let s = b, i = 2; while (bySlug(s)) s = `${b}-${i++}`; return s; };
 
   // ---------- festival line-ups: every artist on a TAM festival stage gets a microverse ----------
@@ -147,7 +147,7 @@ export function stageDomain(ctx) {
   // ---------- signals and the score ----------
   function stats(a) {
     const boosts = db.arBoosts.filter((b) => b.a === a.id);
-    const pl = db.arPledges.filter((p) => p.a === a.id);
+    const pl = db.arPledges.filter((p) => p.a === a.id && p.verified !== false); // a pledge counts once its email is confirmed
     // a JOM act's pledges to see them at The Best Christmas Ever (made on their JOM page) count here too
     const christmas = a.jom && a.jomSlug ? (db.jomPledges || []).filter((p) => p.act === a.jomSlug).reduce((t, p) => t + p.n, 0) : 0;
     const pledged = pl.reduce((t, p) => t + p.n, 0) + christmas;
@@ -251,6 +251,7 @@ export function stageDomain(ctx) {
       jom: a.jom ? { slug: a.jomSlug, group: a.plays } : null,
       audience: a.audience === false ? null : audienceOf(a),
       gig: gigOf(a), festival: Boolean(a.festivalArtist), shortUrl: shortUrlOf(a),
+      fan: a.fan ? { by: String((a.founder && a.founder.name) || '').trim().split(/\s+/)[0] || 'a fan', why: a.fanWhy || '', target: a.target || FAN_TARGET(), instagram: a.instagram || '', offer: (a.offer && a.offer.state) || '', claimed: Boolean(a.email), vip: Boolean(a.founder && a.founder.vip) } : null,
     };
   }
   // their personal address for posters and socials: molly.tam.tv (Sieng, 29 Nov)
@@ -294,7 +295,8 @@ export function stageDomain(ctx) {
     const s = stats(a);
     return { ...ownerView(a), id: a.id, source: a.source, createdAt: a.createdAt, submittedAt: a.submittedAt, score: score(a, s), stats: s,
       suggest: suggest(a, s), ratings: a.ratings || {}, notes: a.notes || [], decisions: a.decisions || [], played: a.played || {}, circuit: a.circuit || '',
-      applications: a.applications || [], age: a.age || '', invitedAt: a.invitedAt || '', enquiry: a.enquiry || '', stillPlay: a.stillPlay || null };
+      applications: a.applications || [], age: a.age || '', invitedAt: a.invitedAt || '', enquiry: a.enquiry || '', stillPlay: a.stillPlay || null,
+      founder: a.founder ? { name: a.founder.name, email: a.founder.email, verified: Boolean(a.founder.verified), vip: a.founder.vip || '' } : null, targetHitAt: a.targetHitAt || '' };
   }
 
   // ---------- applying (from any play request) ----------
@@ -407,6 +409,116 @@ export function stageDomain(ctx) {
       ${young ? '' : `<p style="font-size:14px">Your page: <a href="${e(page)}">${e(page)}</a></p>`}
       <p style="font-size:13px;color:#8a7f86">The button works once, for 14 days. Ask for a new link any time at ${e(site())}/stage/in (use this email).</p>`;
     await ctx.mail.send({ to: a.email, subject: `Your TAM artist page${a.act ? `: ${a.act}` : ''}`, html: clubShell(inner, { preheader: 'Your page on the TAM Stage: update it, share it, and gather pledges to see you live.' }), text: `Your TAM artist page: ${url}${young ? '' : `\nShare: ${page}`}` });
+  }
+
+  // ---------- confirmed pledges ----------
+  async function mailPledgeConfirm(a, to, n, t) {
+    if (!ctx.mail.enabled()) return;
+    const url = `${site()}/stage/pledge?t=${t}`;
+    const what = a.fan ? `buy ${n === 1 ? 'a ticket' : `${n} tickets`} when ${e(a.act)} plays their own show at TAM` : `come and see ${e(a.act)} at TAM (${n === 1 ? 'one ticket' : `${n} tickets`})`;
+    const inner = `<h1 style="font-size:28px;margin:0 0 10px">Confirm your pledge for ${e(a.act)}</h1>
+      <p>You pledged to ${what}. Tap below to confirm it: only confirmed pledges count, so TAM knows the crowd is real.</p>
+      ${clubButton('Confirm my pledge', url)}
+      <p>We’ll email you when ${e(a.act)} is booked, and you’ll be first to hear when tickets go on sale. A pledge isn’t a payment: you buy your ticket when they’re on sale.</p>
+      <p style="font-size:13px;color:#8a7f86">The button works for 7 days. Didn’t pledge? Ignore this email and nothing happens.</p>`;
+    await ctx.mail.send({ to, subject: `Confirm your pledge: ${a.act} at TAM`, html: clubShell(inner, { preheader: 'One tap to confirm your pledge.' }), text: `Confirm your pledge for ${a.act}: ${url}` });
+  }
+  // the link in that email
+  async function confirmPledge(t) {
+    const p = db.arPledges.find((x) => x.hash && x.hash === hash(String(t || '')));
+    const a = p && db.arArtists.find((x) => x.id === p.a);
+    if (!p || !a) return null;
+    if (p.verified === false && Date.parse(p.expires) < ctx.now()) return { a, expired: true };
+    Object.assign(p, { verified: true, verifiedAt: p.verifiedAt || iso() });
+    delete p.hash; delete p.expires;
+    a.updatedAt = iso();
+    await save();
+    checkTarget(a);
+    return { a, p };
+  }
+
+  // ---------- fan-started pages (Sieng, 29 Nov) ----------
+  // Anyone can start a "pledge to see" page for an artist they love. One page per artist. The fan who starts
+  // it confirms their email; if the artist reaches the pledge target and accepts TAM's offer to play, that
+  // fan gets a free VIP ticket. The page is clearly the fans', not the artist's, until the artist claims it.
+  const FAN_TARGET = () => Math.max(5, parseInt(cfg.fanPledgeTarget, 10) || 50);
+  const igHandle = (v) => {
+    const s0 = String(v || '').trim();
+    const m = /instagram\.com\/([A-Za-z0-9._]{1,30})/i.exec(s0) || /^@?([A-Za-z0-9._]{1,30})$/.exec(s0);
+    return m && !/^(p|reel|reels|explore|stories|accounts)$/i.test(m[1]) ? m[1].toLowerCase().replace(/\.$/, '') : '';
+  };
+  const igOf = (a) => { for (const l of a.links || []) { const h = igHandle(l); if (h && /instagram\.com/i.test(l)) return h; } return a.instagram || ''; };
+  const existingFor = (name, handle) => db.arArtists.find((x) => !['declined'].includes(x.status) && ((handle && (x.instagram === handle || igOf(x) === handle)) || slugOf(x.act || x.name) === slugOf(name)));
+  async function startFanPage(input) {
+    const act = text(input.act, 80);
+    if (!act) throw fail(400, 'Add the artist’s name.');
+    const handle = igHandle(input.instagram);
+    if (!handle) throw fail(400, 'Add the artist’s Instagram (their profile link or @name), so we know exactly who they are.');
+    const mail = cleanEmail(input.email);
+    if (!mail) throw fail(400, 'Add your email: you’ll confirm it before the page goes live.');
+    if (input.adult !== true) throw fail(400, 'Tick the box to confirm the artist is 18 or over. (Young artists start at JOM: a parent or guardian applies with them.)');
+    if (input.consent !== true) throw fail(400, 'Tick the box so we can email you about this page.');
+    const why = text(input.why, 600);
+    if (why.length < 20) throw fail(400, 'Tell people why they should see them live (a sentence or two).');
+    const there = existingFor(act, handle);
+    if (there) {
+      const err = fail(409, `${there.act || there.name} already has a page on the TAM Stage. Pledge there instead!`);
+      err.href = isPublic(there) ? `/stage/${there.slug}` : null;
+      throw err;
+    }
+    const t = token();
+    const a = {
+      id: newId('AR', 6), slug: uniqueSlug(act), email: '', name: '', act, plays: text(input.plays, 120), from: text(input.from, 80), bio: '', instagram: handle,
+      links: [`https://www.instagram.com/${handle}/`, ...cleanLinks(input.links)].slice(0, 8), youtube: ytId(input.youtube || ''), photo: '', vibe: 'stage',
+      status: 'pending', stage: 1, source: 'fan', fan: true, fanWhy: why, target: FAN_TARGET(), offer: null,
+      founder: { name: text(input.name, 40), email: mail, at: iso(), verified: false, hash: hash(t), expires: iso(ctx.now() + 2 * DAY) },
+      createdAt: iso(), updatedAt: iso(), views: {}, shares: 0, ratings: {}, notes: [], decisions: [{ at: iso(), by: 'A fan', action: 'fan-start', from: 0, to: 1, message: '' }], played: {},
+    };
+    db.arArtists.push(a);
+    await save();
+    if (ctx.mail.enabled()) {
+      const url = `${site()}/stage/start/confirm?t=${t}`;
+      const inner = `<h1 style="font-size:28px;margin:0 0 10px">Confirm your page for ${e(act)}</h1>
+        <p>Thanks for starting a pledge page for <b>${e(act)}</b> on the TAM Stage. Tap below to confirm your email and put it live: your own pledge counts as the first.</p>
+        ${clubButton('Confirm and go live', url)}
+        <p><b>Your reward:</b> if ${e(act)} reaches <b>${a.target} confirmed pledges</b> and accepts TAM’s offer to play, you get a <b>free VIP ticket</b> to the show, because you started it.</p>
+        <p style="font-size:13px;color:#8a7f86">The button works for 48 hours. Didn’t start a page? Ignore this email and it won’t go live.</p>`;
+      ctx.mail.send({ to: mail, subject: `Confirm your TAM page for ${act}`, html: clubShell(inner, { preheader: 'One tap and your pledge page is live.' }), text: `Confirm your TAM pledge page for ${act}: ${url}` })
+        .catch((err) => console.warn(`Fan page confirm ${a.id}: ${err.message}`));
+    }
+    tellTeamFan(a);
+    return a;
+  }
+  async function confirmFanPage(t) {
+    const a = db.arArtists.find((x) => x.fan && x.founder && x.founder.hash && x.founder.hash === hash(String(t || '')));
+    if (!a) return null;
+    if (Date.parse(a.founder.expires) < ctx.now()) return { a, expired: true };
+    Object.assign(a.founder, { verified: true, verifiedAt: iso() });
+    delete a.founder.hash; delete a.founder.expires;
+    if (a.status === 'pending') a.status = 'live';
+    // the founder's own pledge, confirmed with the page
+    if (!db.arPledges.some((p) => p.a === a.id && p.email === a.founder.email)) db.arPledges.push({ id: newId('PL', 6), a: a.id, email: a.founder.email, name: a.founder.name, n: 1, at: iso(), verified: true, verifiedAt: iso(), founder: true });
+    a.updatedAt = iso();
+    await save();
+    return { a };
+  }
+  function tellTeamFan(a) {
+    if (!ctx.mail.enabled()) return;
+    for (const to of [...new Set([...(cfg.stageCc || []), cfg.enquiriesTo].filter(Boolean))]) {
+      ctx.mail.send({ to, subject: `New fan pledge page: ${a.act}`, html: clubShell(`<h1 style="font-size:26px;margin:0 0 10px">A fan started a page for ${e(a.act)}</h1><p>Instagram: <a href="https://www.instagram.com/${e(a.instagram)}/">@${e(a.instagram)}</a></p><p>Why: ${e(a.fanWhy)}</p><p>It goes live when the fan confirms their email. Check it at ${e(site())}/stage/manage and pause it if it isn’t right.</p>`, { preheader: `A fan started a pledge page for ${a.act}.` }), text: `A fan started a TAM Stage page for ${a.act} (@${a.instagram}). Check it at ${site()}/stage/manage` })
+        .catch((err) => console.warn(`Fan page team email ${a.id}: ${err.message}`));
+    }
+  }
+  // reaching the target: tell the team once, so they can make the artist an offer
+  function checkTarget(a) {
+    if (!a.fan || a.targetHitAt || stats(a).pledged < (a.target || FAN_TARGET())) return;
+    a.targetHitAt = iso();
+    save();
+    if (!ctx.mail.enabled()) return;
+    for (const to of [...new Set([...(cfg.stageCc || []), cfg.enquiriesTo].filter(Boolean))]) {
+      ctx.mail.send({ to, subject: `${a.act} hit ${a.target} pledges: time to make an offer`, html: clubShell(`<h1 style="font-size:26px;margin:0 0 10px">${e(a.act)} reached ${a.target} confirmed pledges</h1><p>Fans have pledged to buy tickets for ${e(a.act)}’s own show at TAM. Make them an offer, then mark it in /stage/manage: if they accept, the fan who started the page gets a free VIP ticket.</p>`, { preheader: `${a.act} reached the pledge target.` }), text: `${a.act} reached ${a.target} confirmed pledges on the TAM Stage.` })
+        .catch(() => {});
+    }
   }
 
   // A copy for the team (cfg.stageCc, e.g. Vivian) when an artist is invited to update their page. It leaves
@@ -649,6 +761,18 @@ export function stageDomain(ctx) {
       send(res, 200, { ok: true });
     });
     // a pledge: "I'll come and see them live". The email stays with TAM, to tell them when the act plays.
+    // a fan starts a pledge page for an artist they love (Sieng, 29 Nov)
+    r.post('/api/stage/fan-start', async (req, res) => {
+      if (linkLimited(req)) throw fail(429, 'Too many tries. Wait a few minutes.');
+      const b = await readJson(req, 8 * 1024);
+      try {
+        const a = await startFanPage(b);
+        send(res, 201, { ok: true, slug: a.slug });
+      } catch (err) {
+        if (err.status === 409 && 'href' in err) return send(res, 409, { error: err.message, href: err.href });
+        throw err;
+      }
+    });
     r.post('/api/stage/:slug/pledge', async (req, res, { params }) => {
       const a = bySlug(params.slug);
       if (!isPublic(a)) throw fail(404, 'No such act.');
@@ -659,12 +783,21 @@ export function stageDomain(ctx) {
       if (b.consent !== true) throw fail(400, 'Tick the box so we can email you when they play at TAM.');
       if (mail === a.email) throw fail(400, 'That’s the act’s own email: share your page so fans can pledge.');
       const n = Math.max(1, Math.min(10, parseInt(b.n, 10) || 1));
+      // A pledge is a promise to buy a ticket, so it only counts once the email is confirmed (Sieng, 29 Nov:
+      // "these pledges have to be more serious and people need to register their email"). One per email per act.
       const was = db.arPledges.find((p) => p.a === a.id && p.email === mail);
-      if (was) Object.assign(was, { n, name: text(b.name, 40) || was.name, at: iso() });
-      else db.arPledges.push({ id: newId('PL', 6), a: a.id, email: mail, name: text(b.name, 40), n, at: iso() });
-      a.updatedAt = iso();
+      if (was && was.verified !== false) {
+        Object.assign(was, { n, name: text(b.name, 40) || was.name, at: iso() });
+        a.updatedAt = iso();
+        await save();
+        return send(res, 200, { pledged: stats(a).pledged, updated: true });
+      }
+      const t = token();
+      if (was) Object.assign(was, { n, name: text(b.name, 40) || was.name, at: iso(), hash: hash(t), expires: iso(ctx.now() + 7 * DAY) });
+      else db.arPledges.push({ id: newId('PL', 6), a: a.id, email: mail, name: text(b.name, 40), n, at: iso(), verified: false, hash: hash(t), expires: iso(ctx.now() + 7 * DAY) });
       await save();
-      send(res, 200, { pledged: stats(a).pledged, updated: Boolean(was) });
+      mailPledgeConfirm(a, mail, n, t).catch((err) => console.warn(`Pledge confirm ${a.id}: ${err.message}`));
+      send(res, 200, { pledged: stats(a).pledged, pending: true });
     });
 
     // ----- A&R: staff -----
@@ -725,6 +858,21 @@ export function stageDomain(ctx) {
           if (b.email) tell(a, 'Playing at TAM', 'Thanks for asking to play', `<p>${e(b.message || 'Thanks for sending us your music. It isn’t the right fit for TAM’s stages right now, but keep playing and come to an open night: we’d love to hear how you grow.')}</p>`);
           break;
         case 'restore': a.status = 'live'; break;
+        // a fan page: TAM's offer to the artist, and the pledge target
+        case 'target': { const n = parseInt(b.target, 10); if (!(n >= 5 && n <= 2000)) throw fail(400, 'A target between 5 and 2,000 pledges.'); a.target = n; break; }
+        case 'offer': {
+          if (!a.fan) throw fail(400, 'Offers are for fan-started pages.');
+          const state = ['offered', 'accepted', 'declined', ''].includes(b.state) ? b.state : null;
+          if (state === null) throw fail(400, 'Offered, accepted or declined?');
+          a.offer = state ? { state, at: iso(), by: who.name } : null;
+          a.decisions = (a.decisions || []).concat({ at: iso(), by: who.name, action: `offer-${state || 'cleared'}`, message: text(b.message, 500) });
+          // the founder's free VIP ticket: the artist reached the target and said yes
+          if (state === 'accepted' && stats(a).pledged >= (a.target || FAN_TARGET()) && a.founder && a.founder.verified && !a.founder.vip) {
+            a.founder.vip = iso();
+            if (ctx.mail.enabled()) ctx.mail.send({ to: a.founder.email, subject: `${a.act} is playing TAM, and you’re VIP`, html: clubShell(`<h1 style="font-size:28px;margin:0 0 10px">${e(a.act)} said yes! 🎉</h1><p>You started the pledge page for ${e(a.act)}, the fans got them to ${a.target} pledges, and they’ve accepted TAM’s offer to play. As promised, you get a <b>free VIP ticket</b> to the show. We’ll be in touch with the date and your ticket.</p>${clubButton('See the page', `${site()}/stage/${a.slug}`)}`, { preheader: `${a.act} is playing TAM: your VIP ticket is coming.` }), text: `${a.act} accepted TAM's offer to play. You started their pledge page, so you get a free VIP ticket. We'll be in touch with the date.` }).catch(() => {});
+          }
+          break;
+        }
         default: throw fail(400, 'Unknown action.');
       }
       a.updatedAt = iso();
@@ -869,5 +1017,5 @@ export function stageDomain(ctx) {
   const wanting = () => db.arArtists.filter((a) => isPublic(a) && !a.festivalArtist && !['paused', 'declined'].includes(a.status) && (a.age !== 'under18' || a.status === 'live'))
     .map((a) => ({ ...publicView(a), keen: Boolean(a.stillPlay) }))
     .sort((x, y) => (y.keen - x.keen) || (y.pledged + y.boosts) - (x.pledged + x.boosts));
-  return { routes, apply, shortHref, seedFestivalArtists, publicView, ownerView, artistOf, bySlug, isPublic, live, wanting, viewed, progress, stats, score, suggest, linkJom, syncJom, unlinkJom, jomStatus };
+  return { routes, apply, shortHref, seedFestivalArtists, startFanPage, confirmFanPage, confirmPledge, fanTarget: FAN_TARGET, publicView, ownerView, artistOf, bySlug, isPublic, live, wanting, viewed, progress, stats, score, suggest, linkJom, syncJom, unlinkJom, jomStatus };
 }
