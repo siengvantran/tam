@@ -113,7 +113,8 @@ function draw(a) {
       ${a.paths.length ? `<p class="small">You applied for: <b>${a.paths.map(esc).join(' · ')}</b> · <a href="/stage/apply">apply for more</a></p>` : ''}
       <p><a class="btn ghost small" href="/stage/${esc(a.slug)}" target="_blank">${a.shareable ? 'See my page ↗' : 'Preview my page ↗'}</a>
       ${a.shareable ? '<button class="btn hot small" type="button" data-copy-me>Copy my link</button> <button class="btn hot small" type="button" data-poster>🖼 Make my poster</button>' : ''} <button class="linkish small" type="button" data-out>Sign out</button></p></div></div>
-    ${a.stillPlay ? `<div class="st-msg st-still ok">✓ You’ve told us you’d still love to play at TAM${a.stillPlay.when ? ` (${esc(a.stillPlay.when)})` : ''}. Thank you! Share your page so fans can pledge, and we’ll be in touch.</div>`
+    ${a.others && a.others.length ? `<div class="st-msg st-switch"><b>Your pages:</b> <span class="btn hot small" aria-current="page">${esc(a.act)}</span> ${a.others.map((o) => `<button class="btn ghost small" type="button" data-switch="${esc(o.slug)}">${esc(o.act)}</button>`).join(' ')}</div>` : ''}
+    ${a.festival ? '' : a.stillPlay ? `<div class="st-msg st-still ok">✓ You’ve told us you’d still love to play at TAM${a.stillPlay.when ? ` (${esc(a.stillPlay.when)})` : ''}. Thank you! Share your page so fans can pledge, and we’ll be in touch.</div>`
     : `<form class="st-msg st-still" data-still><b>Would you still like to play at TAM?</b> Let us know, and add anything we should know: dates that work, your line-up, what kind of show you’d love to do.
       <label class="field"><span>Dates or times that work (optional)</span><input name="when" maxlength="200" placeholder="e.g. Friday nights in January"></label>
       <label class="field"><span>Anything else (optional)</span><textarea name="note" rows="2" maxlength="1000"></textarea></label>
@@ -130,12 +131,12 @@ function draw(a) {
         <ul class="st-goals">${a.boosters.map((b) => `<li class="${b.done ? 'done' : ''}"><i style="--p:${b.part}"></i>${esc(b.label)} <small>+${b.xp} XP</small></li>`).join('')}</ul>
         ${a.status === 'live' && a.goals.length ? `<h3>Your next planet: ${esc(STAGES[a.stage + 1])}</h3><ul class="st-goals">${a.goals.map((g) => `<li class="${g.done ? 'done' : ''}"><i style="--p:${g.part}"></i>${esc(g.label)}</li>`).join('')}</ul>` : ''}</section>
       <section class="cl-panel"><h2>Your page</h2><form id="st-edit">
-        <div class="st-photo">${a.photo ? `<img src="${esc(a.photo)}" alt="" width="96" height="96">` : '<span>📷</span>'}<label class="btn ghost small">${a.photo ? 'Change photo' : 'Add a photo'}<input type="file" accept="image/*" data-photo class="sr"></label></div>
+        <div class="st-photo">${a.photo ? `<img src="${esc(a.photo)}" alt="" width="96" height="96">` : '<span>📷</span>'}<label class="btn ghost small">${a.photo ? 'Change your main photo' : 'Add your main photo'}<input type="file" accept="image/*" data-photo class="sr"></label></div>
         <label class="field"><span>Act or band name</span><input name="act" value="${esc(a.act)}" maxlength="80"></label>
         <label class="field"><span>What you play, in a line</span><input name="plays" value="${esc(a.plays)}" maxlength="120"></label>
         <label class="field"><span>Where you’re from</span><input name="from" value="${esc(a.from)}" maxlength="80"></label>
         <label class="field"><span>Your story</span><textarea name="bio" rows="6" maxlength="1500">${esc(a.bio)}</textarea></label>
-        <label class="field"><span>Links to your music, one per line (https://…)</span><textarea name="links" rows="3">${esc(a.links.join('\n'))}</textarea></label>
+        <label class="field"><span>Links to your music and socials, one per line (https://…)</span><textarea name="links" rows="4" placeholder="https://open.spotify.com/artist/…&#10;https://www.instagram.com/…&#10;https://www.tiktok.com/@…">${esc(a.links.join('\n'))}</textarea></label>
         <label class="field"><span>A YouTube video of you playing live</span><input name="youtube" value="${a.youtube ? `https://www.youtube.com/watch?v=${esc(a.youtube)}` : ''}" placeholder="https://www.youtube.com/watch?v=…"></label>
         <label class="field"><span>Your page’s vibe</span><select name="vibe">${Object.entries(a.vibes).map(([k, v]) => `<option value="${k}" ${a.vibe === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label>
         <label class="check"><input type="checkbox" name="ownWork" ${a.ownWork ? 'checked' : ''}> Everything here is mine to share, and I’m 18+ (or have a parent’s OK)</label>
@@ -214,6 +215,8 @@ if (me) {
     if (e.target.closest('[data-submit]')) { try { draw((await api('/api/stage/me/submit', { method: 'POST', body: {} })).artist); track('stage_submit'); } catch (err) { alert(err.message); } }
     const aud = e.target.closest('[data-aud]');
     if (aud) { try { draw((await api('/api/stage/me/audience', { method: 'POST', body: { id: aud.dataset.aud, hide: Boolean(aud.dataset.hide) } })).artist); } catch (err) { alert(err.message); } return; }
+    const sw = e.target.closest('[data-switch]');
+    if (sw) { try { draw((await api('/api/stage/me/switch', { method: 'POST', body: { slug: sw.dataset.switch } })).artist); window.scrollTo(0, 0); } catch (err) { alert(err.message); } return; }
     const rm = e.target.closest('[data-rm-post]');
     if (rm && confirm('Remove this post from your page?')) { try { draw((await api(`/api/stage/me/post/${rm.dataset.rmPost}/remove`, { method: 'POST', body: {} })).artist); } catch (err) { alert(err.message); } }
     if (e.target.closest('[data-copy-me]')) { try { await navigator.clipboard.writeText(A.shareUrl); e.target.textContent = 'Copied'; } catch { prompt('Your link', A.shareUrl); } }

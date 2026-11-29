@@ -276,7 +276,9 @@ export function stageDomain(ctx) {
     return { ...publicView(a), name: a.name, email: a.email, status: a.status, ownWork: Boolean(a.ownWork), checks: pageChecks(a), boosters: boosters(a, s), shareable: isPublic(a), stillPlay: a.stillPlay || null,
       canSubmit: a.status === 'draft' && pageChecks(a).every((c) => c.done), views: s.views, shares: s.shares, vibes: VIBES,
       audienceAll: audienceOf(a, { all: true }),
-      messages: (a.decisions || []).filter((d) => d.message).map((d) => ({ at: d.at, message: d.message })).reverse(), shareUrl: `${site()}/stage/${a.slug}` };
+      messages: (a.decisions || []).filter((d) => d.message).map((d) => ({ at: d.at, message: d.message })).reverse(), shareUrl: `${site()}/stage/${a.slug}`,
+      // the other pages this person looks after (Hugh Baker: his own page and Baker's Dozen's), and nothing else
+      others: a.email ? db.arArtists.filter((x) => x.id !== a.id && x.email === a.email && !x.jom).map((x) => ({ slug: x.slug, act: x.act || x.name })) : [] };
   }
   function staffView(a) {
     const s = stats(a);
@@ -495,6 +497,15 @@ export function stageDomain(ctx) {
       a.updatedAt = iso();
       await save();
       send(res, 200, { artist: ownerView(a) });
+    });
+    // move between the pages one person looks after: only pages registered to the same email
+    r.post('/api/stage/me/switch', async (req, res) => {
+      const a = mine(req);
+      const b = await readJson(req, 1024);
+      const to = bySlug(text(b.slug, 80));
+      if (!to || to.id === a.id || !a.email || to.email !== a.email || to.jom) throw fail(403, 'You can only open your own pages.');
+      await startSession(res, to);
+      send(res, 200, { artist: ownerView(to) });
     });
     r.post('/api/stage/me/photo', async (req, res) => {
       const a = mine(req);

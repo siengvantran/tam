@@ -213,6 +213,22 @@ test('every artist on a TAM festival line-up gets a microverse, and a short name
   assert.equal((await call('/api/stage/link', { method: 'POST', body: { email: 'hugh@artist.test' } })).status, 200);
   const fresh = app.ctx.db.arLinks.slice(before).map((l) => l.a).sort();
   assert.deepEqual(fresh, [hughPage.id, band.id].sort());
+  // signed in as Hugh: he edits his own page, switches to Baker's Dozen, and can't open anyone else's
+  const tok = 'hugh-test-token';
+  app.ctx.db.arLinks.push({ hash: (await import('node:crypto')).createHash('sha256').update(tok).digest('hex'), a: hughPage.id, expires: new Date(Date.now() + 864e5).toISOString() });
+  const signin = await call('/api/stage/in', { method: 'POST', body: { t: tok } });
+  assert.equal(signin.status, 200);
+  const cookie = (signin.headers.get('set-cookie') || '').split(';')[0];
+  const me = await call('/api/stage/me', { cookie });
+  assert.deepEqual(me.body.artist.others.map((o) => o.slug), [band.slug]);
+  assert.equal((await call('/api/stage/me', { method: 'POST', cookie, body: { links: 'https://www.instagram.com/hugh\nhttps://open.spotify.com/artist/x' } })).status, 200);
+  assert.equal(hughPage.links.length, 2);
+  const sw = await call('/api/stage/me/switch', { method: 'POST', cookie, body: { slug: band.slug } });
+  assert.equal(sw.status, 200);
+  assert.equal(sw.body.artist.slug, band.slug);
+  const cookie2 = (sw.headers.get('set-cookie') || '').split(';')[0];
+  assert.equal((await call('/api/stage/me/switch', { method: 'POST', cookie: cookie2, body: { slug: molly.slug } })).status, 403, 'not Molly\'s page');
+  assert.equal((await call('/api/stage/manage', { cookie: cookie2 })).status, 401, 'no staff pages for artists');
 
   // molly.tam.tv → her microverse, keeping a campaign tag
   const r = await fetch(`${app.ctx.cfg.siteUrl}/?utm_source=instagram`, { redirect: 'manual', headers: { 'x-forwarded-host': 'molly.tam.tv' } });
