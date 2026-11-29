@@ -202,6 +202,17 @@ test('every artist on a TAM festival line-up gets a microverse, and a short name
   assert.equal(molly.email, 'molly@artist.test');
   assert.equal(app.ctx.db.arArtists.filter((a) => a.act === 'Molly Chadwick').length, 1, 'no second page');
   assert.equal((await call('/api/stage/invite', { method: 'POST', headers: staff, body: { slug: molly.slug, email: 'someone@else.test', send: false } })).status, 409);
+  // one person can look after several festival pages: Hugh runs his own page and Baker's Dozen's
+  const hughPage = app.ctx.db.arArtists.find((a) => a.festivalArtist === 'hugh-baker');
+  const band = app.ctx.db.arArtists.find((a) => a.festivalArtist === 'bakers-dozen');
+  for (const p of [hughPage, band]) assert.equal((await call('/api/stage/invite', { method: 'POST', headers: staff, body: { slug: p.slug, email: 'hugh@artist.test', send: false } })).status, 200);
+  assert.equal(hughPage.email, 'hugh@artist.test');
+  assert.equal(band.email, 'hugh@artist.test');
+  // asking for a sign-in link sends one for each of his pages, and each opens its own page
+  const before = app.ctx.db.arLinks.length;
+  assert.equal((await call('/api/stage/link', { method: 'POST', body: { email: 'hugh@artist.test' } })).status, 200);
+  const fresh = app.ctx.db.arLinks.slice(before).map((l) => l.a).sort();
+  assert.deepEqual(fresh, [hughPage.id, band.id].sort());
 
   // molly.tam.tv → her microverse, keeping a campaign tag
   const r = await fetch(`${app.ctx.cfg.siteUrl}/?utm_source=instagram`, { redirect: 'manual', headers: { 'x-forwarded-host': 'molly.tam.tv' } });

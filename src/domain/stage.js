@@ -348,11 +348,11 @@ export function stageDomain(ctx) {
     if (!ctx.mail.enabled()) return;
     const url = `${site()}/stage/in?t=${t}`;
     const inner = `<h1 style="font-size:28px;margin:0 0 10px">Your TAM Stage page${a.act ? `: ${e(a.act)}` : ''}</h1>
-      <p>Thanks for asking to play at TAM. Every act gets its own page on the TAM Stage: your <b>microverse</b>. It shows your music to TAM’s crowd and your path to a festival spot, planet by planet: Signal, Orbit, Open Night, Showcase, Headline, Festival.</p>
+      ${a.festivalArtist ? `<p>Here’s your link to update your <b>microverse</b> on the TAM Stage: your story, photos, video, links and posts. Your December show is the headline on it, and fans can pledge for your own headline show at TAM.</p>${clubButton('Update my page', url)}<p style="font-size:13px;color:#8a7f86">The link works once, for 3 days. Ask for a new one any time at ${e(site())}/stage/in.</p>` : `<p>Thanks for asking to play at TAM. Every act gets its own page on the TAM Stage: your <b>microverse</b>. It shows your music to TAM’s crowd and your path to a festival spot, planet by planet: Signal, Orbit, Open Night, Showcase, Headline, Festival.</p>
       ${fresh && a.shareable ? `<p>Your basic page is up already: <a href="${e(site())}/stage/${e(a.slug)}">${e(site())}/stage/${e(a.slug)}</a>. Share it, and make a poster for it, so friends, fans and family can <b>pledge to see you live</b>. Every pledge moves you along the path five times as fast as a boost.</p>` : ''}
       <p>Tap below to build it: add a photo, your story, your links and a live video, tick the checklist, and send it to us to review. The more you add, and the more pledges you get, the faster you move.</p>
-      ${clubButton('Build my page', url)}<p style="font-size:13px;color:#8a7f86">The link works once, for 3 days. Ask for a new one any time at ${e(site())}/stage/in.</p>`;
-    await ctx.mail.send({ to: a.email, subject: 'Your TAM Stage page: build your microverse', html: clubShell(inner, { preheader: 'Your path to a festival spot at TAM starts here.' }), text: `Build your TAM Stage page: ${url}` });
+      ${clubButton('Build my page', url)}<p style="font-size:13px;color:#8a7f86">The link works once, for 3 days. Ask for a new one any time at ${e(site())}/stage/in.</p>`}`;
+    await ctx.mail.send({ to: a.email, subject: a.festivalArtist ? `Update your TAM page: ${a.act}` : 'Your TAM Stage page: build your microverse', html: clubShell(inner, { preheader: 'Your path to a festival spot at TAM starts here.' }), text: `Build your TAM Stage page: ${url}` });
   }
   // A new application from /stage/apply goes to the team's enquiries inbox, like other enquiries.
   async function tellTeam(a, app, created) {
@@ -457,8 +457,8 @@ export function stageDomain(ctx) {
       const b = await readJson(req, 1024);
       const mail = cleanEmail(b.email);
       if (!mail) throw fail(400, 'Add a valid email address.');
-      const a = db.arArtists.find((x) => x.email === mail && !x.jom);
-      if (a) await mailLink(a).catch((err) => console.warn(`Stage link ${a.id}: ${err.message}`));
+      // every page this email looks after gets its own link (Hugh Baker: his page and Baker's Dozen)
+      for (const a of db.arArtists.filter((x) => x.email === mail && !x.jom)) await mailLink(a).catch((err) => console.warn(`Stage link ${a.id}: ${err.message}`));
       send(res, 200, { ok: true }); // the same answer either way: nobody learns which emails have a page
     });
     r.post('/api/stage/in', async (req, res) => {
@@ -714,7 +714,8 @@ export function stageDomain(ctx) {
         const f = bySlug(text(b.slug, 80));
         if (!f || !f.festivalArtist) throw fail(404, 'No festival page with that address.');
         if (f.email && f.email !== mail) throw fail(409, 'That page already belongs to someone. Ask Sieng to move it.');
-        if (byEmail(mail) && byEmail(mail).id !== f.id) throw fail(409, 'That email already has a TAM Stage page.');
+        // one person can look after several festival pages (Hugh Baker runs his own and Baker’s Dozen's), but not mix them with an applicant's page
+        if (db.arArtists.some((x) => x.email === mail && x.id !== f.id && !x.festivalArtist && !x.jom)) throw fail(409, 'That email already has a TAM Stage page.');
         f.email = mail;
         f.decisions = (f.decisions || []).concat({ at: iso(), by: who.name, action: 'invite', message: '' });
         f.updatedAt = iso();
