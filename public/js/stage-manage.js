@@ -98,6 +98,11 @@ function detail(id) {
     <p class="small">${esc(D.stages[a.stage].name)} · ${esc(a.status)} · came from ${esc(a.source)} · ${esc(when(a.createdAt))}${a.invitedAt ? ` · invited ${esc(when(a.invitedAt))}` : ''}${a.enquiry ? ` · ${esc(a.enquiry)}` : ''}</p>
     ${a.stillPlay ? `<p class="anr-suggest advance"><b>✓ Still wants to play</b> (${esc(when(a.stillPlay.at))})${a.stillPlay.when ? `: ${esc(a.stillPlay.when)}` : ''}${a.stillPlay.note ? `<br><small>${esc(a.stillPlay.note)}</small>` : ''}</p>` : ''}
     <p class="small"><a href="/stage/${esc(a.slug)}" target="_blank">Their microverse ↗</a>${a.youtube ? ` · <a href="https://www.youtube.com/watch?v=${esc(a.youtube)}" target="_blank" rel="noopener">Video ↗</a>` : ''}${a.email ? ` · <a href="mailto:${esc(a.email)}">${esc(a.email)}</a>` : ''}</p></div><i class="anr-score big">${a.score}</i></div>
+    ${a.fan ? `<div class="anr-suggest advance"><b>💜 Fan-started pledge page</b> by ${esc(a.founder ? a.founder.name : 'a fan')}${a.founder ? ` (<a href="mailto:${esc(a.founder.email)}">${esc(a.founder.email)}</a>${a.founder.verified ? ', confirmed' : ', not confirmed yet: the page goes live when they do'})` : ''}
+      <br>${st.pledged} of ${a.fan.target} confirmed pledges${a.targetHitAt ? ` · target reached ${esc(when(a.targetHitAt))}` : ''} · offer: <b>${esc(a.fan.offer || 'none yet')}</b>${a.founder && a.founder.vip ? ` · <b>founder’s free VIP ticket earned</b> (${esc(when(a.founder.vip))})` : ''}
+      <br>If they reach the target and accept, the founder gets a free VIP ticket. Instagram: <a href="https://www.instagram.com/${esc(a.fan.instagram)}/" target="_blank" rel="noopener">@${esc(a.fan.instagram)}</a>
+      <div class="row-btn small" style="margin-top:8px">${[['offered', 'Offer made'], ['accepted', 'They accepted'], ['declined', 'They declined'], ['', 'Clear']].map(([k, v]) => `<button class="btn ${a.fan.offer === k && k ? 'hot' : 'ghost'} small" type="button" data-offer="${k}">${v}</button>`).join('')}
+      <label class="small">Target <input type="number" min="5" max="2000" value="${a.fan.target}" data-target style="width:80px"></label><button class="btn ghost small" type="button" data-set-target>Set</button></div></div>` : ''}
     <p class="anr-suggest ${a.suggest.action}"><b>Suggested:</b> ${esc(a.suggest.text)}</p>
     ${application(a)}
     <div class="cm-tiles small">${[['Pledged', st.pledged], ['Boosts', st.boosts], ['Last 2 weeks', st.recent], ['Views', st.views], ['Shares', st.shares], ['Rating', st.rating.avg || '–'], ['Raters', st.rating.raters]].map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>
@@ -141,6 +146,8 @@ root.addEventListener('click', async (e) => {
     else if (t.closest('[data-close]')) { open = null; $('#anr-detail').innerHTML = ''; }
     else if (t.closest('[data-import]')) { const r = await api('/api/stage/import-showcase', { method: 'POST', body: {} }); await load(); draw(); alert(`${r.added} showcase act(s) added.`); }
     else if (t.dataset.played) await act(open, { action: 'played', what: t.dataset.played, on: Boolean(t.dataset.on) });
+    else if ('offer' in t.dataset) { if (t.dataset.offer !== 'accepted' || confirm('Mark that they accepted TAM’s offer? If they’ve reached the target, the fan who started the page is emailed their free VIP ticket.')) await act(open, { action: 'offer', state: t.dataset.offer }); }
+    else if ('setTarget' in t.dataset) await act(open, { action: 'target', target: Number($('[data-target]').value) });
     else if (t.dataset.act) {
       e.preventDefault();
       const f = t.closest('form');

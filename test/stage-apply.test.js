@@ -81,11 +81,24 @@ test('an act applies, gets a page at once, gathers pledges; staff see the applic
   // pledges: email and consent; one per email (updated), worth five boosts
   assert.match((await call(`/api/stage/${me.slug}/pledge`, { method: 'POST', body: { email: 'fan@x.test' } })).body.error, /Tick the box/);
   assert.match((await call(`/api/stage/${me.slug}/pledge`, { method: 'POST', body: { consent: true } })).body.error, /email/);
-  assert.equal((await call(`/api/stage/${me.slug}/pledge`, { method: 'POST', body: { name: 'Ana', email: 'fan@x.test', n: 2, consent: true } })).body.pledged, 2);
+  // a pledge only counts once its email is confirmed (Sieng, 29 Nov: pledges must be serious)
+  const confirmFrom = async (to) => {
+    for (let i = 0; i < 100 && !sent.some((m) => m.to[0] === to && /stage\/pledge\?t=/.test(m.html)); i++) await new Promise((x) => setTimeout(x, 15));
+    const m = sent.filter((x) => x.to[0] === to && /stage\/pledge\?t=/.test(x.html)).pop();
+    return call(`/stage/pledge?t=${/stage\/pledge\?t=([\w-]+)/.exec(m.html)[1]}`);
+  };
+  const first = (await call(`/api/stage/${me.slug}/pledge`, { method: 'POST', body: { name: 'Ana', email: 'fan@x.test', n: 2, consent: true } })).body;
+  assert.equal(first.pending, true);
+  assert.equal(first.pledged, 0, 'not counted until confirmed');
+  const ok = await confirmFrom('fan@x.test');
+  assert.equal(ok.status, 200);
+  assert.match(ok.body, /Pledge confirmed/);
+  assert.equal((await confirmFrom('fan@x.test')).status, 400, 'a confirm link works once');
   const up = await call(`/api/stage/${me.slug}/pledge`, { method: 'POST', body: { name: 'Ana', email: 'FAN@x.test', n: 4, consent: true } });
   assert.equal(up.body.pledged, 4);
   assert.equal(up.body.updated, true);
   await call(`/api/stage/${me.slug}/pledge`, { method: 'POST', body: { email: 'pal@x.test', n: 1, consent: true } });
+  await confirmFrom('pal@x.test');
   await call(`/api/stage/${me.slug}/share`, { method: 'POST', body: { poster: true } });
   const me2 = (await call('/api/stage/me', { cookie })).body.artist;
   assert.equal(me2.pledged, 5);
@@ -149,7 +162,7 @@ test('staff make a page from a play enquiry and invite the artist; they confirm 
   assert.match((await call('/api/stage/me/adults', { method: 'POST', cookie, body: {} })).body.error, /Tick the box/);
   assert.equal((await call('/api/stage/me/adults', { method: 'POST', cookie, body: { confirm: true } })).body.artist.shareable, true);
   assert.equal((await call(`/stage/${slug}`)).status, 200);
-  assert.equal((await call(`/api/stage/${slug}/pledge`, { method: 'POST', body: { email: 'fan@x.test', consent: true } })).body.pledged, 1);
+  assert.equal((await call(`/api/stage/${slug}/pledge`, { method: 'POST', body: { email: 'fan@x.test', consent: true } })).body.pending, true);
   // inviting again keeps their own edits
   await call('/api/stage/me', { method: 'POST', cookie, body: { bio: 'My own words about my folk songs, written by me for my page on the TAM Stage.' } });
   await call('/api/stage/invite', { method: 'POST', headers: staff, body: { email: 'c@folk.test', bio: 'TAM words', send: false } });

@@ -63,16 +63,28 @@ const pathList = () => html`<ol class="st-path">${STAGES.map((s, i) => html`<li>
 
 // The pledge form: a fan says they'll come to see the act live (and how many of them).
 function pledgeBox(v) {
-  return html`<div class="st-pledge" id="pledge">${v.festival ? html`<h2>Give ${v.act} their own headline show at TAM</h2>
+  return html`<div class="st-pledge" id="pledge">${v.fan ? html`<h2>Pledge to see ${v.act} at TAM</h2>
+    <p class="small">A pledge is a promise to buy a ticket when ${v.act} plays their own show at TAM. <b>${v.fan.target} confirmed pledges</b> and TAM makes them an offer. We email you a link to confirm: only confirmed pledges count.</p>` : v.festival ? html`<h2>Give ${v.act} their own headline show at TAM</h2>
     <p class="small">Pledge to come to ${v.act}’s own headline night at TAM. Enough pledges and we’ll book it, and we’ll email you first when tickets go on sale.</p>` : html`<h2>Pledge to see ${v.act} live</h2>
     <p class="small">A pledge tells TAM you’ll buy a ticket when ${v.act} plays. We’ll email you when they’re booked. Every pledge moves them along the path ${PLEDGE_WEIGHT} times as fast as a boost.</p>`}
     <form data-pledge="${v.slug}" novalidate><label class="field"><span>Your first name</span><input name="name" maxlength="40" autocomplete="given-name"></label>
       <label class="field"><span>Email</span><input name="email" type="email" maxlength="200" required autocomplete="email"></label>
       <label class="field"><span>How many of you?</span><select name="n">${[1, 2, 3, 4, 5, 6, 8, 10].map((n) => html`<option>${n}</option>`)}</select></label>
       <label class="check small"><input type="checkbox" name="consent" required> Email me when ${v.act} plays at TAM. <a href="/privacy#stage">Privacy</a></label>
-      <button class="btn hot" type="submit">${v.festival ? 'Pledge for the headline show' : 'Pledge'}</button><p class="err" role="status" aria-live="polite"></p></form>
+      <button class="btn hot" type="submit">${v.fan ? 'Pledge to buy a ticket' : v.festival ? 'Pledge for the headline show' : 'Pledge'}</button><p class="err" role="status" aria-live="polite"></p></form>
     <p class="st-pledged"><b data-pledged>${v.pledged}</b> pledged so far</p>
     ${v.christmas ? html`<p class="small muted">🎄 Including <b>${v.christmas}</b> pledged on their JOM page to see them at <a href="/the-best-christmas-ever">The Best Christmas Ever</a>.</p>` : ''}</div>`;
+}
+// a fan-started page: who started it, the target, and the founder's reward
+function fanFeature(v) {
+  const f = v.fan, pct = Math.min(100, Math.round((v.pledged / f.target) * 100));
+  return html`<div class="st-fan">
+    <p class="st-fan-tag">💜 Started by ${f.by}, a fan · not run by ${v.act}${f.claimed ? '' : ''}</p>
+    ${f.why ? html`<blockquote class="st-fan-why">“${f.why}”<cite>${f.by}</cite></blockquote>` : ''}
+    <div class="st-target" role="img" aria-label="${v.pledged} of ${f.target} pledges"><i style="width:${pct}%"></i></div>
+    <p class="st-target-n"><b>${v.pledged}</b> of <b>${f.target}</b> confirmed pledges ${f.offer === 'accepted' ? html`· <b>${v.act} said yes: they’re playing TAM!</b>` : f.offer === 'offered' ? html`· TAM has made ${v.act} an offer` : v.pledged >= f.target ? html`· target reached: TAM is making ${v.act} an offer` : html`to get ${v.act} an offer to play TAM`}</p>
+    ${f.instagram ? html`<p class="small"><a href="https://www.instagram.com/${f.instagram}/" target="_blank" rel="noopener">@${f.instagram} on Instagram ↗</a></p>` : ''}
+  </div>`;
 }
 // a festival act's December show, the first thing on their page
 function gigFeature(v) {
@@ -96,7 +108,7 @@ export function routes(r, ctx, stage) {
       body: html`<section class="section st-hero"><div class="wrap"><div class="label">TAM’s A&amp;R, out in the open</div>
         <h1 class="chrome gold">The TAM Stage</h1>
         <p class="lede">Every act that asks to play at TAM gets a microverse: their own page, and their path from a first signal to a festival stage. Discover them, boost the ones you love, and help us decide who plays next.</p>
-        <p><a class="btn hot" href="/stage/apply">Ask to play at TAM</a> <a class="btn ghost" href="#acts">Discover acts</a></p></div></section>
+        <p><a class="btn hot" href="/stage/apply">Ask to play at TAM</a> <a class="btn hot" href="/stage/start">💜 Bring an artist you love</a> <a class="btn ghost" href="#acts">Discover acts</a></p></div></section>
       ${rising.length ? html`<section class="section"><div class="wrap"><h2 class="chrome">Rising this week</h2><div class="st-grid">${rising.map(card)}</div></div></section>` : ''}
       <section class="section" id="acts"><div class="wrap"><h2 class="chrome">Every act on the path</h2>
         ${all.length ? html`<div class="st-filter" role="group" aria-label="Show acts at">${[['all', 'All']].concat(STAGES.slice(1).map((s) => [s.id, s.name])).map(([k, v], i) => html`<button type="button" class="${i ? '' : 'on'}" data-st-filter="${k}">${v}</button>`)}</div>
@@ -188,6 +200,45 @@ export function routes(r, ctx, stage) {
     <div id="anr" hidden></div></div></section>`,
   })));
 
+  // start a pledge page for an artist you love (Sieng, 29 Nov)
+  r.get('/stage/start', (req, res) => respond(res, page(ctx, {
+    title: 'Start a pledge page for an artist you love', path: '/stage/start',
+    description: 'Want to see your favourite artist live at TAM? Start their pledge page. If fans reach the target and they accept TAM’s offer, you get a free VIP ticket.',
+    body: html`<section class="section"><div class="wrap narrow"><div class="label">The TAM Stage · for fans</div>
+      <h1 class="chrome gold">Bring your favourite artist to TAM</h1>
+      <p class="lede">Start a pledge page for an artist you’d love to see live at TAM, Elephant &amp; Castle. Fans pledge to buy a ticket. Reach the target and TAM makes them an offer to play.</p>
+      <ol class="st-path"><li><b>1</b><div><strong>Start their page</strong><span>One page per artist: if they have one already, we’ll send you there to pledge.</span></div></li>
+        <li><b>2</b><div><strong>Confirm your email</strong><span>The page goes live when you do, and your pledge is the first.</span></div></li>
+        <li><b>3</b><div><strong>Get the fans pledging</strong><span>Every pledge is confirmed by email, so TAM knows the crowd is real. The target is ${ctx.stage.fanTarget()} confirmed pledges.</span></div></li>
+        <li><b>4</b><div><strong>Win a free VIP ticket</strong><span>If they hit the target and accept TAM’s offer to play, you get a free VIP ticket to the show, because you started it.</span></div></li></ol>
+      <form class="formbox" data-fan-start novalidate>
+        <label class="field"><span>The artist or band</span><input name="act" maxlength="80" required placeholder="e.g. Finn Askew"></label>
+        <label class="field"><span>Their Instagram (profile link or @name)</span><input name="instagram" maxlength="200" required placeholder="https://www.instagram.com/…"></label>
+        <label class="field"><span>Their music in a line (optional)</span><input name="plays" maxlength="120" placeholder="e.g. Indie pop from south London"></label>
+        <label class="field"><span>Why should people see them live?</span><textarea name="why" rows="3" maxlength="600" required placeholder="Saw them in Peckham last month and…"></textarea></label>
+        <label class="field"><span>Your first name</span><input name="name" maxlength="40" required autocomplete="given-name"></label>
+        <label class="field"><span>Your email</span><input name="email" type="email" maxlength="200" required autocomplete="email"></label>
+        <label class="check small"><input type="checkbox" name="adult"> The artist (and everyone in the band) is 18 or over</label>
+        <label class="check small"><input type="checkbox" name="consent"> Email me about this page and my VIP ticket. <a href="/privacy#stage">Privacy</a></label>
+        <button class="btn hot" type="submit">Start their page</button><p class="err" role="status" aria-live="polite"></p></form>
+      <p class="small muted">Fan pages show the artist’s name, a link to their Instagram and why you love them. They’re clearly marked as started by a fan, and TAM can take a page down. If the artist wants it, it’s theirs: they can claim it and run it themselves.</p>
+    </div></section>`,
+  })));
+  r.get('/stage/start/confirm', async (req, res, { url }) => {
+    const r0 = await ctx.stage.confirmFanPage(url.searchParams.get('t'));
+    respond(res, page(ctx, { title: r0 && !r0.expired ? 'Your page is live' : 'That link didn’t work', noindex: true,
+      body: html`<section class="section"><div class="wrap narrow">${r0 && !r0.expired
+        ? html`<h1 class="chrome gold">${r0.a.act}’s page is live 🎉</h1><p class="lede">Your pledge is the first. Now share it: every confirmed pledge gets ${r0.a.act} closer to an offer to play TAM, and you closer to your free VIP ticket.</p><p><a class="btn hot" href="/stage/${r0.a.slug}">See the page</a></p>`
+        : html`<h1 class="chrome">That link didn’t work</h1><p>${r0 && r0.expired ? 'It has expired (they last 48 hours).' : 'It may have been used already.'} You can <a href="/stage/start">start the page again</a>.</p>`}</div></section>` }), r0 && !r0.expired ? 200 : 400);
+  });
+  r.get('/stage/pledge', async (req, res, { url }) => {
+    const r0 = await ctx.stage.confirmPledge(url.searchParams.get('t'));
+    respond(res, page(ctx, { title: r0 && !r0.expired ? 'Pledge confirmed' : 'That link didn’t work', noindex: true,
+      body: html`<section class="section"><div class="wrap narrow">${r0 && !r0.expired
+        ? html`<h1 class="chrome gold">Pledge confirmed ✓</h1><p class="lede">Thank you: your pledge for ${r0.a.act} counts. We’ll email you when they’re booked at TAM. Share their page so your friends pledge too.</p><p><a class="btn hot" href="/stage/${r0.a.slug}">Back to ${r0.a.act}</a></p>`
+        : html`<h1 class="chrome">That link didn’t work</h1><p>${r0 && r0.expired ? 'It has expired (they last 7 days): pledge again on their page.' : 'It may have been used already. If you’ve confirmed, your pledge counts.'}</p>`}</div></section>` }), r0 && !r0.expired ? 200 : 400);
+  });
+
   // an act's microverse
   r.get('/stage/:slug', (req, res, { params }) => {
     const a = stage.bySlug(params.slug);
@@ -210,7 +261,7 @@ export function routes(r, ctx, stage) {
       <section class="st-top"><div class="wrap st-top-grid">
         <div class="st-id"><div class="label">TAM Stage · ${STAGES[v.stage].planet}</div>${v.jom ? html`<p class="st-jom"><img src="/img/jom/jom-logo.png" alt="" width="28" height="28"> A young artist with JOM Youth Music · <a href="/jom/${v.jom.slug}">their JOM page</a></p>` : ''}<h1>${v.act}</h1>
           ${v.plays ? html`<p class="st-plays">${v.plays}</p>` : ''}${v.from ? html`<p class="small">From ${v.from}</p>` : ''}
-          ${v.gig ? gigFeature(v) : ''}
+          ${v.gig ? gigFeature(v) : ''}${v.fan ? fanFeature(v) : ''}
           <div class="st-boost"><a class="btn hot" href="#pledge">${v.festival ? '🎤 Pledge a headline show' : '🎟 Pledge to see them live'}</a><b data-pledged>${v.pledged}</b><span>pledged</span></div>
           <div class="st-boost"><button class="btn ghost" type="button" data-boost="${v.slug}">✦ Boost ${v.act}</button><b data-boosts>${v.boosts}</b><span>boosts</span></div>
           <p class="small muted" data-boost-msg role="status" aria-live="polite">One boost a day. TAM Club members earn a point, and a scout bonus when ${v.act} moves up.</p>

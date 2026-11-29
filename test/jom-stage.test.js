@@ -71,6 +71,9 @@ test('JOM parents opt in to a TAM artist profile; it follows the approved JOM pa
   assert.match(pg, /data-pledged>3</);
   assert.match(pg, /Including <b>3<\/b> pledged on their JOM page to see them at/);
   await call(`/api/stage/${slug}/pledge`, { method: 'POST', body: { email: 'fan@x.test', n: 2, consent: true } });
+  // it counts once the fan confirms it from the email
+  for (let i = 0; i < 100 && !sent.some((m) => m.to[0] === 'fan@x.test'); i++) await new Promise((x) => setTimeout(x, 15));
+  await call(`/stage/pledge?t=${/stage\/pledge\?t=([\w-]+)/.exec(sent.find((m) => m.to[0] === 'fan@x.test').html)[1]}`);
   assert.equal((await call('/api/stage/manage', { headers: staff })).body.artists.find((x) => x.slug === slug).stats.pledged, 5);
 
   // an approved JOM update flows to the profile (an unapproved one doesn't)
