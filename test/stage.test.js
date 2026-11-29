@@ -169,3 +169,34 @@ test('from the audience: photos and messages the crowd sent at the act\'s Sunday
   // nobody else can change it
   assert.equal((await call('/api/stage/me/audience', { method: 'POST', body: { show: false } })).status, 401);
 });
+
+test('every artist on a TAM festival line-up gets a microverse, and a short name.tam.tv link to it', async (t) => {
+  const { app, call } = await setup(t);
+  const molly = app.ctx.db.arArtists.find((a) => a.festivalArtist === 'molly-chadwick');
+  assert.ok(molly, 'Molly has a microverse');
+  assert.equal(molly.status, 'live');
+  assert.equal(molly.source, 'festival');
+  assert.match(molly.bio, /soul singer-songwriter/);
+  const page = await call(`/stage/${molly.slug}`);
+  assert.equal(page.status, 200);
+  assert.match(page.body, /Molly Chadwick/);
+  // no school or college on a public page
+  const hugh = app.ctx.db.arArtists.find((a) => a.festivalArtist === 'hugh-baker');
+  assert.ok(hugh);
+  assert.doesNotMatch(hugh.bio, /Berklee|College/);
+  // Dana and Gemma from the 16 December line-up too
+  assert.ok(app.ctx.db.arArtists.find((a) => a.festivalArtist === 'danagillespie'));
+  // seeding again changes nothing
+  assert.equal(app.ctx.stage.seedFestivalArtists(), 0);
+
+  // molly.tam.tv → her microverse, keeping a campaign tag
+  const r = await fetch(`${app.ctx.cfg.siteUrl}/?utm_source=instagram`, { redirect: 'manual', headers: { 'x-forwarded-host': 'molly.tam.tv' } });
+  assert.equal(r.status, 302);
+  assert.equal(r.headers.get('location'), `${app.ctx.cfg.siteUrl}/stage/${molly.slug}?utm_source=instagram`);
+  // an unknown name goes home; the real site and jom.tam.tv are untouched
+  const x = await fetch(`${app.ctx.cfg.siteUrl}/`, { redirect: 'manual', headers: { 'x-forwarded-host': 'nobody.tam.tv' } });
+  assert.equal(x.status, 302);
+  assert.equal(x.headers.get('location'), `${app.ctx.cfg.siteUrl}/`);
+  assert.equal((await fetch(`${app.ctx.cfg.siteUrl}/`, { redirect: 'manual', headers: { 'x-forwarded-host': 'www.tam.tv' } })).status, 200);
+  assert.notEqual((await fetch(`${app.ctx.cfg.siteUrl}/`, { redirect: 'manual', headers: { 'x-forwarded-host': 'jom.tam.tv' } })).headers.get('location') || '', `${app.ctx.cfg.siteUrl}/`);
+});

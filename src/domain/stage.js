@@ -91,6 +91,54 @@ export function stageDomain(ctx) {
   const RESERVED = new Set(['apply', 'in', 'me', 'manage']);
   const uniqueSlug = (name) => { const b = RESERVED.has(slugOf(name)) ? `${slugOf(name)}-act` : slugOf(name); let s = b, i = 2; while (bySlug(s)) s = `${b}-${i++}`; return s; };
 
+  // ---------- festival line-ups: every artist on a TAM festival stage gets a microverse ----------
+  // Made from their artist profile (content/artists.json) when the site starts, live at the Festival planet.
+  // Until the artist claims it, the page follows their profile; nothing about schools or colleges goes on it.
+  const byFestival = (slug) => db.arArtists.find((a) => a.festivalArtist === slug);
+  const SCHOOLING = /\b(school|college|universit|academy|conservatoire)/i;
+  const bioFrom = (p) => (p.bio || []).map((para) => para.split(/(?<=[.!?…])\s+/).filter((x) => !SCHOOLING.test(x)).join(' ')).filter(Boolean).join('\n\n').slice(0, 1500);
+  function seedFestivalArtists() {
+    const c = ctx.content;
+    if (!c || !c.nights) return 0;
+    const played = new Map(); // artist → their first festival night
+    for (const n of c.nights) {
+      if (!n.festival) continue;
+      for (const s of n.artists || []) if (!played.has(s) || n.date < played.get(s)) played.set(s, n.date);
+    }
+    let changed = 0;
+    for (const [slug, date] of played) {
+      const p = c.artistBy.get(slug);
+      if (!p) continue;
+      const fields = {
+        act: p.name, plays: p.role || '', bio: bioFrom(p), photo: /^\/img\//.test(p.photo || '') ? p.photo : '',
+        links: (p.links || []).map((l) => l.url || l).filter((u) => /^https:\/\//.test(u)).slice(0, 8),
+      };
+      let a = byFestival(slug);
+      if (!a) {
+        a = {
+          id: newId('AR', 6), slug: bySlug(slug) ? uniqueSlug(p.name) : slug, email: '', name: '', from: '', youtube: '', vibe: 'stage', ownWork: true,
+          status: 'live', stage: STAGES.findIndex((x) => x.id === 'festival'), source: 'festival', festivalArtist: slug, createdAt: iso(), updatedAt: iso(),
+          views: {}, shares: 0, ratings: {}, notes: [], played: { festival: date }, decisions: [{ at: iso(), by: 'TAM', action: 'festival', from: 0, to: 5, message: '' }],
+          ...fields,
+        };
+        db.arArtists.push(a);
+        changed++;
+      } else if (!a.email && !a.ownerEdited && Object.keys(fields).some((k) => JSON.stringify(a[k]) !== JSON.stringify(fields[k]))) {
+        Object.assign(a, fields, { updatedAt: iso() }); // still unclaimed: keep it in step with the profile
+        changed++;
+      }
+    }
+    if (changed) save();
+    return changed;
+  }
+  seedFestivalArtists();
+  // the microverse a short name (molly.tam.tv) points to
+  const shortHref = (short) => {
+    const slug = ctx.content && ctx.content.shortBy && ctx.content.shortBy.get(short);
+    const a = slug && (byFestival(slug) || bySlug(slug));
+    return a && isPublic(a) ? `/stage/${a.slug}` : slug ? `/artists/${slug}` : null;
+  };
+
   // ---------- signals and the score ----------
   function stats(a) {
     const boosts = db.arBoosts.filter((b) => b.a === a.id);
@@ -431,6 +479,7 @@ export function stageDomain(ctx) {
       if (b.youtube !== undefined) { a.youtube = ytId(b.youtube); if (b.youtube && !a.youtube) throw fail(400, 'That doesn’t look like a YouTube link.'); }
       if (b.vibe !== undefined && VIBES[b.vibe]) a.vibe = b.vibe;
       if (typeof b.ownWork === 'boolean') a.ownWork = b.ownWork;
+      if (a.festivalArtist) a.ownerEdited = true; // their own words from now on, not the profile's
       a.updatedAt = iso();
       await save();
       send(res, 200, { artist: ownerView(a) });
@@ -752,8 +801,8 @@ export function stageDomain(ctx) {
   const live = () => db.arArtists.filter((a) => a.status === 'live').map(publicView);
   // Acts that want to play at TAM and can be shown (live, or shared by the artist; never private or under-18 drafts):
   // those who've said they'd still love to play first, then by pledges and boosts.
-  const wanting = () => db.arArtists.filter((a) => isPublic(a) && !['paused', 'declined'].includes(a.status) && (a.age !== 'under18' || a.status === 'live'))
+  const wanting = () => db.arArtists.filter((a) => isPublic(a) && !a.festivalArtist && !['paused', 'declined'].includes(a.status) && (a.age !== 'under18' || a.status === 'live'))
     .map((a) => ({ ...publicView(a), keen: Boolean(a.stillPlay) }))
     .sort((x, y) => (y.keen - x.keen) || (y.pledged + y.boosts) - (x.pledged + x.boosts));
-  return { routes, apply, publicView, ownerView, artistOf, bySlug, isPublic, live, wanting, viewed, progress, stats, score, suggest, linkJom, syncJom, unlinkJom, jomStatus };
+  return { routes, apply, shortHref, seedFestivalArtists, publicView, ownerView, artistOf, bySlug, isPublic, live, wanting, viewed, progress, stats, score, suggest, linkJom, syncJom, unlinkJom, jomStatus };
 }

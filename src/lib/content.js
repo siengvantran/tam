@@ -85,6 +85,14 @@ export function loadContent(dir = path.join(path.dirname(new URL(import.meta.url
     artistBy.set(p.slug, { ...a, ...p, legend: Boolean(p.legend || a.legend), bio: p.bio || [], links: p.links || [] });
   }
   for (const a of artistBy.values()) check(/^[A-Za-z0-9-]+$/.test(a.slug) && a.name, `artist ${a.slug}: needs a slug and a name`);
+  // short names for social links: molly.tam.tv goes to Molly's microverse (Sieng, 29 Nov)
+  const shortBy = new Map();
+  for (const a of artistBy.values()) {
+    if (!a.short) continue;
+    check(/^[a-z0-9](?:[a-z0-9-]{0,28}[a-z0-9])?$/.test(a.short), `artist ${a.slug}: short "${a.short}" must be a lowercase web address label`);
+    check(!shortBy.has(a.short), `artist ${a.slug}: short "${a.short}" is already taken`);
+    shortBy.set(a.short, a.slug);
+  }
 
   // ----- festivals -----
   const festivalBy = by(festivals);
@@ -420,7 +428,7 @@ export function loadContent(dir = path.join(path.dirname(new URL(import.meta.url
     applyLive: (live) => build(live), liveCounts: () => liveCount,
     applyShows: (shows) => build(undefined, shows), slugify, sameNight, showcases, jom, vendors,
     pathways, pathwayBy, nightsForPathway, canonicalElsewhere,
-    site, venues, venueBy, artists: [...artistBy.values()].sort((a, b) => a.name.localeCompare(b.name)), artistBy,
+    site, venues, venueBy, artists: [...artistBy.values()].sort((a, b) => a.name.localeCompare(b.name)), artistBy, shortBy,
     series, festivals, festivalBy, festivalAt, nights, nightBy, past, pastBy, legacy, legacyBy, videos,
     invites, inviteBy, stories, storyBy, polaroids, collections, collectionBy,
     upcoming, nightsFor, artistNights, pastFor, pastForFestival, videosFor, schedule,

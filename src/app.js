@@ -72,6 +72,7 @@ export function configFrom(env = process.env) {
     // the Sunday Showcase microsite's own address
     showcaseHost: (env.SHOWCASE_HOST || 'showcase.tam.tv').toLowerCase(),
     jomHost: (env.JOM_HOST || 'jom.tam.tv').toLowerCase(), // JOM Youth Music × TAM: the acts' pages
+    shortDomain: (env.SHORT_DOMAIN || 'tam.tv').toLowerCase(), // molly.tam.tv: an artist's short link to their microverse
     holdMinutes: 30,
     mailGapMs: env.MAIL_GAP_MS !== undefined ? Number(env.MAIL_GAP_MS) : 600, // between newsletter emails (Resend's rate limit)
     anthropicKey: env.ANTHROPIC_API_KEY || '',
@@ -194,6 +195,18 @@ export async function createApp({ env = process.env, now = () => Date.now(), con
     if (!req.indexable) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     const url = new URL(req.url, 'http://x');
     const p = url.pathname;
+    // molly.tam.tv: a short, social-friendly address for an artist's microverse. Any other
+    // name under tam.tv that reaches this site (the wildcard) goes to the home page.
+    const host = requestHost(req).replace(/:\d+$/, '');
+    if (host.endsWith(`.${cfg.shortDomain}`) && host !== siteHost && !onShowcase && !onJom) {
+      const label = host.slice(0, -(cfg.shortDomain.length + 1));
+      if (label && !label.includes('.') && label !== 'www') {
+        const to = new URL(cfg.siteUrl);
+        to.pathname = (p === '/' && ctx.stage.shortHref(label)) || (p === '/' ? '/' : p);
+        to.search = url.search;
+        return redirect(res, to.toString(), 302);
+      }
+    }
     try {
       if (p.startsWith('/api/')) {
         if (req.method === 'POST' && !p.startsWith('/api/admin') && p !== '/api/stripe/webhook' && limited(req)) {
