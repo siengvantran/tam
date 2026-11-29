@@ -112,6 +112,10 @@ export function stageDomain(ctx) {
       const fields = {
         act: p.name, plays: p.role || '', bio: bioFrom(p), photo: /^\/img\//.test(p.photo || '') ? p.photo : '',
         links: (p.links || []).map((l) => l.url || l).filter((u) => /^https:\/\//.test(u)).slice(0, 8),
+        // their live video up top, and more videos as posts (from their Linktree / YouTube, Sieng 29 Nov)
+        youtube: ((postOf(p.youtube || '') || {}).videoId) || '',
+        posts: (p.videos || []).map((v) => ({ ...(postOf(v.url || v) || {}), caption: text(v.caption || '', 200) })).filter((x) => x.kind)
+          .slice(0, 24).map((x) => ({ id: `S-${x.videoId || x.postId || x.href}`.slice(0, 40), ...x, at: '' })),
       };
       let a = byFestival(slug);
       if (!a) {

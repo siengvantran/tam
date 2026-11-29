@@ -8,8 +8,36 @@
     "bio": [
       "A powerhouse 13-piece funk-pop collective bringing together some of London’s most exciting young musicians. Part of London’s surging late-night music scene, they recently headlined a sold-out show at the Spice of Life, Soho. Their mission: make pop exciting again, with a live, electrifying boost on classic hits and new music, in themed shows built to draw a crowd. This summer’s show played across London and Oxford."
     ],
-    "links": [],
-    "invite": "band"
+    "links": [
+      {
+        "label": "Hugh Baker on YouTube",
+        "url": "https://www.youtube.com/@hughbakermusic"
+      },
+      {
+        "label": "Hugh Baker on Instagram",
+        "url": "https://www.instagram.com/hughbakermusic"
+      }
+    ],
+    "invite": "band",
+    "youtube": "https://www.youtube.com/watch?v=3mzXR2MO5qI",
+    "videos": [
+      {
+        "url": "https://www.youtube.com/watch?v=kI8YMLHrhMo",
+        "caption": "“Will It Go Round In Circles” (Billy Preston)"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=rZmpEhgVQaI",
+        "caption": "“Don’t Stop Movin’”, live"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=ttdntMKPqUA",
+        "caption": "“Let Me Entertain You”, live"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=C6m6QR6umFk",
+        "caption": "“Hip To Be Square”, live"
+      }
+    ]
   },
   {
     "slug": "hugh-baker",
@@ -19,10 +47,55 @@
     "photo": "/img/hootenanny/hugh-baker.jpg",
     "bio": [
       "A London-based drummer, percussionist and bandleader with over a decade of live band, theatre and studio work. Named in the Top 40 of Young Drummer of the Year in 2023, and offered a place at Berklee College of Music in 2025, he has played in numerous theatre productions, including as an actor-musician at Oxford Playhouse.",
-      "As founder and musical director of Baker’s Dozen, Hugh arranges, directs and leads the band from behind the kit, and he organises the Hootenanny."
+      "As founder and musical director of Baker’s Dozen, Hugh arranges, directs and leads the band from behind the kit, and he organises the Hootenanny.",
+      "Drummer, percussionist and MD, Hugh plays everything from West End-style pit books to funk and rock covers: catch his drummer’s-eye views of Hamilton, In The Heights, Me & My Girl and Oklahoma below, and live covers from Benny Greb to Knox. He’s open for musical theatre, gigs, tours and teaching."
     ],
-    "links": [],
-    "invite": "hugh"
+    "links": [
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/hughbakermusic"
+      },
+      {
+        "label": "YouTube",
+        "url": "https://www.youtube.com/@hughbakermusic"
+      },
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/hughbakermusic"
+      },
+      {
+        "label": "Portfolio",
+        "url": "https://hughbakermusic.myportfolio.com/"
+      },
+      {
+        "label": "Linktree",
+        "url": "https://linktr.ee/hughbakermusic"
+      }
+    ],
+    "invite": "hugh",
+    "youtube": "https://www.youtube.com/watch?v=VCz3jO4J2Dw",
+    "videos": [
+      {
+        "url": "https://www.youtube.com/watch?v=LkYfYn0HtgA",
+        "caption": "Hamilton: exit music"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=uk4Ku6iL4ps",
+        "caption": "In The Heights: “When You’re Home”"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=D6rEX2BjNeo",
+        "caption": "Me & My Girl: exit music, drummer’s view"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=2vVufCm4_gg",
+        "caption": "Oklahoma: a percussionist’s view"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=NZxqxVazbGk",
+        "caption": "“Not The 1975” by Knox: drum cover"
+      }
+    ]
   },
   {
     "slug": "matt-hootenanny-host",
