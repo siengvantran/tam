@@ -104,7 +104,7 @@ let A = null;
 const welcome = new URLSearchParams(location.search).has('welcome');
 function draw(a) {
   A = a;
-  window.tamCardData = { act: a.act, plays: a.plays || '', photo: a.photo || '', slug: a.slug, url: a.shareUrl, planet: a.stageName, next: STAGES[a.stage + 1] || '', pledged: a.pledged, paths: a.paths || [] };
+  window.tamCardData = { act: a.act, plays: a.plays || '', photo: a.photo || '', slug: a.slug, url: a.shareUrl, link: a.shortUrl || '', gig: a.gig || null, planet: a.stageName, next: STAGES[a.stage + 1] || '', pledged: a.pledged, paths: a.paths || [] };
   const status = { draft: 'Building: not public yet', review: 'With TAM for review', live: 'Live on the TAM Stage', paused: 'Paused', declined: 'Not on the path right now' }[a.status];
   const done = a.checks.filter((c) => c.done).length;
   me.innerHTML = `<div class="st-dash">

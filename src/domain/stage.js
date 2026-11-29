@@ -249,8 +249,13 @@ export function stageDomain(ctx) {
       backers: backers(a), href: `/stage/${a.slug}`, posts: (a.posts || []).slice().reverse(),
       jom: a.jom ? { slug: a.jomSlug, group: a.plays } : null,
       audience: a.audience === false ? null : audienceOf(a),
-      gig: gigOf(a), festival: Boolean(a.festivalArtist),
+      gig: gigOf(a), festival: Boolean(a.festivalArtist), shortUrl: shortUrlOf(a),
     };
+  }
+  // their personal address for posters and socials: molly.tam.tv (Sieng, 29 Nov)
+  function shortUrlOf(a) {
+    const p = a.festivalArtist && ctx.content && ctx.content.artistBy.get(a.festivalArtist);
+    return p && p.short ? `https://${p.short}.${cfg.shortDomain || 'tam.tv'}` : '';
   }
   // a festival act's next TAM festival night: the key feature of their page (Sieng, 29 Nov)
   function gigOf(a) {

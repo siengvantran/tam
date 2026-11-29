@@ -13,7 +13,7 @@ export function routes(r, ctx, live, qr) {
   // a QR for one of our own pages (never anyone else's address)
   r.get('/live/qr.svg', (req, res, { url }) => {
     const u = String(url.searchParams.get('u') || '');
-    const ok = /^https:\/\/(www\.)?tam\.tv\//.test(u) || u.startsWith(`${ctx.cfg.siteUrl}/`) || u.startsWith(`https://${ctx.cfg.jomHost}/`);
+    const ok = /^https:\/\/(www\.|christmas\.)?tam\.tv\//.test(u) || u.startsWith(`${ctx.cfg.siteUrl}/`) || u.startsWith(`https://${ctx.cfg.jomHost}/`); // christmas.tam.tv: an artist's invitation poster goes to their show's tickets
     if (!ok || u.length > 300) return send(res, 400, 'Not one of our pages.');
     res.writeHead(200, { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'public, max-age=3600' });
     res.end(qr.toSvg(u, { margin: 2 }));
