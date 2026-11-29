@@ -17,7 +17,7 @@ async function setup(t) {
   const sent = [];
   const resend = http.createServer((req, res) => { let b = ''; req.on('data', (c) => { b += c; }); req.on('end', () => { sent.push(JSON.parse(b)); res.end('{"id":"x"}'); }); });
   await new Promise((r) => resend.listen(0, r));
-  const app = await createApp({ env: { DATA_DIR: fs.mkdtempSync(path.join(os.tmpdir(), 'tamtv-stage-')), ADMIN_TOKEN: ADMIN, EVENTBRITE_SYNC: 'off', RESEND_API_KEY: 're', RESEND_API: `http://127.0.0.1:${resend.address().port}`, MAIL_GAP_MS: '0' } });
+  const app = await createApp({ env: { DATA_DIR: fs.mkdtempSync(path.join(os.tmpdir(), 'tamtv-stage-')), ADMIN_TOKEN: ADMIN, EVENTBRITE_SYNC: 'off', RESEND_API_KEY: 're', RESEND_API: `http://127.0.0.1:${resend.address().port}`, MAIL_GAP_MS: '0', STAGE_CC: 'ops@team.test' } });
   await new Promise((r) => app.listen(0, r));
   t.after(() => new Promise((r) => { app.server.closeAllConnections(); app.server.close(() => resend.close(r)); }));
   const B = `http://127.0.0.1:${app.server.address().port}`;
@@ -171,7 +171,7 @@ test('from the audience: photos and messages the crowd sent at the act\'s Sunday
 });
 
 test('every artist on a TAM festival line-up gets a microverse, and a short name.tam.tv link to it', async (t) => {
-  const { app, call, staff } = await setup(t);
+  const { app, call, staff, sent, wait } = await setup(t);
   const molly = app.ctx.db.arArtists.find((a) => a.festivalArtist === 'molly-chadwick');
   assert.ok(molly, 'Molly has a microverse');
   assert.equal(molly.status, 'live');
@@ -219,6 +219,17 @@ test('every artist on a TAM festival line-up gets a microverse, and a short name
   assert.equal(molly.email, 'molly@artist.test');
   assert.equal(app.ctx.db.arArtists.filter((a) => a.act === 'Molly Chadwick').length, 1, 'no second page');
   assert.equal((await call('/api/stage/invite', { method: 'POST', headers: staff, body: { slug: molly.slug, email: 'someone@else.test', send: false } })).status, 409);
+  // the team gets a copy of an invitation, without the artist's sign-in link
+  const thomas = app.ctx.db.arArtists.find((a) => a.festivalArtist === 'thomas-caulfield');
+  const n0 = sent.length;
+  assert.equal((await call('/api/stage/invite', { method: 'POST', headers: staff, body: { slug: thomas.slug, email: 'thomas@artist.test' } })).status, 200);
+  await wait(n0 + 2);
+  const toArtist = sent.slice(n0).find((m) => m.to[0] === 'thomas@artist.test');
+  const copy = sent.slice(n0).find((m) => m.to[0] === 'ops@team.test');
+  assert.ok(toArtist && /\/stage\/in\?t=/.test(toArtist.html), 'the artist gets the sign-in link');
+  assert.ok(copy, 'the team gets a copy');
+  assert.match(copy.subject, /Thomas Caulfield/);
+  assert.doesNotMatch(copy.html, /\/stage\/in\?t=/, 'no sign-in link in the copy');
   // one person can look after several festival pages: Hugh runs his own page and Baker's Dozen's
   const hughPage = app.ctx.db.arArtists.find((a) => a.festivalArtist === 'hugh-baker');
   const band = app.ctx.db.arArtists.find((a) => a.festivalArtist === 'bakers-dozen');

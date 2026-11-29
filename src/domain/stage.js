@@ -409,6 +409,21 @@ export function stageDomain(ctx) {
     await ctx.mail.send({ to: a.email, subject: `Your TAM artist page${a.act ? `: ${a.act}` : ''}`, html: clubShell(inner, { preheader: 'Your page on the TAM Stage: update it, share it, and gather pledges to see you live.' }), text: `Your TAM artist page: ${url}${young ? '' : `\nShare: ${page}`}` });
   }
 
+  // A copy for the team (cfg.stageCc, e.g. Vivian) when an artist is invited to update their page. It leaves
+  // out the artist's one-time sign-in link: opening it would sign the reader in as the artist and use it up.
+  function copyInvite(a, who) {
+    if (!(cfg.stageCc || []).length || !ctx.mail.enabled()) return;
+    const page = `${site()}/stage/${a.slug}`;
+    const inner = `<h1 style="font-size:28px;margin:0 0 10px">${e(a.act)} has been invited to their page</h1>
+      <p>${e((who && who.name) || 'TAM')} has invited <b>${e(a.act)}</b> to update their microverse on the TAM Stage. The invitation went to <b>${e(a.email)}</b>${a.age === 'under18' ? ' (a young artist: the parent or guardian route)' : ''}, with a link to sign in.</p>
+      <p>They can now add photos, links to their music and socials, videos and posts. If they lose the email, they can ask for a new link at ${e(site())}/stage/in with that address.</p>
+      ${clubButton('See their page', page)}`;
+    for (const to of cfg.stageCc) {
+      ctx.mail.send({ to, subject: `Copy: ${a.act} invited to their TAM page`, html: clubShell(inner, { preheader: `${a.act} has been invited to update their page.` }), text: `${a.act} has been invited to update their TAM page (${a.email}). Page: ${page}` })
+        .catch((err) => console.warn(`Stage invite copy ${a.id}: ${err.message}`));
+    }
+  }
+
   function tell(a, subject, heading, body, button) {
     if (!ctx.mail.enabled()) return;
     const inner = `<h1 style="font-size:28px;margin:0 0 10px">${e(heading)}</h1>${body}${button ? clubButton(button[0], button[1]) : ''}`;
@@ -741,7 +756,10 @@ export function stageDomain(ctx) {
         f.decisions = (f.decisions || []).concat({ at: iso(), by: who.name, action: 'invite', message: '' });
         f.updatedAt = iso();
         await save();
-        if (b.send !== false) await mailInvite(f).catch((err) => console.warn(`Stage invite ${f.id}: ${err.message}`));
+        if (b.send !== false) {
+          await mailInvite(f).catch((err) => console.warn(`Stage invite ${f.id}: ${err.message}`));
+          copyInvite(f, who); // the team's copy: who was invited and to which page, never the artist's sign-in link
+        }
         return send(res, 200, { artist: staffView(f) });
       }
       let a = byEmail(mail);
