@@ -1938,3 +1938,8 @@ body.ssc-screen { margin: 0; height: 100vh; overflow: hidden; background: #06040
 .st-gig-text > span:last-child { font-size: 14px; opacity: .85; }
 .st-gig .btn { flex: none; margin-left: auto; }
 @media (max-width: 560px) { .st-gig { flex-wrap: wrap; } .st-gig .btn { margin-left: 0; width: 100%; text-align: center; } }
+/* the poster maker: a caption to post with it, and quick shares */
+.st-card-dlg { overflow-y: auto; }
+.st-card-cap textarea { width: 100%; font: 14px/1.45 Inter, system-ui, sans-serif; resize: vertical; }
+.st-card-dlg .row-btn { flex-wrap: wrap; gap: 8px; }
+.st-card-quick { margin-top: 8px; }
