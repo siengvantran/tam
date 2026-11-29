@@ -63,15 +63,23 @@ const pathList = () => html`<ol class="st-path">${STAGES.map((s, i) => html`<li>
 
 // The pledge form: a fan says they'll come to see the act live (and how many of them).
 function pledgeBox(v) {
-  return html`<div class="st-pledge" id="pledge"><h2>Pledge to see ${v.act} live</h2>
-    <p class="small">A pledge tells TAM you’ll buy a ticket when ${v.act} plays. We’ll email you when they’re booked. Every pledge moves them along the path ${PLEDGE_WEIGHT} times as fast as a boost.</p>
+  return html`<div class="st-pledge" id="pledge">${v.festival ? html`<h2>Give ${v.act} their own headline show at TAM</h2>
+    <p class="small">Pledge to come to ${v.act}’s own headline night at TAM. Enough pledges and we’ll book it, and we’ll email you first when tickets go on sale.</p>` : html`<h2>Pledge to see ${v.act} live</h2>
+    <p class="small">A pledge tells TAM you’ll buy a ticket when ${v.act} plays. We’ll email you when they’re booked. Every pledge moves them along the path ${PLEDGE_WEIGHT} times as fast as a boost.</p>`}
     <form data-pledge="${v.slug}" novalidate><label class="field"><span>Your first name</span><input name="name" maxlength="40" autocomplete="given-name"></label>
       <label class="field"><span>Email</span><input name="email" type="email" maxlength="200" required autocomplete="email"></label>
       <label class="field"><span>How many of you?</span><select name="n">${[1, 2, 3, 4, 5, 6, 8, 10].map((n) => html`<option>${n}</option>`)}</select></label>
       <label class="check small"><input type="checkbox" name="consent" required> Email me when ${v.act} plays at TAM. <a href="/privacy#stage">Privacy</a></label>
-      <button class="btn hot" type="submit">Pledge</button><p class="err" role="status" aria-live="polite"></p></form>
+      <button class="btn hot" type="submit">${v.festival ? 'Pledge for the headline show' : 'Pledge'}</button><p class="err" role="status" aria-live="polite"></p></form>
     <p class="st-pledged"><b data-pledged>${v.pledged}</b> pledged so far</p>
     ${v.christmas ? html`<p class="small muted">🎄 Including <b>${v.christmas}</b> pledged on their JOM page to see them at <a href="/the-best-christmas-ever">The Best Christmas Ever</a>.</p>` : ''}</div>`;
+}
+// a festival act's December show, the first thing on their page
+function gigFeature(v) {
+  const g = v.gig;
+  return html`<a class="st-gig" href="${g.href}"><span class="st-gig-date"><b>${g.day}</b>${g.month.slice(0, 3)}</span>
+    <span class="st-gig-text"><span class="label">Playing TAM${g.festival ? ` · ${g.festival}` : ''}</span><strong>${g.title}</strong><span>${g.weekday} ${g.day} ${g.month}${g.doors ? ` · doors ${g.doors}` : ''} · Elephant &amp; Castle</span></span>
+    <span class="btn hot small">Get tickets →</span></a>`;
 }
 // what the poster maker draws (public/js/stage-card.js)
 const cardData = (v, url) => jsonData('st-card-data', { act: v.act, plays: v.plays || '', photo: v.photo || '', slug: v.slug, url, planet: STAGES[v.stage].name, next: STAGES[v.stage + 1] ? STAGES[v.stage + 1].name : '', pledged: v.pledged, paths: v.paths || [] });
@@ -195,17 +203,19 @@ export function routes(r, ctx, stage) {
     const url = `${ctx.cfg.siteUrl}/stage/${v.slug}`;
     respond(res, page(ctx, {
       title: `${v.act} · TAM Stage`, path: `/stage/${v.slug}`, og: v.photo || undefined, noindex: preview || shared, bodyClass: `st-page vibe-${v.vibe}`, ambient: null,
-      description: `${v.act}${v.plays ? `: ${v.plays}` : ''}. On the TAM Stage at ${STAGES[v.stage].name}${next ? `, on the way to ${next.name}` : ''}. Pledge to see them live.`,
+      description: v.gig ? `${v.act} plays ${v.gig.title} at TAM on ${v.gig.weekday} ${v.gig.day} ${v.gig.month}. Get tickets, and pledge to give ${v.act} their own headline show at TAM.`
+        : `${v.act}${v.plays ? `: ${v.plays}` : ''}. On the TAM Stage at ${STAGES[v.stage].name}${next ? `, on the way to ${next.name}` : ''}. Pledge to see them live.`,
       body: html`${preview ? html`<p class="st-preview">Preview: only you${owner ? '' : ' (TAM staff)'} can see this until TAM puts it live.</p>` : ''}
       ${shared ? html`<p class="st-preview">New on the TAM Stage: ${v.act} has just applied to play at TAM. Pledge to see them live and help them get booked.</p>` : ''}
       <section class="st-top"><div class="wrap st-top-grid">
         <div class="st-id"><div class="label">TAM Stage · ${STAGES[v.stage].planet}</div>${v.jom ? html`<p class="st-jom"><img src="/img/jom/jom-logo.png" alt="" width="28" height="28"> A young artist with JOM Youth Music · <a href="/jom/${v.jom.slug}">their JOM page</a></p>` : ''}<h1>${v.act}</h1>
           ${v.plays ? html`<p class="st-plays">${v.plays}</p>` : ''}${v.from ? html`<p class="small">From ${v.from}</p>` : ''}
-          <div class="st-boost"><a class="btn hot" href="#pledge">🎟 Pledge to see them live</a><b data-pledged>${v.pledged}</b><span>pledged</span></div>
+          ${v.gig ? gigFeature(v) : ''}
+          <div class="st-boost"><a class="btn hot" href="#pledge">${v.festival ? '🎤 Pledge a headline show' : '🎟 Pledge to see them live'}</a><b data-pledged>${v.pledged}</b><span>pledged</span></div>
           <div class="st-boost"><button class="btn ghost" type="button" data-boost="${v.slug}">✦ Boost ${v.act}</button><b data-boosts>${v.boosts}</b><span>boosts</span></div>
           <p class="small muted" data-boost-msg role="status" aria-live="polite">One boost a day. TAM Club members earn a point, and a scout bonus when ${v.act} moves up.</p>
           <div class="st-share" data-share data-url="${url}" data-text="Boost ${v.act} on the TAM Stage: help them get to a festival stage" data-title="${v.act} · TAM Stage">
-            <button class="btn ghost small" type="button" data-native hidden>Share</button><a class="btn ghost small" href="https://wa.me/?text=${encodeURIComponent(`Pledge to see ${v.act} live at TAM: ${url}`)}" target="_blank" rel="noopener">WhatsApp</a><button class="btn ghost small" type="button" data-copy>Copy link</button>
+            <button class="btn ghost small" type="button" data-native hidden>Share</button><a class="btn ghost small" href="https://wa.me/?text=${encodeURIComponent(v.gig ? `${v.act} is playing TAM on ${v.gig.weekday} ${v.gig.day} ${v.gig.month}! Get tickets and pledge for their own headline show: ${url}` : `Pledge to see ${v.act} live at TAM: ${url}`)}" target="_blank" rel="noopener">WhatsApp</a><button class="btn ghost small" type="button" data-copy>Copy link</button>
             <button class="btn ghost small" type="button" data-poster>🖼 Make a poster</button></div>
           ${cardData(v, url)}
         </div>

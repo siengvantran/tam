@@ -67,9 +67,20 @@
     "role": "Singer-songwriter · special guest at the Hootenanny",
     "photo": "/img/hootenanny/molly-chadwick.jpg",
     "bio": [
-      "Molly Chadwick is an emerging soul singer-songwriter blending infectious grooves, soulful vocals and contemporary R&B. Inspired by artists such as Prince, Erykah Badu and Michael Jackson, she brings a unique blend of soul, funk and pop to the stage. With captivating vocals and an energetic live presence, Molly is quickly making her mark on the UK music scene."
+      "Molly Chadwick is a soul singer-songwriter “blending genres and vibes”: infectious grooves, soulful vocals and contemporary R&B, with a soul, funk and pop edge. She takes her cues from Prince, Erykah Badu and Michael Jackson, and brings an energetic, captivating live show to every stage she plays. (And no, she’s not Lola Young.)",
+      "She has been building her following across London’s live circuit, with shows at Dingwalls in Camden, The Star in Shoreditch, Jago’s Jam at Next Door Records, Bohemia and The Hamlet London.",
+      "This December she joins Baker’s Dozen as a special guest at The Big Christmas Hootenanny, the opening night of The Best Christmas Ever at TAM. Come and see her, then pledge for Molly’s own headline show at TAM."
     ],
-    "links": [],
+    "links": [
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/molly_ch_/"
+      },
+      {
+        "label": "All her links",
+        "url": "https://linktr.ee/mollychadwick_"
+      }
+    ],
     "invite": "molly"
   },
   {

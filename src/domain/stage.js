@@ -245,7 +245,18 @@ export function stageDomain(ctx) {
       backers: backers(a), href: `/stage/${a.slug}`, posts: (a.posts || []).slice().reverse(),
       jom: a.jom ? { slug: a.jomSlug, group: a.plays } : null,
       audience: a.audience === false ? null : audienceOf(a),
+      gig: gigOf(a), festival: Boolean(a.festivalArtist),
     };
+  }
+  // a festival act's next TAM festival night: the key feature of their page (Sieng, 29 Nov)
+  function gigOf(a) {
+    if (!a.festivalArtist || !ctx.content || !ctx.content.nights) return null;
+    const n = ctx.content.nights.filter((x) => x.festival && (x.artists || []).includes(a.festivalArtist) && x.date >= today()).sort((x, y) => x.date.localeCompare(y.date))[0];
+    if (!n) return null;
+    const f = ctx.content.festivalBy && ctx.content.festivalBy.get(n.festival);
+    const p = ctx.content.artistBy.get(a.festivalArtist) || {};
+    const href = n.page ? `${n.page}${p.invite ? `${n.page.includes('?') ? '&' : '?'}via=${encodeURIComponent(p.invite)}` : ''}` : `/events/${n.slug}`;
+    return { date: n.date, weekday: n.weekday, day: n.day, month: n.month, doors: n.doors || '', title: n.title, label: n.label || '', festival: f ? f.name : '', href };
   }
   const progress = (v) => (v.goals.length ? v.goals.reduce((t, g) => t + g.part, 0) / v.goals.length : 1);
   function backers(a) {
@@ -373,7 +384,8 @@ export function stageDomain(ctx) {
     const url = `${site()}/stage/in?t=${t}`, page = `${site()}/stage/${a.slug}`;
     const young = a.age === 'under18';
     const inner = `<h1 style="font-size:28px;margin:0 0 10px">Your TAM artist page${a.act ? `: ${e(a.act)}` : ''}</h1>
-      <p>Thank you for getting in touch about playing at TAM. We’ve made you an artist page on the <b>TAM Stage</b> from what you sent us. It’s yours to update and share.</p>
+      ${a.festivalArtist ? (() => { const g = gigOf(a); return `<p>${g ? `You’re playing <b>${e(g.title)}</b> at TAM on <b>${e(g.weekday)} ${g.day} ${e(g.month)}</b>, and we can’t wait. ` : ''}We’ve made you your own <b>microverse</b> on the TAM Stage: an artist page with your December show as the headline, and pledges from fans who want to see <b>your own headline show at TAM</b>. It’s yours to update and share.</p>`; })()
+    : `<p>Thank you for getting in touch about playing at TAM. We’ve made you an artist page on the <b>TAM Stage</b> from what you sent us. It’s yours to update and share.</p>`}
       ${young ? `<p>Because the performer is under 18, the page stays private until TAM has checked it, and a parent or guardian looks after it. The <b>Junior &amp; Youth Open Mic</b> (with JOM Youth Music) is the usual first stage for young performers at TAM.</p>`
     : `<p><b>Share it</b> with fans, friends, family and the TAM community so they can <b>pledge to see you live</b>. A pledge tells us people will come, and you can make a poster or story card for it in one tap. (First, tick the box on your page to confirm everyone in the act is 18 or over: then the page can be shared.)</p>`}
       <p><b>Still keen to play?</b> Tap “Yes, we’d still love to play at TAM” on your page, and add anything we should know (dates, line-up, what you’d like to do).</p>
@@ -697,6 +709,19 @@ export function stageDomain(ctx) {
       const b = await readJson(req, 16 * 1024);
       const mail = cleanEmail(b.email);
       if (!mail) throw fail(400, 'Add the artist’s email.');
+      // a festival act's page made from their profile: give it to the artist (Sieng, 29 Nov: "allow her to update her page")
+      if (b.slug) {
+        const f = bySlug(text(b.slug, 80));
+        if (!f || !f.festivalArtist) throw fail(404, 'No festival page with that address.');
+        if (f.email && f.email !== mail) throw fail(409, 'That page already belongs to someone. Ask Sieng to move it.');
+        if (byEmail(mail) && byEmail(mail).id !== f.id) throw fail(409, 'That email already has a TAM Stage page.');
+        f.email = mail;
+        f.decisions = (f.decisions || []).concat({ at: iso(), by: who.name, action: 'invite', message: '' });
+        f.updatedAt = iso();
+        await save();
+        if (b.send !== false) await mailInvite(f).catch((err) => console.warn(`Stage invite ${f.id}: ${err.message}`));
+        return send(res, 200, { artist: staffView(f) });
+      }
       let a = byEmail(mail);
       if (!a) {
         const act = text(b.act, 80) || text(b.name, 80);

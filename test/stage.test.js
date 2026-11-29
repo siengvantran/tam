@@ -171,7 +171,7 @@ test('from the audience: photos and messages the crowd sent at the act\'s Sunday
 });
 
 test('every artist on a TAM festival line-up gets a microverse, and a short name.tam.tv link to it', async (t) => {
-  const { app, call } = await setup(t);
+  const { app, call, staff } = await setup(t);
   const molly = app.ctx.db.arArtists.find((a) => a.festivalArtist === 'molly-chadwick');
   assert.ok(molly, 'Molly has a microverse');
   assert.equal(molly.status, 'live');
@@ -188,6 +188,20 @@ test('every artist on a TAM festival line-up gets a microverse, and a short name
   assert.ok(app.ctx.db.arArtists.find((a) => a.festivalArtist === 'danagillespie'));
   // seeding again changes nothing
   assert.equal(app.ctx.stage.seedFestivalArtists(), 0);
+  // the December show is the key feature, and the pledge is for their own headline show (Sieng, 29 Nov)
+  if (new Date(app.ctx.now()).toISOString().slice(0, 10) <= '2026-12-04') {
+    assert.match(page.body, /class="st-gig" href="https:\/\/christmas\.tam\.tv\/opening-night\?via=molly"/);
+    assert.match(page.body, /Get tickets/);
+  }
+  assert.match(page.body, /Pledge a headline show/);
+  assert.match(page.body, /Give Molly Chadwick their own headline show at TAM/);
+  assert.match(molly.links.join(' '), /instagram\.com\/molly_ch_/);
+
+  // staff hand the page to Molly: her email goes on it and she gets a sign-in link to update it herself
+  assert.equal((await call('/api/stage/invite', { method: 'POST', headers: staff, body: { slug: molly.slug, email: 'molly@artist.test', send: false } })).status, 200);
+  assert.equal(molly.email, 'molly@artist.test');
+  assert.equal(app.ctx.db.arArtists.filter((a) => a.act === 'Molly Chadwick').length, 1, 'no second page');
+  assert.equal((await call('/api/stage/invite', { method: 'POST', headers: staff, body: { slug: molly.slug, email: 'someone@else.test', send: false } })).status, 409);
 
   // molly.tam.tv → her microverse, keeping a campaign tag
   const r = await fetch(`${app.ctx.cfg.siteUrl}/?utm_source=instagram`, { redirect: 'manual', headers: { 'x-forwarded-host': 'molly.tam.tv' } });
