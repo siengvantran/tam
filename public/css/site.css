@@ -1953,3 +1953,9 @@ body.ssc-screen { margin: 0; height: 100vh; overflow: hidden; background: #06040
 .st-target { height: 12px; border-radius: 999px; background: rgba(255,255,255,.12); overflow: hidden; }
 .st-target i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--gold), var(--v-2, #ff2e88)); }
 .st-target-n { margin: 8px 0 0; font-size: 15px; }
+
+/* Staff: make an act's page from the email they sent (/stage/manage, "Page from an email") */
+.anr-from-email { max-width: 760px; }
+.anr-from-email .anr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 14px; }
+.anr-from-email fieldset { border: 0; padding: 0; margin: 10px 0; }
+.anr-from-email .check { display: block; margin: 6px 0; }

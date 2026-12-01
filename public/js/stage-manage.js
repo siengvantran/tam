@@ -48,11 +48,12 @@ const TAB_HELP = {
   path: 'Live on the TAM Stage: approved by TAM and moving along the path (Signal, Orbit, Open Night, Showcase, Headline, Festival).',
   draft: 'They’ve applied, or TAM made them a page from their email, but they haven’t sent it in to check yet. Their page is private unless they’ve made it shareable.',
   off: 'Paused or declined by TAM. You can put them back on the path any time.',
+  email: 'An act emailed us their bio, videos and photos? Make their page from it here, so they don’t have to send it all again. Paste the email, check what’s filled in, add a photo, and we’ll email them a link to sign in and make it their own.',
   how: '',
 };
 function draw() {
   const by = (st) => D.artists.filter((a) => a.status === st);
-  root.innerHTML = `<nav class="cm-tabs">${[['review', `To review (${D.counts.review})`], ['path', `On the path (${D.counts.live})`], ['draft', `Applied, building their page (${D.counts.draft})`], ['off', `Paused or declined (${D.counts.paused + D.counts.declined})`], ['how', 'How we decide']].map(([k, v]) => `<button type="button" class="${tab === k ? 'on' : ''}" data-tab="${k}">${v}</button>`).join('')}</nav>
+  root.innerHTML = `<nav class="cm-tabs">${[['review', `To review (${D.counts.review})`], ['path', `On the path (${D.counts.live})`], ['draft', `Applied, building their page (${D.counts.draft})`], ['off', `Paused or declined (${D.counts.paused + D.counts.declined})`], ['email', '➕ Page from an email'], ['how', 'How we decide']].map(([k, v]) => `<button type="button" class="${tab === k ? 'on' : ''}" data-tab="${k}">${v}</button>`).join('')}</nav>
   ${TAB_HELP[tab] ? `<p class="small muted anr-tabhelp">${esc(TAB_HELP[tab])} The number on each act is their <b title="${SCORE_HELP}">A&amp;R score out of 100</b> (ratings, pledges and boosts, momentum, page), not a pledge count.</p>` : ''}
   <div class="anr-wrap"><div id="anr-list"></div><aside id="anr-detail" class="anr-detail"></aside></div>`;
   const list = $('#anr-list');
@@ -60,6 +61,8 @@ function draw() {
     list.innerHTML = `<div class="anr-board">${D.stages.slice(1).map((s, i) => `<section><h3>${esc(s.name)} <small>${D.artists.filter((a) => a.status === 'live' && a.stage === i + 1).length}</small></h3>
       ${D.artists.filter((a) => a.status === 'live' && a.stage === i + 1).map(card).join('') || '<p class="muted small">Nobody yet.</p>'}</section>`).join('')}</div>
       <p class="small"><button class="btn ghost small" type="button" data-import>Bring in the Sunday Showcase acts</button> <span class="muted">Adds this season’s showcase acts at the Showcase planet, with their pages.</span></p>`;
+  } else if (tab === 'email') {
+    list.innerHTML = fromEmailForm();
   } else if (tab === 'how') {
     list.innerHTML = `<div class="prose small"><h3>The score (0–100)</h3><ul><li><b>50</b>: TAM’s ratings (the average of everyone who rated them, out of 5)</li><li><b>25</b>: fan support (a pledged fan counts as 5, a boost as 1), against the best-supported act</li><li><b>15</b>: momentum: boosts in the last two weeks, and whether that’s rising</li><li><b>10</b>: how complete their page is</li></ul>
       <h3>The planets and their goals</h3><ol>${D.stages.map((s) => `<li><b>${esc(s.name)}</b>: ${esc(s.blurb)}</li>`).join('')}</ol>
@@ -85,6 +88,60 @@ function application(a) {
     <p class="small">${x.story.filmed ? '🎥 Happy to be filmed and shared' : '🎥 Not said yes to filming'}</p>
     ${x.show ? `<div class="anr-show"><b>💡 Show idea${x.show.title ? `: ${esc(x.show.title)}` : ''}</b><p class="small">${esc(x.show.idea)}</p><p class="small">${[x.show.when && `When: ${esc(x.show.when)}`, x.show.crowd && `Expects ${n(x.show.crowd)}`, x.show.price && `Tickets ${esc(x.show.price)}`].filter(Boolean).join(' · ')}</p></div>` : ''}</div>`;
 }
+
+// Make an act's page from the email they sent (Vivian, 1 Dec: "incorporate all the information they've
+// already sent us ... rather than asking them to provide everything again").
+function fromEmailForm() {
+  return `<form id="anr-from-email" class="anr-from-email">
+    <label class="field"><span>Paste their email (we pick out their address and links; nothing is saved from this box)</span><textarea name="paste" rows="7" placeholder="Hi, I’m a local singer…"></textarea></label>
+    <p><button class="btn ghost small" type="button" data-fill>Fill in from the email</button></p>
+    <div class="anr-grid">
+      <label class="field"><span>Act name *</span><input name="act" maxlength="80" required></label>
+      <label class="field"><span>Contact name</span><input name="name" maxlength="80"></label>
+      <label class="field"><span>Their email * (private: never shown on the page)</span><input name="email" type="email" required></label>
+      <label class="field"><span>What they play</span><input name="plays" maxlength="120" placeholder="Acoustic soul and blues duo"></label>
+      <label class="field"><span>Where from</span><input name="from" maxlength="80"></label>
+    </div>
+    <label class="field"><span>Bio (public: no phone numbers, emails, ages or schools)</span><textarea name="bio" rows="5" maxlength="1500"></textarea></label>
+    <label class="field"><span>Videos: YouTube, Instagram, TikTok or Facebook links, one per line (the first YouTube one goes at the top)</span><textarea name="videos" rows="3"></textarea></label>
+    <label class="field"><span>Links: website, socials, Spotify, EPK, one per line</span><textarea name="links" rows="3"></textarea></label>
+    <label class="field"><span>Photo (save it from their email, then choose it here)</span><input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+    <fieldset class="field"><legend>Is anyone in the act under 18? *</legend>
+      <label class="check"><input type="radio" name="age" value="18+" required> No, everyone is 18 or over</label>
+      <label class="check"><input type="radio" name="age" value="under18"> Yes: the page stays private and the invite goes to a parent or guardian</label></fieldset>
+    <label class="check"><input type="checkbox" name="live"> Put their page live on the TAM Stage now (otherwise it stays private until they send it in)</label>
+    <label class="check"><input type="checkbox" name="send" checked> Email them a link to sign in and make the page their own (the team gets a copy)</label>
+    <label class="field"><span>Note for the team (optional, never shown to them)</span><input name="note" maxlength="1000" placeholder="Played the open mic in November"></label>
+    <button class="btn hot" type="submit">Make their page</button><p class="err" role="status"></p></form>`;
+}
+
+// What we can pick out of a pasted email: their address, video links and other links.
+function fillFromEmail(f) {
+  const txt = f.paste.value;
+  const urls = [...new Set((txt.match(/https?:\/\/[^\s<>"')\]]+/g) || []).map((u) => u.replace(/[.,;:!?]+$/, '')))];
+  const video = (u) => /youtu\.?be|instagram\.com\/(reel|p)\/|tiktok\.com\/@[^/]+\/video|facebook\.com\/.*videos?/i.test(u);
+  const mail = (txt.match(/[\w.+-]+@[\w-]+\.[\w.-]+/g) || []).find((m) => !/tam\.tv$|vivianchiu|seanvantran/i.test(m));
+  if (mail && !f.email.value) f.email.value = mail;
+  if (!f.videos.value) f.videos.value = urls.filter(video).join('\n');
+  if (!f.links.value) f.links.value = urls.filter((u) => !video(u) && !/google\.com\/url|tam\.tv/i.test(u)).join('\n');
+  const as = txt.match(/(?:perform|play|playing|performing|known)\s+as\s+([A-Z][\w&'’ .-]{1,40}?)(?=[,.\n]| offering| and | with |$)/);
+  if (as && !f.act.value) f.act.value = as[1].trim();
+}
+
+const readPhoto = (file) => new Promise((ok, no) => {
+  if (!file) return ok('');
+  if (file.size > 8 * 1024 * 1024) return no(new Error('That photo is over 8MB: choose a smaller one.'));
+  const img = new Image(), url = URL.createObjectURL(file);
+  img.onload = () => { // shrink to 1400px on the long side, as a JPEG, so it fits
+    const k = Math.min(1, 1400 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    ok(c.toDataURL('image/jpeg', 0.85));
+  };
+  img.onerror = () => no(new Error('That file isn’t a photo we can read.'));
+  img.src = url;
+});
 
 function detail(id) {
   open = id;
@@ -144,6 +201,7 @@ root.addEventListener('click', async (e) => {
     if (t.dataset.tab) { tab = t.dataset.tab; open = null; draw(); }
     else if (t.closest('[data-open]')) detail(t.closest('[data-open]').dataset.open);
     else if (t.closest('[data-close]')) { open = null; $('#anr-detail').innerHTML = ''; }
+    else if ('fill' in t.dataset) fillFromEmail($('#anr-from-email'));
     else if (t.closest('[data-import]')) { const r = await api('/api/stage/import-showcase', { method: 'POST', body: {} }); await load(); draw(); alert(`${r.added} showcase act(s) added.`); }
     else if (t.dataset.played) await act(open, { action: 'played', what: t.dataset.played, on: Boolean(t.dataset.on) });
     else if ('offer' in t.dataset) { if (t.dataset.offer !== 'accepted' || confirm('Mark that they accepted TAM’s offer? If they’ve reached the target, the fan who started the page is emailed their free VIP ticket.')) await act(open, { action: 'offer', state: t.dataset.offer }); }
@@ -160,6 +218,20 @@ root.addEventListener('click', async (e) => {
 root.addEventListener('submit', async (e) => {
   e.preventDefault();
   const f = e.target;
+  if (f.id === 'anr-from-email') {
+    const err = f.querySelector('.err'), btn = f.querySelector('[type=submit]');
+    const lines = (v) => v.split(/\s+/).map((x) => x.trim()).filter((x) => /^https?:\/\//.test(x));
+    try {
+      btn.disabled = true; err.textContent = 'Making their page…';
+      const r = await api('/api/stage/invite', { method: 'POST', body: {
+        act: f.act.value, name: f.name.value, email: f.email.value, plays: f.plays.value, from: f.from.value, bio: f.bio.value,
+        videos: lines(f.videos.value), links: lines(f.links.value), photo: await readPhoto(f.photo.files[0]), age: f.age.value,
+        live: f.live.checked, send: f.send.checked, note: f.note.value, source: 'Email to TAM',
+      } });
+      await load(); tab = r.artist.status === 'live' ? 'path' : 'draft'; draw(); detail(r.artist.id);
+    } catch (x) { err.textContent = x.message; btn.disabled = false; }
+    return;
+  }
   try {
     if (f.classList.contains('anr-rate')) await act(f.dataset.id, { action: 'rate', ratings: Object.fromEntries(Object.keys(D.ratings).map((k) => [k, Number(f[k].value)])) });
     if (f.classList.contains('anr-note')) await act(f.dataset.id, { action: 'note', note: f.note.value });
