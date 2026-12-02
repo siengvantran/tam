@@ -38,9 +38,12 @@ function fit(g, text, font, size, maxW, lines = 2, min = 0.45) {
   return { size: s, lines: [String(text)] };
 }
 function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
-function cover(g, img, x, y, w, h) {
+// Where to crop a photo from (0 = top, 1 = bottom), for photos whose face sits high up.
+// Haydn's head was cut off at the default (Sieng, 2 Dec).
+const PHOTO_TOP = { '/img/hootenanny/haydn-bardoe.jpg': 0.12 };
+function cover(g, img, x, y, w, h, top = 1 / 3) {
   const s = Math.max(w / img.width, h / img.height), sw = w / s, sh = h / s;
-  g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 3, sw, sh, x, y, w, h);
+  g.drawImage(img, (img.width - sw) / 2, (img.height - sh) * top, sw, sh, x, y, w, h);
 }
 
 async function draw(canvas, d, fmt) {
@@ -93,7 +96,7 @@ async function draw(canvas, d, fmt) {
 
   // the photo (or a little microverse)
   g.save(); roundRect(g, pad, y, W - pad * 2, ph, 28); g.clip();
-  if (photo) cover(g, photo, pad, y, W - pad * 2, ph);
+  if (photo) cover(g, photo, pad, y, W - pad * 2, ph, PHOTO_TOP[d.photo]);
   else {
     const cx = W / 2, cy = y + ph / 2;
     g.fillStyle = '#12081a'; g.fillRect(pad, y, W - pad * 2, ph);
