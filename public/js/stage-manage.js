@@ -106,6 +106,8 @@ function fromEmailForm() {
     <label class="field"><span>Videos: YouTube, Instagram, TikTok or Facebook links, one per line (the first YouTube one goes at the top)</span><textarea name="videos" rows="3"></textarea></label>
     <label class="field"><span>Links: website, socials, Spotify, EPK, one per line</span><textarea name="links" rows="3"></textarea></label>
     <label class="field"><span>Photo (save it from their email, then choose it here)</span><input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+    <label class="field"><span>EPK (save the PDF from their email, then choose it here; up to 10MB). Already made their page? Use the same email here to add an EPK to it.</span><input name="epk" type="file" accept="application/pdf,.pdf"></label>
+    <label class="check"><input type="checkbox" name="epkPublic"> Show the EPK on their page as “Press kit” (only if it has no phone number or home address; otherwise only the team sees it)</label>
     <fieldset class="field"><legend>Is anyone in the act under 18? *</legend>
       <label class="check"><input type="radio" name="age" value="18+" required> No, everyone is 18 or over</label>
       <label class="check"><input type="radio" name="age" value="under18"> Yes: the page stays private and the invite goes to a parent or guardian</label></fieldset>
@@ -127,6 +129,13 @@ function fillFromEmail(f) {
   const as = txt.match(/(?:perform|play|playing|performing|known)\s+as\s+([A-Z][\w&'’ .-]{1,40}?)(?=[,.\n]| offering| and | with |$)/);
   if (as && !f.act.value) f.act.value = as[1].trim();
 }
+
+const readEpk = (file) => new Promise((ok, no) => {
+  if (!file) return ok('');
+  if (file.size > 10 * 1024 * 1024) return no(new Error('That EPK is over 10MB: ask them for a smaller PDF.'));
+  if (!/pdf$/i.test(file.type) && !/\.pdf$/i.test(file.name)) return no(new Error('The EPK needs to be a PDF.'));
+  const r = new FileReader(); r.onload = () => ok(String(r.result).replace(/^data:[^;]*;/, 'data:application/pdf;')); r.onerror = () => no(new Error('Couldn’t read that EPK.')); r.readAsDataURL(file);
+});
 
 const readPhoto = (file) => new Promise((ok, no) => {
   if (!file) return ok('');
@@ -151,7 +160,7 @@ function detail(id) {
   const mine = a.ratings[D.me.name] || {};
   const st = a.stats;
   box.innerHTML = `<button class="linkish small" type="button" data-close>Close</button>
-    <div class="anr-head">${a.photo ? `<img src="${esc(a.photo)}" alt="" width="88" height="88">` : ''}<div><h2>${esc(a.act)}</h2><p class="small">${esc(a.plays || '')}${a.from ? ` · ${esc(a.from)}` : ''}</p>
+    <div class="anr-head">${a.photo ? `<img src="${esc(a.photo)}" alt="" width="88" height="88">` : ''}<div><h2>${esc(a.act)}</h2><p class="small">${esc(a.plays || '')}${a.from ? ` · ${esc(a.from)}` : ''}${a.epk ? ` · <a href="${esc(a.epk.url)}" target="_blank" rel="noopener">📎 EPK</a>${a.epk.public ? ' (on their page)' : ' (team only)'}` : ''}</p>
     <p class="small">${esc(D.stages[a.stage].name)} · ${esc(a.status)} · came from ${esc(a.source)} · ${esc(when(a.createdAt))}${a.invitedAt ? ` · invited ${esc(when(a.invitedAt))}` : ''}${a.enquiry ? ` · ${esc(a.enquiry)}` : ''}</p>
     ${a.stillPlay ? `<p class="anr-suggest advance"><b>✓ Still wants to play</b> (${esc(when(a.stillPlay.at))})${a.stillPlay.when ? `: ${esc(a.stillPlay.when)}` : ''}${a.stillPlay.note ? `<br><small>${esc(a.stillPlay.note)}</small>` : ''}</p>` : ''}
     <p class="small"><a href="/stage/${esc(a.slug)}" target="_blank">Their microverse ↗</a>${a.youtube ? ` · <a href="https://www.youtube.com/watch?v=${esc(a.youtube)}" target="_blank" rel="noopener">Video ↗</a>` : ''}${a.email ? ` · <a href="mailto:${esc(a.email)}">${esc(a.email)}</a>` : ''}</p></div><i class="anr-score big">${a.score}</i></div>
@@ -225,7 +234,7 @@ root.addEventListener('submit', async (e) => {
       btn.disabled = true; err.textContent = 'Making their page…';
       const r = await api('/api/stage/invite', { method: 'POST', body: {
         act: f.act.value, name: f.name.value, email: f.email.value, plays: f.plays.value, from: f.from.value, bio: f.bio.value,
-        videos: lines(f.videos.value), links: lines(f.links.value), photo: await readPhoto(f.photo.files[0]), age: f.age.value,
+        videos: lines(f.videos.value), links: lines(f.links.value), photo: await readPhoto(f.photo.files[0]), epk: await readEpk(f.epk.files[0]), epkName: f.epk.files[0] ? f.epk.files[0].name : '', epkPublic: f.epkPublic.checked, age: f.age.value,
         live: f.live.checked, send: f.send.checked, note: f.note.value, source: 'Email to TAM',
       } });
       await load(); tab = r.artist.status === 'live' ? 'path' : 'draft'; draw(); detail(r.artist.id);
