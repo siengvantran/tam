@@ -137,6 +137,10 @@ async function draw(canvas, d, fmt) {
 // The words to post with the poster: Instagram, Facebook, TikTok, X, WhatsApp (Sieng, 29 Nov: "anyone can post
 // the posters to their socials like Instagram as a post with the poster and some copy"). Instagram ignores
 // shared text, so the caption is copied, ready to paste. Links in Instagram captions don't tap, so it uses short ones.
+// Broad, well-used tags so Christmas posts reach people looking for Christmas and music in London,
+// not just TAM's own followers (Sieng, 2 Dec: "the broader christmas and music in london").
+const CHRISTMAS_TAGS = '#ChristmasInLondon #LondonChristmas #Christmas2026 #ChristmasParty #ChristmasMusic #LiveMusic #LondonMusic #LondonGigs #LiveMusicLondon #ThingsToDoInLondon #LondonEvents #LondonLife #London';
+const GIG_TAGS = '#LiveMusic #LondonMusic #LondonGigs #LiveMusicLondon #ThingsToDoInLondon #LondonEvents #London';
 const bare = (u) => String(u || '').replace(/^https?:\/\/(www\.)?/, '').replace(/[?#].*$/, '');
 function caption(d) {
   const home = bare(d.link || d.url);
@@ -144,7 +148,7 @@ function caption(d) {
   if (d.gig) {
     const g = d.gig, [h, m] = String(g.doors || '').split(':').map(Number);
     const doors = Number.isFinite(h) ? `, doors ${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''}${h < 12 ? 'am' : 'pm'}` : '';
-    return `🎄 Come and see ${d.act} live at ${g.title}!\n\n📅 ${g.weekday} ${g.day} ${g.month}${doors}\n📍 TAM (Temple of Art and Music), Elephant & Castle, London\n🎟 Tickets: ${bare(g.href)}\n✨ More from ${d.act}: ${home}\n\n${g.festival ? `${g.festival} at TAM. ` : ''}See you there!\n\n${tag(d.act)} ${g.festival ? `${tag(g.festival)} ` : ''}#TAM #LiveMusic #London #ElephantAndCastle #ChristmasInLondon`;
+    return `🎄 Come and see ${d.act} live at ${g.title}!\n\n📅 ${g.weekday} ${g.day} ${g.month}${doors}\n📍 TAM (Temple of Art and Music), Elephant & Castle, London\n🎟 Tickets: ${bare(g.href)}\n✨ More from ${d.act}: ${home}\n\n${g.festival ? `${g.festival} at TAM. ` : ''}See you there!\n\n${g.festival && /christmas/i.test(g.festival) ? CHRISTMAS_TAGS : GIG_TAGS} ${tag(d.act)}`;
   }
   return `✨ ${d.act} on the TAM Stage${d.plays ? `: ${d.plays}` : ''}.\n\nPledge to see ${d.act} live at TAM, Elephant & Castle: ${home}\n\n${tag(d.act)} #TAM #LiveMusic #London #NewMusic`;
 }
