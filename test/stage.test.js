@@ -192,7 +192,10 @@ test('every artist on a TAM festival line-up gets a microverse, and a short name
   assert.match(hp.body, /youtube-nocookie\.com\/embed\/LkYfYn0HtgA/);
   assert.match(hp.body, /instagram\.com\/hughbakermusic/);
   // Dana and Gemma from the 16 December line-up too
-  assert.ok(app.ctx.db.arArtists.find((a) => a.festivalArtist === 'danagillespie'));
+  const dana = app.ctx.db.arArtists.find((a) => a.festivalArtist === 'danagillespie');
+  assert.ok(dana);
+  // her own photo, not Bowie's (Vivian, 1 Dec: "we are using Bowie's photo for Dana which is not right")
+  assert.doesNotMatch(dana.photo, /bowie/i);
   // seeding again changes nothing
   assert.equal(app.ctx.stage.seedFestivalArtists(), 0);
   // the December show is the key feature, and the pledge is for their own headline show (Sieng, 29 Nov)
