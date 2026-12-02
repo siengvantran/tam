@@ -890,7 +890,7 @@ export function stageDomain(ctx) {
     // Staff: a page from a play enquiry (fills only what's empty, so the artist's own edits stay), then invite them.
     r.post('/api/stage/invite', async (req, res) => {
       const who = guard(req);
-      const b = await readJson(req, 16 * 1024);
+      const b = await readJson(req, 900 * 1024); // room for a photo from their email
       const mail = cleanEmail(b.email);
       if (!mail) throw fail(400, 'Add the artist’s email.');
       // a festival act's page made from their profile: give it to the artist (Sieng, 29 Nov: "allow her to update her page")
@@ -926,15 +926,31 @@ export function stageDomain(ctx) {
       fill('bio', text(b.bio, 1500));
       if (!(a.links || []).length) a.links = cleanLinks(b.links);
       fill('youtube', ytId(b.youtube));
+      // made from their email (Vivian, 1 Dec: "incorporate all the information they've already sent us"):
+      // their videos and posts as posts on the page, the first video up top, and a photo they sent
+      const vids = (Array.isArray(b.videos) ? b.videos : []).map((v) => postOf(text(v, 300))).filter((x) => x && x.kind);
+      if (!a.youtube) { const v = vids.find((x) => x.videoId); if (v) a.youtube = v.videoId; }
+      const have = new Set((a.posts || []).map((x) => x.videoId || x.postId || x.href));
+      for (const x of vids) {
+        if (x.videoId === a.youtube || have.has(x.videoId || x.postId || x.href) || (a.posts || []).length >= 24) continue;
+        have.add(x.videoId || x.postId || x.href);
+        a.posts = (a.posts || []).concat({ id: newId('P', 6), ...x, caption: '', at: iso() });
+      }
+      if (b.photo && !a.photo) a.photo = await ctx.saveImage(b.photo, `stage-${a.id}-${crypto.randomBytes(6).toString('hex')}`, { what: 'Photos', maxKB: 600 });
       a.paths = [...new Set([...(a.paths || []), ...(Array.isArray(b.paths) ? b.paths : []).filter((k) => PATHWAYS[k])])];
       if (['18+', 'under18'].includes(b.age)) a.age = b.age;
       if (a.age === 'under18') a.shareable = false;
       if (b.enquiry) a.enquiry = text(b.enquiry, 20);
       if (b.note) a.notes = (a.notes || []).concat({ at: iso(), by: who.name, text: text(b.note, 1000) });
       a.decisions = (a.decisions || []).concat({ at: iso(), by: who.name, action: 'invite', message: '' });
+      // TAM can put it live straight away, as their first planet; otherwise it stays private until they send it in
+      if (b.live && a.status !== 'live') { a.status = 'live'; if (a.stage < 1) move(a, 1, who, ''); }
       a.updatedAt = iso();
       await save();
-      if (b.send !== false) await mailInvite(a).catch((err) => console.warn(`Stage invite ${a.id}: ${err.message}`));
+      if (b.send !== false) {
+        await mailInvite(a).catch((err) => console.warn(`Stage invite ${a.id}: ${err.message}`));
+        copyInvite(a, who); // the team's copy (Sieng, 29 Nov: copy Vivian in), never the artist's sign-in link
+      }
       send(res, 200, { artist: staffView(a) });
     });
     r.post('/api/stage/import-showcase', async (req, res) => {
