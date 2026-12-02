@@ -50,7 +50,7 @@ async function draw(canvas, d, fmt) {
   try { await Promise.all([document.fonts.load('80px "Bebas Neue"'), document.fonts.load('600 40px Inter'), document.fonts.load('italic 40px "DM Serif Display"')]); } catch { /* system fonts */ }
   // a festival act's poster is an invitation to their show: the QR goes to the tickets (Sieng, 29 Nov)
   const gig = d.gig || null;
-  const [photo, qr, logo] = await Promise.all([load(d.photo), load(`/live/qr.svg?u=${encodeURIComponent(gig ? gig.href : `${d.url}#pledge`)}`), load('/img/tam-mark.png')]);
+  const [photo, qr, logo] = await Promise.all([load(d.photo), load(`/live/qr.svg?u=${encodeURIComponent(gig ? ticketUrl(gig) : `${d.url}#pledge`)}`), load('/img/tam-mark.png')]);
   const pad = Math.round(W * 0.07);
   const display = (s) => `${s}px "Bebas Neue", Impact, sans-serif`;
   const body = (s, wt = 500) => `${wt} ${s}px Inter, system-ui, sans-serif`;
@@ -128,7 +128,7 @@ async function draw(canvas, d, fmt) {
   g.fillStyle = C.ink; g.font = display(72); g.fillText(gig ? 'SCAN FOR TICKETS' : 'SCAN TO PLEDGE', tx, qy + q * 0.42);
   g.fillStyle = C.gold; g.font = body(30, 600);
   // the poster prints their personal address (molly.tam.tv) when they have one; the QR opens their page
-  const short = (d.link || d.url).replace(/^https?:\/\/(www\.)?/, '');
+  const short = isXmas(gig) ? XMAS_SITE : (d.link || d.url).replace(/^https?:\/\/(www\.)?/, '');
   const u = fit(g, short, (s) => body(s, 600), 30, W - tx - pad, 1, 0.6);
   g.font = body(u.size, 600); g.fillText(u.lines[0], tx, qy + q * 0.62);
   if (d.pledged > 0 && !gig) { g.fillStyle = C.dim; g.font = body(28, 500); g.fillText(`${d.pledged} pledged so far`, tx, qy + q * 0.84); }
@@ -141,6 +141,11 @@ async function draw(canvas, d, fmt) {
 // not just TAM's own followers (Sieng, 2 Dec: "the broader christmas and music in london").
 const CHRISTMAS_TAGS = '#ChristmasInLondon #LondonChristmas #Christmas2026 #ChristmasParty #ChristmasMusic #LiveMusic #LondonMusic #LondonGigs #LiveMusicLondon #ThingsToDoInLondon #LondonEvents #LondonLife #London';
 const GIG_TAGS = '#LiveMusic #LondonMusic #LondonGigs #LiveMusicLondon #ThingsToDoInLondon #LondonEvents #London';
+// Christmas shows send everyone to the festival's own site (Sieng, 2 Dec: "make all the instagram poster
+// links Christmas.Tam.Tv"): the caption, the address under the QR code, and the QR code itself.
+const XMAS_SITE = 'Christmas.Tam.Tv';
+const isXmas = (gig) => Boolean(gig && /christmas/i.test(gig.festival || ''));
+const ticketUrl = (gig) => (!isXmas(gig) || /^https:\/\/christmas\.tam\.tv\//.test(gig.href) ? gig.href : `https://christmas.tam.tv/?night=${gig.date}#tickets`);
 const bare = (u) => String(u || '').replace(/^https?:\/\/(www\.)?/, '').replace(/[?#].*$/, '');
 function caption(d) {
   const home = bare(d.link || d.url);
@@ -148,7 +153,7 @@ function caption(d) {
   if (d.gig) {
     const g = d.gig, [h, m] = String(g.doors || '').split(':').map(Number);
     const doors = Number.isFinite(h) ? `, doors ${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''}${h < 12 ? 'am' : 'pm'}` : '';
-    return `🎄 Come and see ${d.act} live at ${g.title}!\n\n📅 ${g.weekday} ${g.day} ${g.month}${doors}\n📍 TAM (Temple of Art and Music), Elephant & Castle, London\n🎟 Tickets: ${bare(g.href)}\n✨ More from ${d.act}: ${home}\n\n${g.festival ? `${g.festival} at TAM. ` : ''}See you there!\n\n${g.festival && /christmas/i.test(g.festival) ? CHRISTMAS_TAGS : GIG_TAGS} ${tag(d.act)}`;
+    return `🎄 Come and see ${d.act} live at ${g.title}!\n\n📅 ${g.weekday} ${g.day} ${g.month}${doors}\n📍 TAM (Temple of Art and Music), Elephant & Castle, London\n${isXmas(g) ? `🎟 Tickets: ${XMAS_SITE}\n` : `🎟 Tickets: ${bare(g.href)}\n✨ More from ${d.act}: ${home}\n`}\n${g.festival ? `${g.festival} at TAM. ` : ''}See you there!\n\n${g.festival && /christmas/i.test(g.festival) ? CHRISTMAS_TAGS : GIG_TAGS} ${tag(d.act)}`;
   }
   return `✨ ${d.act} on the TAM Stage${d.plays ? `: ${d.plays}` : ''}.\n\nPledge to see ${d.act} live at TAM, Elephant & Castle: ${home}\n\n${tag(d.act)} #TAM #LiveMusic #London #NewMusic`;
 }
