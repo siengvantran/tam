@@ -2,7 +2,7 @@
 
 import { html, raw } from './html.js';
 import { lineupCarousel, postersFor } from './showcases.js';
-import { html as respond, redirect, fail } from '../lib/http.js';
+import { html as respond, redirect, fail, send } from '../lib/http.js';
 import { pounds } from '../../shared/pricing.js';
 import { longDate, dateParts } from '../lib/content.js';
 import { serveIcs } from './seo.js';
@@ -12,7 +12,7 @@ import { christmasNow, christmasHero } from './christmas.js';
 import { pathwayOf, pathwayTiles } from './pathways.js';
 import { card as stageCard } from './stage.js';
 import { roomTile } from './room.js';
-import { layout, ticker, nightCard, when, times, artistChip, youtubeThumb, chatPanel, askTitle, listingPrice, ticketPrice, ticketState, fridayTile, friday, fridayUrl, isBluesJam, BLUES_JAM , ticketSite } from './layout.js';
+import { layout, ticker, nightCard, nightHref, when, times, artistChip, youtubeThumb, chatPanel, askTitle, listingPrice, ticketPrice, ticketState, fridayTile, friday, fridayUrl, isBluesJam, BLUES_JAM , ticketSite } from './layout.js';
 import {
   bookingData, bookingSection, datesSection, programmeSection, charitySection, teamTablesSection,
   wallSection, sponsorSection, songSection, visitSection, countdown,
@@ -71,6 +71,7 @@ export function routes(r, ctx, d) {
   r.get('/', (req, res) => respond(res, home(ctx, d, req)));
   r.get('/home', (req, res) => redirect(res, '/', 301));
   r.get('/whats-on', (req, res) => respond(res, whatsOn(ctx, d)));
+  r.get('/christmas-nights.json', (req, res) => send(res, 200, christmasFeed(ctx, d), { 'Cache-Control': 'public, max-age=300', 'Access-Control-Allow-Origin': '*' }));
   r.get('/festivals', (req, res) => respond(res, festivalsIndex(ctx)));
   for (const f of c.festivals) {
     r.get(f.path, (req, res) => respond(res, festivalPage(ctx, d, f)));
@@ -213,6 +214,7 @@ function home(ctx, d, req) {
 ${homeShowcase(ctx)}
 ${xm ? christmasHero(ctx, xm) : ''}
 ${xm ? songSection(ctx, { ...xm, features: { ...xm.features, cards: false } }) : ''}
+${xm ? christmasComingUp(ctx, xm, avail) : ''}
 <section class="hero home-hero" aria-labelledby="hero-title">
   <div class="wrap">
     <div class="hero-copy">
@@ -229,6 +231,31 @@ ${featuredHero(ctx, featuredNow(ctx))}
 ${ticker(c.site.ticker || [])}
 ${sections.map((k) => S[k])}`,
   });
+}
+
+// Every Christmas show still to come, in date order, near the top of the home page (Sieng, 2 Dec:
+// "add the upcoming events for the christmas shows to the tam.tv home page in order of date").
+export const christmasNights = (ctx, xm) => ctx.content.upcoming(ctx.today()).filter((n) => n.festival === xm.slug).sort((a, b) => a.date.localeCompare(b.date) || String(a.doors).localeCompare(String(b.doors)));
+function christmasComingUp(ctx, xm, avail) {
+  const nights = christmasNights(ctx, xm);
+  if (!nights.length) return '';
+  return html`<section class="section xm-coming" id="christmas-shows" aria-labelledby="xm-coming-title"><div class="wrap">
+  <div class="head"><div><div class="label">${xm.name} · in date order</div><h2 id="xm-coming-title" class="chrome gold">Christmas shows coming up</h2></div><a class="more" href="${xm.path}#book">All Christmas tickets →</a></div>
+  <div class="nights-grid">${nights.map((n) => nightCard(ctx, n, avail(n)))}</div></div></section>`;
+}
+
+// The same list as JSON, for TAM's other sites (friday.tam.tv shows it on its home page).
+function christmasFeed(ctx, d) {
+  const xm = ctx.content.festivals.find((x) => x.theme === 'christmas' && x.dates && x.dates.to >= ctx.today());
+  const base = ctx.cfg.siteUrl;
+  const nights = xm ? christmasNights(ctx, xm) : [];
+  return { festival: xm ? { name: xm.name, url: `${base}${xm.path}` } : null,
+    nights: nights.map((n) => {
+      const av = d.tickets.nightAvailability(n);
+      const href = nightHref(n);
+      return { date: n.date, weekday: n.weekday, title: n.label && n.label !== n.title ? n.label : n.title, festival: xm.name, times: times(n),
+        url: href.startsWith('http') ? href : `${base}${href}`, free: Boolean(av && av.from === 0), from: av && typeof av.from === 'number' ? av.from : null };
+    }) };
 }
 
 // ---------------- what's on ----------------
