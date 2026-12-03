@@ -243,7 +243,7 @@ export function stageDomain(ctx) {
   function publicView(a) {
     const s = stats(a);
     return {
-      slug: a.slug, act: a.act || a.name, plays: a.plays, from: a.from, bio: a.bio, links: a.links || [], youtube: a.youtube, photo: a.photo, vibe: a.vibe || 'stage',
+      slug: a.slug, act: a.act || a.name, plays: a.plays, from: a.from, bio: a.bio, links: a.links || [], epk: a.epk && a.epkPublic ? a.epk.url : '', youtube: a.youtube, photo: a.photo, vibe: a.vibe || 'stage',
       stage: a.stage, stageName: STAGES[a.stage].name, boosts: s.boosts, pledged: s.pledged, christmas: s.christmas, support: s.support, xp: xpOf(a, s), live: a.status === 'live',
       paths: (a.paths || []).filter((k) => PATHWAYS[k]).map((k) => PATHWAYS[k].name),
       goals: goals(a, s).map(([label, done, part]) => ({ label, done, part: done ? 1 : Math.max(0, Math.min(0.99, part || 0)) })),
@@ -291,11 +291,23 @@ export function stageDomain(ctx) {
       // the other pages this person looks after (Hugh Baker: his own page and Baker's Dozen's), and nothing else
       others: a.email ? db.arArtists.filter((x) => x.id !== a.id && x.email === a.email && !x.jom).map((x) => ({ slug: x.slug, act: x.act || x.name })) : [] };
   }
+  // A PDF from the team (an act's EPK), saved under an unguessable name.
+  async function savePdf(dataUrl, name) {
+    const m = /^data:application\/pdf;base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ''));
+    if (!m) throw fail(400, 'The EPK must be a PDF.');
+    const buf = Buffer.from(m[1], 'base64');
+    if (buf.subarray(0, 4).toString() !== '%PDF') throw fail(400, 'That file isn’t a PDF we can read.');
+    if (buf.length > 10 * 1024 * 1024) throw fail(400, 'The EPK must be under 10MB.');
+    const file = `${name.replace(/[^A-Za-z0-9_-]/g, '')}-${crypto.randomBytes(12).toString('hex')}.pdf`;
+    await fs.writeFile(path.join(ctx.uploadsDir, file), buf);
+    return `/uploads/${file}`;
+  }
+
   function staffView(a) {
     const s = stats(a);
     return { ...ownerView(a), id: a.id, source: a.source, createdAt: a.createdAt, submittedAt: a.submittedAt, score: score(a, s), stats: s,
       suggest: suggest(a, s), ratings: a.ratings || {}, notes: a.notes || [], decisions: a.decisions || [], played: a.played || {}, circuit: a.circuit || '',
-      applications: a.applications || [], age: a.age || '', invitedAt: a.invitedAt || '', enquiry: a.enquiry || '', stillPlay: a.stillPlay || null,
+      applications: a.applications || [], epk: a.epk ? { ...a.epk, public: Boolean(a.epkPublic) } : null, age: a.age || '', invitedAt: a.invitedAt || '', enquiry: a.enquiry || '', stillPlay: a.stillPlay || null,
       founder: a.founder ? { name: a.founder.name, email: a.founder.email, verified: Boolean(a.founder.verified), vip: a.founder.vip || '' } : null, targetHitAt: a.targetHitAt || '' };
   }
 
@@ -890,7 +902,7 @@ export function stageDomain(ctx) {
     // Staff: a page from a play enquiry (fills only what's empty, so the artist's own edits stay), then invite them.
     r.post('/api/stage/invite', async (req, res) => {
       const who = guard(req);
-      const b = await readJson(req, 900 * 1024); // room for a photo from their email
+      const b = await readJson(req, 15 * 1024 * 1024); // room for a photo and an EPK (PDF, up to 10MB) from their email
       const mail = cleanEmail(b.email);
       if (!mail) throw fail(400, 'Add the artist’s email.');
       // a festival act's page made from their profile: give it to the artist (Sieng, 29 Nov: "allow her to update her page")
@@ -937,6 +949,10 @@ export function stageDomain(ctx) {
         a.posts = (a.posts || []).concat({ id: newId('P', 6), ...x, caption: '', at: iso() });
       }
       if (b.photo && !a.photo) a.photo = await ctx.saveImage(b.photo, `stage-${a.id}-${crypto.randomBytes(6).toString('hex')}`, { what: 'Photos', maxKB: 600 });
+      // their EPK, attached by the team (Vivian, 2 Dec: "add a function where i can attach their EPK"). Private to
+      // the team unless ticked to show on their page, as EPKs often carry phone numbers.
+      if (b.epk) a.epk = { url: await savePdf(b.epk, `epk-${a.id}`), name: text(b.epkName, 120) || 'EPK.pdf', at: iso(), by: who.name };
+      if (b.epk || a.epk) a.epkPublic = Boolean(b.epkPublic) && Boolean(a.epk);
       a.paths = [...new Set([...(a.paths || []), ...(Array.isArray(b.paths) ? b.paths : []).filter((k) => PATHWAYS[k])])];
       if (['18+', 'under18'].includes(b.age)) a.age = b.age;
       if (a.age === 'under18') a.shareable = false;

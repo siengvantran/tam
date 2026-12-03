@@ -179,7 +179,7 @@ export const MIME = {
   '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif',
   '.ico': 'image/x-icon', '.mp4': 'video/mp4', '.webm': 'video/webm', '.mov': 'video/quicktime', '.mp3': 'audio/mpeg', '.txt': 'text/plain; charset=utf-8',
-  '.ics': 'text/calendar; charset=utf-8', '.woff2': 'font/woff2', '.xml': 'application/xml; charset=utf-8',
+  '.ics': 'text/calendar; charset=utf-8', '.pdf': 'application/pdf', '.woff2': 'font/woff2', '.xml': 'application/xml; charset=utf-8',
 };
 
 export async function serveStatic(res, root, rel, cache = 'public, max-age=3600') {
