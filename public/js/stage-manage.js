@@ -63,6 +63,9 @@ function draw() {
       <p class="small"><button class="btn ghost small" type="button" data-import>Bring in the Sunday Showcase acts</button> <span class="muted">Adds this season’s showcase acts at the Showcase planet, with their pages.</span></p>`;
   } else if (tab === 'email') {
     list.innerHTML = fromEmailForm();
+    const ef = $('#anr-from-email');
+    // keep the links in a pasted email, then fill in what we can straight away
+    ef.paste.addEventListener('paste', (e) => { pasteWithLinks(e); setTimeout(() => fillFromEmail(ef), 0); });
   } else if (tab === 'how') {
     list.innerHTML = `<div class="prose small"><h3>The score (0–100)</h3><ul><li><b>50</b>: TAM’s ratings (the average of everyone who rated them, out of 5)</li><li><b>25</b>: fan support (a pledged fan counts as 5, a boost as 1), against the best-supported act</li><li><b>15</b>: momentum: boosts in the last two weeks, and whether that’s rising</li><li><b>10</b>: how complete their page is</li></ul>
       <h3>The planets and their goals</h3><ol>${D.stages.map((s) => `<li><b>${esc(s.name)}</b>: ${esc(s.blurb)}</li>`).join('')}</ol>
@@ -128,6 +131,38 @@ function fillFromEmail(f) {
   if (!f.links.value) f.links.value = urls.filter((u) => !video(u) && !/google\.com\/url|tam\.tv/i.test(u)).join('\n');
   const as = txt.match(/(?:perform|play|playing|performing|known)\s+as\s+([A-Z][\w&'’ .-]{1,40}?)(?=[,.\n]| offering| and | with |$)/);
   if (as && !f.act.value) f.act.value = as[1].trim();
+  if (!f.bio.value) f.bio.value = bioFromEmail(txt);
+}
+
+// A first draft of their bio from the email itself (Vivian, 3 Dec: "the page doesn't have any details taken from
+// the email"): the paragraphs about them, without the greeting, the sign-off, links, phone numbers, email
+// addresses or the earlier emails quoted below it. The team checks it before saving: it's public.
+function bioFromEmail(txt) {
+  const body = txt.split(/\n\s*(?:On .{5,120}wrote:|-{3,} ?Forwarded message|From: )/)[0];
+  const skip = /^(hi|hello|dear|hey)\b|hope (you|this)|^(many )?thanks|^thank you|^best|^kind regards|^regards|^cheers|^links?:|^sent from|we'?d love to|i wanted to reach out|^>|https?:\/\/|\blink\b|@|\+?\(?\d[\d\s()-]{8,}\d|attached|set ?list|\bEPK\b/i;
+  const paras = body.split(/\n\s*\n/).map((p) => p.replace(/\s*\n\s*/g, ' ').trim()).filter((p) => p.length > 40 && !skip.test(p));
+  return paras.join('\n\n').slice(0, 1500);
+}
+
+// Pasting from Gmail keeps only the words of a link ("Showreel: Link"), not where it goes. When the paste has
+// the email's formatting, write each link out after its words so the videos and links can be picked out.
+function pasteWithLinks(e) {
+  const html = e.clipboardData && e.clipboardData.getData('text/html');
+  if (!html) return;
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  doc.querySelectorAll('a[href]').forEach((a) => {
+    let href = a.getAttribute('href') || '';
+    const g = /google\.com\/url\?q=([^&]+)/.exec(href); if (g) { try { href = decodeURIComponent(g[1]); } catch (err) { /* keep it */ } }
+    if (/^https?:/i.test(href) && !a.textContent.includes(href)) a.append(` ${href} `);
+  });
+  doc.querySelectorAll('br').forEach((b) => b.replaceWith('\n'));
+  doc.querySelectorAll('p, div, li, tr, h1, h2, h3, blockquote').forEach((b) => b.append('\n'));
+  const text = (doc.body.textContent || '').replace(/[ \t\u00a0]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  if (!text) return;
+  e.preventDefault();
+  const t = e.target, at = t.selectionStart, end = t.selectionEnd;
+  t.value = t.value.slice(0, at) + text + t.value.slice(end);
+  t.selectionStart = t.selectionEnd = at + text.length;
 }
 
 const readEpk = (file) => new Promise((ok, no) => {
