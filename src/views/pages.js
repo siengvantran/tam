@@ -213,6 +213,7 @@ function home(ctx, d, req) {
     body: html`
 ${homeShowcase(ctx)}
 ${xm ? christmasHero(ctx, xm) : ''}
+${xm ? danaParty(ctx) : ''}
 ${xm ? songSection(ctx, { ...xm, features: { ...xm.features, cards: false } }) : ''}
 ${xm ? christmasComingUp(ctx, xm, avail) : ''}
 <section class="hero home-hero" aria-labelledby="hero-title">
@@ -231,6 +232,23 @@ ${featuredHero(ctx, featuredNow(ctx))}
 ${ticker(c.site.ticker || [])}
 ${sections.map((k) => S[k])}`,
   });
+}
+
+// Dana Gillespie's Christmas Party video near the top of the home page until the night (Sieng, 6 Dec: "add this to
+// the christmas.tam.tv site as well as home page tam.tv"). Her guests stay a surprise on christmas.tam.tv.
+function danaParty(ctx) {
+  const n = ctx.content.nightBy.get('dana-gillespie-live');
+  if (!n || n.date < ctx.today()) return '';
+  const page = n.page || `/events/${n.slug}`;
+  return html`<section class="section dana-party" id="dana-party" aria-labelledby="dana-party-title"><div class="wrap dp-in">
+  <div class="dp-frame"><video src="/img/christmas/dana/christmas-party.mp4" poster="/img/christmas/dana/christmas-party-poster.jpg" controls playsinline preload="none" width="720" height="1280" aria-label="A Christmas message from Dana Gillespie, 58 seconds"></video></div>
+  <div class="dp-copy">
+    <div class="label">Wednesday 16 December · 7pm</div>
+    <h2 id="dana-party-title" class="chrome red">Dana Gillespie’s Christmas Party</h2>
+    <p class="dp-band">with The London Blues Band and four special surprise guests</p>
+    <p>The Queen of the Blues throws her Christmas party at TAM, and she’s invited four friends. We’re unwrapping them one at a time, so keep an eye on her page to see who’s joining her.</p>
+    <div class="ctas"><a class="btn hot" href="${page}#tickets">Book for the 16th · £10</a><a class="btn ghost" href="${page}#guest">Meet the guests</a></div>
+  </div></div></section>`;
 }
 
 // Every Christmas show still to come, in date order, near the top of the home page (Sieng, 2 Dec:
