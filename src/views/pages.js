@@ -247,7 +247,7 @@ function danaParty(ctx) {
     <h2 id="dana-party-title" class="chrome red">Dana Gillespie’s Christmas Party</h2>
     <p class="dp-band">with The London Blues Band and four special surprise guests</p>
     <p>The Queen of the Blues throws her Christmas party at TAM, and she’s invited four friends. We’re unwrapping them one at a time, so keep an eye on her page to see who’s joining her.</p>
-    <div class="ctas"><a class="btn hot" href="${page}#tickets">Book for the 16th · from £10</a><a class="btn ghost" href="${page}#guest">Meet the guests</a></div>
+    <div class="ctas"><a class="btn hot" href="${page}#tickets-16">Book for the 16th · from £10</a><a class="btn ghost" href="${page}#guest">Meet the guests</a></div>
   </div></div></section>`;
 }
 

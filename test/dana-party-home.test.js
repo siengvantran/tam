@@ -19,7 +19,7 @@ test('the home page shows Dana’s Christmas Party video until the 16th', async 
   assert.ok(at > 0 && at < home.indexOf('id="christmas-shows"'), 'near the top');
   const section = home.slice(at, home.indexOf('</section>', at));
   assert.match(section, /src="\/img\/christmas\/dana\/christmas-party\.mp4"/);
-  assert.match(section, /href="https:\/\/christmas\.tam\.tv\/dana-gillespie#tickets"/);
+  assert.match(section, /href="https:\/\/christmas\.tam\.tv\/dana-gillespie#tickets-16"/);
   assert.doesNotMatch(section, /Gemma/, 'the guests stay a surprise');
 
   const v = await fetch(`${B}/img/christmas/dana/christmas-party.mp4`, { headers: { range: 'bytes=0-99' } });
