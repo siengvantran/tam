@@ -4,6 +4,7 @@
 import { html } from './html.js';
 import { pounds } from '../../shared/pricing.js';
 import { festivalCalendar, when } from './layout.js';
+import { longDate } from '../lib/content.js';
 
 // Everything the booking form needs, for page-data.
 export function bookingData(ctx, nights, f) {
@@ -216,6 +217,7 @@ export function visitSection(ctx, venueSlug) {
     ${(v.transport || []).length ? html`<ul class="facts">${v.transport.map(([k, t]) => html`<li><b>${k}</b><span>${t}</span></li>`)}</ul>` : ''}
     ${((v.guide || {}).openingTimes || []).length ? html`<h3 class="label">Opening times</h3><ul class="facts hours">${v.guide.openingTimes.map(([k, t]) => html`<li><b>${k}</b><span>${t}</span></li>`)}</ul>
       <p class="small muted">Times can change for special events: each night’s page has its own times.</p>` : ''}
+    ${v.nextHours && v.hoursFrom !== v.nextHours.from ? html`<h3 class="label">From ${longDate(v.nextHours.from)}</h3><ul class="facts hours">${v.nextHours.openingTimes.map(([k, t]) => html`<li><b>${k}</b><span>${t}</span></li>`)}</ul>` : ''}
     <div class="row-btn">${v.maps ? html`<a class="btn hot" href="${v.maps}" target="_blank" rel="noopener">Open in Maps</a>` : ''}
       <button class="btn ghost" type="button" data-copy-text="${`${v.name}, ${v.place}, ${v.address}`}">Copy address</button></div>
   </div>
