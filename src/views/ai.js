@@ -57,7 +57,7 @@ export function venueLd(ctx, { events = 10 } = {}) {
     containedInPlace: { '@type': 'Place', name: v.place || 'Mercato Metropolitano' },
     openingHoursSpecification: [
       ...(v.hours || []).map((h) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: h.days.map((x) => DAY[x]), opens: h.opens, closes: h.closes })),
-      { '@type': 'OpeningHoursSpecification', dayOfWeek: DAY.Monday, opens: '00:00', closes: '00:00', description: 'Closed on Mondays, TAM’s rest day (occasionally open for special projects)' },
+      ...(v.restDay ? [{ '@type': 'OpeningHoursSpecification', dayOfWeek: DAY[v.restDay], opens: '00:00', closes: '00:00', description: `Closed on ${v.restDay}s, TAM’s rest day (occasionally open for special projects)` }] : []),
     ],
     maximumAttendeeCapacity: 150, currenciesAccepted: 'GBP', priceRange: 'Free–££',
     sameAs: Object.values(c.site.socials || {}).filter(Boolean),
@@ -101,7 +101,7 @@ export function llmsTxt(ctx, d) {
   };
   return `# TAM, Temple of Art and Music
 
-> A grassroots live music venue and art space inside ${v.place || 'Mercato Metropolitano'}, ${v.address} (Elephant & Castle, London). Live music six nights a week, Tuesday to Sunday; closed on Mondays (TAM's rest day, occasionally open for special projects). Emerging artists and cult legends, weekly jams and open mics, festivals such as The Best Christmas Ever, and a room to hire for up to 150 guests.
+> A grassroots live music venue and art space inside ${v.place || 'Mercato Metropolitano'}, ${v.address} (Elephant & Castle, London). ${(v.guide || {}).openNote || ''} Emerging artists and cult legends, weekly jams and open mics, festivals such as The Best Christmas Ever, and a room to hire for up to 150 guests.
 
 ## Visiting
 - Address: ${v.name}, ${v.place}, ${v.address}. ${g.findUs || ''}

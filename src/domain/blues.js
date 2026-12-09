@@ -53,8 +53,11 @@ export function bluesDomain(ctx) {
   function saturdays() {
     const first = jamDay();
     const dates = new Set();
-    for (let i = 0; i < WEEKS; i++) dates.add(addDays(first, 7 * i));
-    for (const n of c.nights) if (isJam(n) && n.date >= first && n.date <= addDays(first, 7 * WEEKS)) dates.add(n.date);
+    // days TAM is shut (site.json privateDates and closedDates) are skipped, unless a jam is listed that day
+    const shut = new Set([...(c.site.privateDates || []), ...(c.site.closedDates || [])].map((x) => (typeof x === 'string' ? x : x.date)));
+    let last = first;
+    for (let i = 0; dates.size < WEEKS && i < WEEKS * 3; i++) { const d = addDays(first, 7 * i); last = d; if (!shut.has(d)) dates.add(d); }
+    for (const n of c.nights) if (isJam(n) && n.date >= first && n.date <= addDays(last, 7)) dates.add(n.date);
     return [...dates].sort().slice(0, WEEKS + 2);
   }
 

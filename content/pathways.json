@@ -104,7 +104,7 @@
     "steps": [
       {
         "title": "The space",
-        "text": "Up to 150 guests: 50–70 seated, or 70–120 for a cocktail-style reception. Any day of the week, priced by date and time.",
+        "text": "Up to 150 guests: 50–70 seated, or 70–120 for a cocktail-style reception. Open for private hire all 7 days of the week, priced by date and time.",
         "link": "/private-parties",
         "fallback": "#enquire",
         "label": "The space"
@@ -169,7 +169,7 @@
       },
       {
         "title": "Have the room to yourselves",
-        "text": "Private hire for up to 150 guests, any day of the week.",
+        "text": "Private hire for up to 150 guests, all 7 days of the week.",
         "link": "/for/venue-hire",
         "label": "Private hire"
       }

@@ -232,6 +232,13 @@ export function loadContent(dir = path.join(path.dirname(new URL(import.meta.url
   function build(live = lastLive, shows = lastShows) {
     lastLive = live; lastShows = shows;
     const loadDay = londonToday();
+    // a venue's next opening hours (venues.json nextHours) take over from their start date
+    for (const v of venues) {
+      const nx = v.nextHours;
+      if (!nx || loadDay < nx.from || v.hoursFrom === nx.from) continue;
+      v.hours = nx.hours; v.restDay = nx.restDay; v.hoursFrom = nx.from;
+      v.guide = { ...v.guide, openingTimes: nx.openingTimes, openNote: nx.openNote };
+    }
     const out = [];
     const published = (shows || []).filter((s) => s.status === 'published' && /^\d{4}-\d{2}-\d{2}$/.test(s.date || ''));
     const showOn = new Map(); // date → [show]
@@ -351,7 +358,8 @@ export function loadContent(dir = path.join(path.dirname(new URL(import.meta.url
       n.summary = `Part of ${festivalBy.get(n.festival).name}: ${names.join(', then ')}.`;
     }
     // private bookings (site.json privateDates): nothing is listed or sold on those dates, whatever the source
-    const privateDays = new Set((site.privateDates || []).map((x) => (typeof x === 'string' ? x : x.date)));
+    // closed days (site.json closedDates) go the same way
+    const privateDays = new Set([...(site.privateDates || []), ...(site.closedDates || [])].map((x) => (typeof x === 'string' ? x : x.date)));
     for (let i = out.length - 1; i >= 0; i--) if (privateDays.has(out[i].date) && out[i].source !== 'show') out.splice(i, 1); // a show staff publish in /shows still stands
     for (let i = scheduledPast.length - 1; i >= 0; i--) if (privateDays.has(scheduledPast[i].date)) scheduledPast.splice(i, 1);
     out.sort((a, b) => a.start.localeCompare(b.start));
