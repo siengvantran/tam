@@ -55,7 +55,8 @@ export function bluesDomain(ctx) {
     const dates = new Set();
     for (let i = 0; i < WEEKS; i++) dates.add(addDays(first, 7 * i));
     for (const n of c.nights) if (isJam(n) && n.date >= first && n.date <= addDays(first, 7 * WEEKS)) dates.add(n.date);
-    return [...dates].sort().slice(0, WEEKS + 2);
+    const shut = new Set([...(c.site.privateDates || []), ...(c.site.closedDates || [])].map((x) => (typeof x === 'string' ? x : x.date)));
+    return [...dates].filter((d) => !shut.has(d) || c.nights.some((n) => n.date === d && isJam(n))).sort().slice(0, WEEKS + 2);
   }
 
   // The host's TAM artist page, if they have one (MAZZA does).

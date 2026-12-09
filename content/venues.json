@@ -68,7 +68,7 @@
       "findUs": "Inside Mercato Metropolitano, head towards the 'secret garden' and follow the signs for TAM.",
       "hire": {
         "capacity": "Up to 150 guests: 50–70 seated, 70–120 cocktail-style reception",
-        "when": "Any day of the week; rates depend on date and time",
+        "when": "All 7 days of the week; rates depend on date and time",
         "includes": [
           "Private bar with themed cocktails or mocktails",
           "Stage and professional AV, projector included",
@@ -86,7 +86,8 @@
           "Launches"
         ],
         "contact": "Vivian Chiu, vivian@tam.tv"
-      }
+      },
+      "openNote": "Live music six nights a week, Tuesday to Sunday; closed on Mondays (TAM's rest day, occasionally open for special projects)."
     },
     "hours": [
       {
@@ -119,7 +120,70 @@
         "opens": "15:30",
         "closes": "01:00"
       }
-    ]
+    ],
+    "restDay": "Monday",
+    "nextHours": {
+      "from": "2027-01-06",
+      "note": "Vivian, 9 Dec 2026: from Wed 6 Jan 2027 core opening days are Wednesday to Saturday; Sunday to Tuesday are event-led; private hire all 7 days.",
+      "restDay": null,
+      "openNote": "Open Wednesday to Saturday, and Sunday to Tuesday when there's an event on: check the what's-on programme. Open for private hire all 7 days of the week.",
+      "hours": [
+        {
+          "days": [
+            "Wednesday"
+          ],
+          "opens": "17:30",
+          "closes": "22:30"
+        },
+        {
+          "days": [
+            "Thursday"
+          ],
+          "opens": "17:30",
+          "closes": "23:30"
+        },
+        {
+          "days": [
+            "Friday"
+          ],
+          "opens": "17:30",
+          "closes": "00:30"
+        },
+        {
+          "days": [
+            "Saturday"
+          ],
+          "opens": "15:30",
+          "closes": "00:30"
+        }
+      ],
+      "openingTimes": [
+        [
+          "Wednesday",
+          "5:30pm to 10:30pm"
+        ],
+        [
+          "Thursday",
+          "5:30pm to 11:30pm"
+        ],
+        [
+          "Friday",
+          "5:30pm to 12:30am"
+        ],
+        [
+          "Saturday",
+          "3:30pm to 12:30am"
+        ],
+        [
+          "Sunday to Tuesday",
+          "Open when there's an event on: check what's on"
+        ],
+        [
+          "Private hire",
+          "All 7 days of the week"
+        ]
+      ]
+    }
   },
   {
     "slug": "canary-wharf",
