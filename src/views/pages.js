@@ -246,6 +246,7 @@ function danaParty(ctx) {
     <div class="label">Wednesday 16 December · 7pm</div>
     <h2 id="dana-party-title" class="chrome red">Dana Gillespie’s Christmas Party</h2>
     <p class="dp-band">with The London Blues Band and four special surprise guests</p>
+    ${bandIcons(ctx, 'The London Blues Band', 'danagillespie', { withLeader: false })}
     <p>The Queen of the Blues throws her Christmas party at TAM, and she’s invited four friends. We’re unwrapping them one at a time, so keep an eye on her page to see who’s joining her.</p>
     <div class="ctas"><a class="btn hot" href="${page}#tickets-16">Book for the 16th · from £10</a><a class="btn ghost" href="${page}#guest">Meet the guests</a></div>
   </div></div></section>`;
@@ -470,6 +471,14 @@ function artistsIndex(ctx) {
   });
 }
 
+// Dana's London Blues Band as a row of small round icons (Sieng, 10 Dec: "add the band ... with small icons").
+const BAND_ORDER = ['danagillespie', 'dino-baptiste', 'tom-waters', 'evan-jenkins', 'harry-whitty', 'dom-stockbridge'];
+function bandIcons(ctx, band, current, { withLeader = true } = {}) {
+  const members = ctx.content.artists.filter((m) => m.band === band && (withLeader || m.slug !== 'danagillespie'))
+    .sort((x, y) => (BAND_ORDER.indexOf(x.slug) + 1 || 99) - (BAND_ORDER.indexOf(y.slug) + 1 || 99));
+  if (!members.length) return '';
+  return html`<div class="band-icons"><span class="bi-label">${band}</span><ul>${members.map((m) => html`<li><a href="/artists/${m.slug}"${m.slug === current ? raw(' aria-current="page"') : ''} title="${m.name}${m.bandRole ? `, ${m.bandRole}` : ''}">${m.photo ? html`<img src="${m.photo}" alt="" loading="lazy" width="56" height="56">` : ''}<b>${m.name.split(' ')[0]}</b><small>${(m.bandRole || '').split(',')[0]}</small></a></li>`)}</ul></div>`;
+}
 function artistPage(ctx, a) {
   const c = ctx.content;
   const { upcoming, past } = c.artistNights(a.slug);
@@ -485,6 +494,7 @@ function artistPage(ctx, a) {
     <div class="label">${a.role || 'Artist at TAM'}</div>
     <h1 class="chrome gold">${a.name}</h1>
     ${a.legend ? html`<p><span class="badge">Cult legend</span></p>` : ''}
+    ${a.band ? bandIcons(ctx, a.band, a.slug) : ''}
     ${a.bio.map((p) => html`<p>${p}</p>`)}
     ${a.links.length ? html`<p>${a.links.map((l) => html`<a class="btn ghost small" href="${l.url}" target="_blank" rel="noopener">${l.label} ↗</a> `)}</p>` : ''}
   </div>
