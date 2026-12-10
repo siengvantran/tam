@@ -371,7 +371,9 @@
         "url": "https://www.youtube.com/watch?v=1ytHbrjp-cc",
         "caption": "Randy Newman’s “Guilty”, live at Jazzland, Vienna"
       }
-    ]
+    ],
+    "band": "The London Blues Band",
+    "bandRole": "Vocals, bandleader"
   },
   {
     "slug": "gemma-schito",
@@ -534,6 +536,180 @@
         "alt": "Dino Baptiste in a white shirt, sitting on a doorstep"
       }
     ],
-    "credit": "Festival photos by Anžela Bazyk at the Klaipėda Castle Jazz Festival. Video from Dino Baptiste; other photos from dinobaptiste.com. Words from dinobaptiste.com, the London Blues Band biography and Dana Gillespie’s memoir."
+    "credit": "Festival photos by Anžela Bazyk at the Klaipėda Castle Jazz Festival. Video from Dino Baptiste; other photos from dinobaptiste.com. Words from dinobaptiste.com, the London Blues Band biography and Dana Gillespie’s memoir.",
+    "band": "The London Blues Band",
+    "bandRole": "Piano"
+  },
+  {
+    "slug": "tom-waters",
+    "name": "Tom Waters",
+    "role": "Sax, Dana Gillespie & The London Blues Band",
+    "band": "The London Blues Band",
+    "bandRole": "Sax",
+    "photo": "/img/artists/tom-waters/portrait.webp",
+    "bio": [
+      "A Royal Academy of Music graduate with rock ’n’ roll in his blood, Tom Waters has already built the kind of CV most musicians spend a lifetime chasing: performing and recording with some of the biggest names in music while developing a sound and stage presence unmistakably his own.",
+      "He has shared stages and studios with The Rolling Stones, Jeff Beck, Sir Ray Davies, George Thorogood and the B.B. King All Stars, and is a regular with Jools Holland’s Rhythm & Blues Orchestra. Sir Brian May called him “pure evil on that horn”.",
+      "He plays sax in Dana Gillespie’s London Blues Band, and is with Dana at her Christmas Party at TAM on Wednesday 16 December."
+    ],
+    "links": [
+      {
+        "label": "See Tom with Dana, 16 Dec",
+        "url": "https://christmas.tam.tv/tom-waters"
+      },
+      {
+        "label": "tomwaters.co.uk",
+        "url": "https://tomwaters.co.uk/"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/tomwaterssax/"
+      }
+    ],
+    "gallery": [
+      {
+        "src": "/img/artists/tom-waters/live-sax.webp",
+        "alt": "Tom Waters on stage with his saxophone"
+      },
+      {
+        "src": "/img/artists/tom-waters/live-pink.webp",
+        "alt": "Tom Waters playing saxophone under pink lights"
+      },
+      {
+        "src": "/img/artists/tom-waters/with-ronnie-wood.webp",
+        "alt": "Tom Waters playing saxophone beside Ronnie Wood"
+      },
+      {
+        "src": "/img/artists/tom-waters/stage-red.webp",
+        "alt": "Tom Waters playing saxophone under red stage lights"
+      }
+    ],
+    "credit": "Photos and words from tomwaters.co.uk."
+  },
+  {
+    "slug": "evan-jenkins",
+    "name": "Evan Jenkins",
+    "role": "Drums, Dana Gillespie & The London Blues Band",
+    "band": "The London Blues Band",
+    "bandRole": "Drums",
+    "photo": "/img/artists/evan-jenkins/portrait.webp",
+    "bio": [
+      "Evan Jenkins has been playing drums professionally for close to four decades. His recording and live credits include Eric Clapton, Van Morrison, Robben Ford, Tom Jones, Bert Jansch and Ben Watt, and he has played with Mick Jagger, Bill Evans and Ronnie Scott.",
+      "He is an original member of the Neil Cowley Trio and regularly deps the drum chair for Ronnie Scott’s Blues Explosion. London Jazz News said he “never put a stick wrong”.",
+      "A longtime member of Dana Gillespie’s London Blues Band, Evan has played on many of Dana’s albums, and is with her at her Christmas Party at TAM on Wednesday 16 December."
+    ],
+    "links": [
+      {
+        "label": "See Evan with Dana, 16 Dec",
+        "url": "https://christmas.tam.tv/evan-jenkins"
+      },
+      {
+        "label": "evandrums.online",
+        "url": "https://evandrums.online/"
+      },
+      {
+        "label": "YouTube",
+        "url": "https://www.youtube.com/@evanjenkins2524"
+      }
+    ],
+    "gallery": [
+      {
+        "src": "/img/artists/evan-jenkins/drums-bw.webp",
+        "alt": "Evan Jenkins at his drum kit, in black and white"
+      },
+      {
+        "src": "/img/artists/evan-jenkins/with-clapton.webp",
+        "alt": "Evan Jenkins on drums behind Eric Clapton"
+      },
+      {
+        "src": "/img/artists/evan-jenkins/with-robben-ford.webp",
+        "alt": "Robben Ford on guitar with Evan Jenkins at the drums"
+      },
+      {
+        "src": "/img/artists/evan-jenkins/guildford.webp",
+        "alt": "Evan Jenkins at the kit in profile, in black and white"
+      }
+    ],
+    "credit": "Photos and words from evandrums.online; Guildford photo by Rob Blackham."
+  },
+  {
+    "slug": "harry-whitty",
+    "name": "Harry Whitty",
+    "role": "Bass, Dana Gillespie & The London Blues Band",
+    "band": "The London Blues Band",
+    "bandRole": "Bass",
+    "photo": "/img/artists/harry-whitty/portrait.webp",
+    "bio": [
+      "Harry Whitty is a bass player and a multi-instrumentalist on piano, trombone and drums, as well as a musical director, arranger and songwriter. Blues, funk and New Orleans music are his home ground.",
+      "He has worked with Cory Wong, Dana Gillespie, Dino Baptiste, Cleopatra Higgins and the Flaming Alligators, and fronts his own projects. He plays bass, trombone and trumpet on Dana’s album First Love, and bass, horns and vocals in Dino Baptiste & NightTrain.",
+      "At TAM he has led the Harry Whitty Band, New Orleans rhythm & blues trios and duo nights with Dino, and he is with Dana at her Christmas Party on Wednesday 16 December."
+    ],
+    "links": [
+      {
+        "label": "See Harry with Dana, 16 Dec",
+        "url": "https://christmas.tam.tv/harry-whitty"
+      },
+      {
+        "label": "YouTube",
+        "url": "https://www.youtube.com/@harrywhitty4704"
+      },
+      {
+        "label": "Flaming Alligators",
+        "url": "https://linktr.ee/theflamingalligators"
+      }
+    ],
+    "gallery": [
+      {
+        "src": "/img/artists/harry-whitty/keys.webp",
+        "alt": "Harry Whitty singing at the keyboard"
+      },
+      {
+        "src": "/img/artists/harry-whitty/portrait-bw.webp",
+        "alt": "Harry Whitty in black and white"
+      },
+      {
+        "src": "/img/artists/harry-whitty/flaming-alligators.webp",
+        "alt": "The Flaming Alligators live on stage, in black and white"
+      }
+    ],
+    "credit": "Photos from TAM and Ram Jam Records. Words from the London Blues Band biography and gig listings."
+  },
+  {
+    "slug": "dom-stockbridge",
+    "name": "Dom Stockbridge",
+    "role": "Guitar, Dana Gillespie & The London Blues Band",
+    "band": "The London Blues Band",
+    "bandRole": "Guitar",
+    "photo": "/img/artists/dom-stockbridge/with-dana.webp",
+    "bio": [
+      "Dom Stockbridge graduated with a Masters from the Guildhall School of Music & Drama, worked the Celebrity and P&O cruise lines as a house band musician, and was guitarist for The View UpStairs at the Soho Theatre.",
+      "He has played at Ronnie Scott’s and the 606 Club, with Dino Baptiste & NightTrain, the Mississippi Swamp Dogs and the Vince Dunn Orchestra, and across Europe and Asia with the party band Musical Orphans. He leads the rock ’n’ roll show band Jukebox Cannonball. The Jazzmann called him “inventive and versatile”.",
+      "He plays guitars on Dana Gillespie’s album First Love, and is with Dana at her Christmas Party at TAM on Wednesday 16 December."
+    ],
+    "links": [
+      {
+        "label": "See Dom with Dana, 16 Dec",
+        "url": "https://christmas.tam.tv/dom-stockbridge"
+      },
+      {
+        "label": "YouTube",
+        "url": "https://www.youtube.com/@domstockbridge2838"
+      }
+    ],
+    "gallery": [
+      {
+        "src": "/img/artists/dom-stockbridge/guitar.webp",
+        "alt": "Dom Stockbridge with his guitar in a doorway"
+      },
+      {
+        "src": "/img/artists/dom-stockbridge/portrait.webp",
+        "alt": "Dom Stockbridge in front of a graffiti wall"
+      },
+      {
+        "src": "/img/artists/dom-stockbridge/flaming-alligators.webp",
+        "alt": "The Flaming Alligators live on stage, in black and white"
+      }
+    ],
+    "credit": "Photos from TAM, Ram Jam Records and Dana’s collection. Words from the London Blues Band biography and gig listings."
   }
 ]
