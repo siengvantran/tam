@@ -87,7 +87,9 @@ export function routes(r, ctx, d) {
     if (!url.search && sc && ((n && sc.night && sc.night.slug === n.slug) || (!n && scDate === sc.date))) return redirect(res, `/sunday-showcases${n && n.sale ? '#book' : '#this-sunday'}`, 302);
     // one page per night (Vivian, 24 Nov): a headline night with its own page on christmas.tam.tv goes there.
     // Booking confirmations (?booking=…) still show here.
-    if (n && n.page && !url.search) return redirect(res, n.page, 302);
+    // Links that only say where people came from (?via=…, utm_…) go there too, keeping that tag (Sieng, 10 Dec:
+    // tam.tv/events/dana-gillespie-live?via=danagillespie "should be the same as" christmas.tam.tv/dana-gillespie).
+    if (n && n.page && onlyTracking(url)) return redirect(res, withTracking(n.page, url), 302);
     if (n) return respond(res, eventPage(ctx, d, n, url));
     const past = c.pastBy.get(params.slug);
     if (past) return redirect(res, `/archive/night/${past.slug}`, 301);
@@ -243,12 +245,12 @@ function danaParty(ctx) {
   return html`<section class="section dana-party" id="dana-party" aria-labelledby="dana-party-title"><div class="wrap dp-in">
   <div class="dp-frame"><video src="/img/christmas/dana/christmas-party.mp4" poster="/img/christmas/dana/christmas-party-poster.jpg" controls playsinline preload="none" width="720" height="1280" aria-label="A Christmas message from Dana Gillespie, 58 seconds"></video></div>
   <div class="dp-copy">
-    <div class="label">Wednesday 16 December · 7pm</div>
-    <h2 id="dana-party-title" class="chrome red">Dana Gillespie’s Christmas Party</h2>
+    <div class="label">★ The main event · Wednesday 16 December · 7pm</div>
+    <h2 id="dana-party-title" class="chrome red"><a href="${page}" style="color:inherit;text-decoration:none">Dana Gillespie’s Christmas Party</a></h2>
     <p class="dp-band">with The London Blues Band and four special surprise guests</p>
     ${bandIcons(ctx, 'The London Blues Band', 'danagillespie', { withLeader: false })}
     <p>The Queen of the Blues throws her Christmas party at TAM, and she’s invited four friends. We’re unwrapping them one at a time, so keep an eye on her page to see who’s joining her.</p>
-    <div class="ctas"><a class="btn hot" href="${page}#tickets-16">Book for the 16th · from £10</a><a class="btn ghost" href="${page}#guest">Meet the guests</a></div>
+    <div class="ctas"><a class="btn hot" href="${page}">Dana’s night: tickets &amp; the full story →</a><a class="btn ghost" href="${page}#tickets-16">Book for the 16th · from £10</a><a class="btn ghost" href="${page}#guest">Meet the guests</a></div>
   </div></div></section>`;
 }
 
@@ -380,6 +382,15 @@ function festivalClient(ctx, f) {
 }
 
 // ---------------- a night ----------------
+// Query parameters that only record where a visitor came from.
+const TRACKING = /^(via|utm_[a-z]+|fbclid|gclid|igshid|ref)$/;
+const onlyTracking = (url) => [...url.searchParams.keys()].every((k) => TRACKING.test(k));
+function withTracking(to, url) {
+  const out = new URL(to);
+  for (const [k, v] of url.searchParams) if (TRACKING.test(k) && /^[\w.-]{1,80}$/.test(v)) out.searchParams.set(k, v);
+  return out.toString();
+}
+
 function eventPage(ctx, d, n, url) {
   const c = ctx.content;
   const f = n.festival ? c.festivalBy.get(n.festival) : null;

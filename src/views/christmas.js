@@ -20,6 +20,15 @@ const LIGHTS = [[50, 8, 'w', 0], [47, 18, 'r', .6], [54, 24, 'g', 1.1], [44, 31,
   [36, 55, 'r', 1.3], [48, 58, 'g', .5], [65, 62, 'r', 1.8], [31, 67, 'w', .7], [55, 68, 'w', 1.4], [42, 74, 'r', .1], [70, 76, 'g', 1.0], [26, 80, 'g', 1.7],
   [50, 82, 'w', .4], [62, 86, 'r', 2.2], [20, 90, 'w', .8], [38, 92, 'g', 1.5], [76, 92, 'w', .25], [56, 95, 'r', 1.2]];
 
+// The festival's main event, Dana Gillespie's Christmas Party, straight to her page (Sieng, 10 Dec: "make sure
+// this page https://christmas.tam.tv/dana-gillespie [is] linked from the home page … its the main event").
+function mainEvent(ctx, f) {
+  const n = ctx.content.nightBy.get('dana-gillespie-live');
+  if (!n || n.festival !== f.slug || n.date < ctx.today()) return '';
+  const p = dateParts(n.date);
+  return html`<a class="xm-main" href="${n.page || `/events/${n.slug}`}"><span class="xm-main-k">★ The main event · ${p.weekday} ${p.day} ${p.month}</span><b>Dana Gillespie’s Christmas Party</b><span class="xm-main-go">with The London Blues Band · tickets &amp; the full story →</span></a>`;
+}
+
 export function christmasHero(ctx, f) {
   const d1 = dateParts(f.dates.from), d2 = dateParts(f.dates.to);
   const href = f.home && f.home.url ? f.home.url : f.path;
@@ -31,6 +40,7 @@ export function christmasHero(ctx, f) {
       <h2 id="xm-title" class="xm-lockup">${f.lockup ? html`<img src="${f.lockup}" alt="${f.name}" width="900">` : f.name}</h2>
       <p class="xm-dates">${d1.day} – ${d2.day} ${d2.month} ${d2.year} · ${(ctx.content.venueBy.get(f.venue) || {}).name || 'TAM'}</p>
       <p class="xm-lede">${f.lede}</p>
+      ${mainEvent(ctx, f)}
       <div class="ctas"><a class="btn hot" href="${href}">Get Christmas tickets</a><a class="btn ghost" href="#song">▶ Play the song</a></div>
       <p class="xm-hint small">Press play and the whole page dances to the song.</p>
     </div>
