@@ -136,6 +136,7 @@ function footer(ctx) {
     <div>
       <img src="/img/tam-logo-640.png" alt="TAM · Temple of Art and Music" width="120" height="120" class="foot-logo">
       <p class="addr">${v ? v.name : 'TAM'}<br>${v ? v.place : ''}<br>${v ? v.address : ''}</p>
+      <a class="foot-mvt" href="https://www.musicvenuetrust.com/" rel="noopener" target="_blank"><img src="/img/mva-white.png" alt="Music Venues Alliance" width="85" height="48"><img src="/img/mvt-white.png" alt="Music Venue Trust" width="78" height="48"><span>A Music Venues Alliance venue, part of the Music Venue Trust</span></a>
     </div>
     <nav aria-label="More">
       <a href="/whats-on">What's on</a><a href="/festivals">Festivals</a><a href="/artists">Artists</a><a href="/tv">TAM TV</a>
