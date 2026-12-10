@@ -476,5 +476,64 @@
       }
     ],
     "credit": "Photos and words from mazzasound.com, with thanks to MAZZA."
+  },
+  {
+    "slug": "dino-baptiste",
+    "name": "Dino Baptiste",
+    "role": "Piano, Dana Gillespie & The London Blues Band",
+    "photo": "/img/artists/dino-baptiste/festival-laugh.webp",
+    "bio": [
+      "Dino Baptiste is a highly energetic pianist, vocalist and entertainer from London, now based in Birmingham. Blues, boogie woogie and rock ’n’ roll have been his music since he was a teenager, inspired by his idols Little Richard, Jerry Lee Lewis and Ray Charles.",
+      "Professional since 1989, he plays well over 270 shows a year across the UK and abroad, from intimate clubs to big international festivals. He fronts his own band, Night Train, and has performed with Mick Jagger, Lulu, Leo Sayer, Donald Fagen, Kiki Dee and Roger Taylor. Music journalist Bob Chaffey called him “one of the premier keyboard players in the UK”.",
+      "He has played piano in Dana Gillespie’s London Blues Band since 1997. In 2020 he went with Dana to Mustique for the 25th anniversary of the blues festival she ran there for 20 years. At TAM he has played boogie woogie nights, blues jams and Dana & Dino’s Christmas Stuffing, and he is with Dana at her Christmas Party on Wednesday 16 December."
+    ],
+    "links": [
+      {
+        "label": "See Dino with Dana, 16 Dec",
+        "url": "https://christmas.tam.tv/dino-baptiste"
+      },
+      {
+        "label": "dinobaptiste.com",
+        "url": "https://www.dinobaptiste.com/"
+      },
+      {
+        "label": "Two Timing Lover Boy",
+        "url": "https://itunes.apple.com/gb/album/two-timing-lover-boy/id915612052"
+      }
+    ],
+    "clips": [
+      {
+        "src": "/img/artists/dino-baptiste/boogie-piano.mp4",
+        "poster": "/img/artists/dino-baptiste/boogie-piano-poster.webp",
+        "caption": "Dino at the grand piano"
+      }
+    ],
+    "gallery": [
+      {
+        "src": "/img/artists/dino-baptiste/festival-screen.webp",
+        "alt": "Dino Baptiste with his arms raised on a festival stage, on the big screen behind him"
+      },
+      {
+        "src": "/img/artists/dino-baptiste/festival-stage.webp",
+        "alt": "Dino Baptiste playing a red keyboard on an outdoor festival stage"
+      },
+      {
+        "src": "/img/artists/dino-baptiste/piano-red.webp",
+        "alt": "Dino Baptiste laughing at a grand piano under red light"
+      },
+      {
+        "src": "/img/artists/dino-baptiste/hands.webp",
+        "alt": "Dino Baptiste at the keys, in black and white"
+      },
+      {
+        "src": "/img/artists/dino-baptiste/red-light.webp",
+        "alt": "Dino Baptiste playing piano under red light"
+      },
+      {
+        "src": "/img/artists/dino-baptiste/doorstep.webp",
+        "alt": "Dino Baptiste in a white shirt, sitting on a doorstep"
+      }
+    ],
+    "credit": "Photos and video from Dino Baptiste and dinobaptiste.com. Words from dinobaptiste.com, the London Blues Band biography and Dana Gillespie’s memoir."
   }
 ]
