@@ -680,7 +680,7 @@
     "role": "Guitar, Dana Gillespie & The London Blues Band",
     "band": "The London Blues Band",
     "bandRole": "Guitar",
-    "photo": "/img/artists/dom-stockbridge/with-dana.webp",
+    "photo": "/img/artists/dom-stockbridge/solo-guitar.webp",
     "bio": [
       "Dom Stockbridge graduated with a Masters from the Guildhall School of Music & Drama, worked the Celebrity and P&O cruise lines as a house band musician, and was guitarist for The View UpStairs at the Soho Theatre.",
       "He has played at Ronnie Scott’s and the 606 Club, with Dino Baptiste & NightTrain, the Mississippi Swamp Dogs and the Vince Dunn Orchestra, and across Europe and Asia with the party band Musical Orphans. He leads the rock ’n’ roll show band Jukebox Cannonball. The Jazzmann called him “inventive and versatile”.",
@@ -698,8 +698,12 @@
     ],
     "gallery": [
       {
-        "src": "/img/artists/dom-stockbridge/guitar.webp",
-        "alt": "Dom Stockbridge with his guitar in a doorway"
+        "src": "/img/artists/dom-stockbridge/with-dana.webp",
+        "alt": "Dom Stockbridge with Dana Gillespie"
+      },
+      {
+        "src": "/img/artists/dom-stockbridge/live-bw.webp",
+        "alt": "Dom Stockbridge playing guitar on stage, in black and white"
       },
       {
         "src": "/img/artists/dom-stockbridge/portrait.webp",
