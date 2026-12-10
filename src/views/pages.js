@@ -490,6 +490,7 @@ function artistPage(ctx, a) {
   </div>
   ${a.photo ? html`<img class="ev-art" src="${a.photo}" alt="${a.name}">` : ''}
 </div></section>
+${(a.clips || []).length ? html`<section class="section"><div class="wrap"><div class="artist-clips">${a.clips.map((v) => html`<figure><video src="${v.src}" poster="${v.poster || ''}" controls playsinline preload="none"></video>${v.caption ? html`<figcaption class="small muted">${v.caption}</figcaption>` : ''}</figure>`)}</div></div></section>` : ''}
 ${(a.gallery || []).length ? html`<section class="section"><div class="wrap"><div class="artist-gallery">${a.gallery.map((g) => html`<figure><img src="${g.src}" alt="${g.alt}" loading="lazy"></figure>`)}</div>
   ${a.credit ? html`<p class="small muted">${a.credit}</p>` : ''}</div></section>` : ''}
 ${a.slug === 'mazza' ? html`<section class="section"><div class="wrap narrow"><p class="lede">Catch MAZZA hosting <a href="/great-british-blues-jam">The Great British Blues Jam</a> at TAM every Saturday from 4pm, and sign up to jam with him and the house band.</p></div></section>` : ''}

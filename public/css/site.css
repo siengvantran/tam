@@ -803,6 +803,7 @@ body.blues .bj-night .bj-host a { color: var(--paper-ink); text-decoration-color
 @media (max-width: 860px) { .bj-host-in { grid-template-columns: 1fr; } .bj-host-photo { max-width: 360px; justify-self: center; } }
 .artist-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 12px; }
 .artist-gallery figure { margin: 0; } .artist-gallery img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 12px; display: block; }
+.artist-clips { display: flex; flex-wrap: wrap; gap: 16px; } .artist-clips figure { margin: 0; } .artist-clips video { display: block; width: auto; max-width: 100%; height: min(72vh, 640px); aspect-ratio: 9 / 16; border-radius: 12px; background: #000; }
 /* the screen: the host's portrait */
 .bj-screen .bj-s-host { display: flex; gap: 1vw; align-items: center; margin-bottom: 1.6vh; }
 .bj-screen .bj-s-host[hidden] { display: none; }
