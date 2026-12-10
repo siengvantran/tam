@@ -1968,3 +1968,9 @@ body.ssc-screen { margin: 0; height: 100vh; overflow: hidden; background: #06040
 .dana-party video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .dana-party .dp-band { font-weight: 700; color: #f4e6c8; font-size: 1.15em; }
 @media (max-width: 760px) { .dana-party .dp-in { grid-template-columns: 1fr; } .dana-party .dp-frame { max-width: 320px; margin: 0 auto; } }
+.band-icons { margin: 14px 0 18px; } .band-icons .bi-label { display: block; font: 500 11px var(--f-body); letter-spacing: .16em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+.band-icons ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 8px; }
+.band-icons a { display: flex; flex-direction: column; align-items: center; width: 56px; text-decoration: none; color: var(--ink); text-align: center; }
+.band-icons img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid var(--line); transition: transform .2s, border-color .2s; }
+.band-icons a:hover img, .band-icons a[aria-current] img { border-color: var(--gold); transform: scale(1.06); }
+.band-icons b { font: 600 12px/1.2 var(--f-body); margin-top: 5px; } .band-icons small { font-size: 10px; color: var(--muted, #a99); letter-spacing: .04em; }
