@@ -1975,3 +1975,9 @@ body.ssc-screen { margin: 0; height: 100vh; overflow: hidden; background: #06040
 .band-icons img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid var(--line); transition: transform .2s, border-color .2s; }
 .band-icons a:hover img, .band-icons a[aria-current] img { border-color: var(--gold); transform: scale(1.06); }
 .band-icons b { font: 600 12px/1.2 var(--f-body); margin-top: 5px; } .band-icons small { font-size: 10px; color: var(--muted, #a99); letter-spacing: .04em; }
+/* the festival's main event in the Christmas hero (Sieng, 10 Dec) */
+.xm-main { display: block; max-width: 560px; margin: 6px 0 20px; padding: 16px 20px; border-radius: 16px; text-decoration: none; color: #fff; background: linear-gradient(135deg, rgba(200,30,60,.55), rgba(90,20,140,.55)); box-shadow: 0 0 0 2px #ffd98a, 0 10px 30px rgba(0,0,0,.4); transition: transform .15s ease; }
+.xm-main:hover, .xm-main:focus-visible { transform: translateY(-2px); }
+.xm-main-k { display: block; font: 400 13px/1.3 var(--f-space); letter-spacing: .2em; text-transform: uppercase; color: #ffd98a; }
+.xm-main b { display: block; margin: 6px 0 4px; font-size: clamp(22px, 2.6vw, 30px); line-height: 1.15; }
+.xm-main-go { display: block; font-size: 15px; opacity: .9; }

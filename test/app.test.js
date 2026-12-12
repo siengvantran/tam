@@ -319,6 +319,12 @@ test('search engines: previews are never indexed, and festival pages point to th
     assert.equal(r.headers.get('location'), `https://christmas.tam.tv${there}`, here);
   }
   assert.equal((await live.call('/events/big-christmas-hootenanny?booking=x')).status, 200); // booking confirmations still show here
+  // links that only tag where people came from go there too, keeping the tag (Sieng, 10 Dec)
+  const tagged = await live.call('/events/dana-gillespie-live?via=danagillespie');
+  assert.equal(tagged.status, 302);
+  assert.equal(tagged.headers.get('location'), 'https://christmas.tam.tv/dana-gillespie?via=danagillespie');
+  assert.equal((await live.call('/events/dana-gillespie-live?utm_source=ig&via=x%22%3E')).headers.get('location'), 'https://christmas.tam.tv/dana-gillespie?utm_source=ig');
+  assert.equal((await live.call('/events/dana-gillespie-live?type=startup&qty=5')).status, 200); // a quoted team booking still books here
   const cal = (await live.call('/the-best-christmas-ever')).body;
   assert.match(cal, /<a href="https:\/\/christmas\.tam\.tv\/opening-night" aria-label="Friday 4 December[^"]*">4★/);
   for (const [here, there] of [['/the-best-christmas-ever', '/'],
@@ -509,4 +515,13 @@ test('FESTIVAL_HOME_SALES=on: Christmas nights sell on christmas.tam.tv, not as 
   assert.ok(off.nightsFor('best-christmas-ever').some((n) => n.sale));
   // the market is closed 24 to 28 December: no nights then
   assert.ok(!c.upcoming('2026-11-19').some((n) => n.date >= '2026-12-24' && n.date <= '2026-12-28'));
+});
+
+test('the home page links to Dana’s night as the main event (Sieng, 10 Dec)', async () => {
+  const s = await start();
+  const home = (await s.call('/')).body;
+  assert.match(home, /<a class="xm-main" href="https:\/\/christmas\.tam\.tv\/dana-gillespie">[^]*The main event · Wednesday 16 December/);
+  assert.match(home, /<h2 id="dana-party-title"[^>]*><a href="https:\/\/christmas\.tam\.tv\/dana-gillespie"/);
+  assert.match(home, /<a class="btn hot" href="https:\/\/christmas\.tam\.tv\/dana-gillespie">Dana’s night/);
+  await s.close();
 });
