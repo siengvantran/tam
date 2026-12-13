@@ -693,6 +693,7 @@ export function legacyBlocks(p) {
     if (b.hidden) continue; // taken down for now, kept in the content
     if (b.type === 'h1' || b.type === 'h2') out.push(html`<h2>${b.text}</h2>`);
     else if (b.type === 'h3') out.push(html`<h3>${b.text}</h3>`);
+    else if (b.type === 'img') { out.push(html`<img class="legacy-img" src="${b.src}" alt="${b.alt || ''}" loading="lazy">`); continue; } // a photo placed by hand
     else out.push(html`<p>${b.text}</p>`);
     if (++i % 6 === 0 && imgs.length) out.push(html`<img class="legacy-img" src="${imgs.shift()}" alt="" loading="lazy">`);
   }
@@ -705,14 +706,13 @@ ${(p.external || []).length ? html`<ul class="plain">${p.external.map((u) => htm
 export function legacyPage(req, res, ctx, p) {
   const fest = ctx.content.festivals.find((f) => f.path === p.path);
   const venue = ctx.content.venues.find((v) => v.legacy === p.path);
-  const upcoming = venue ? ctx.content.upcoming(ctx.today()).filter((n) => n.venue === venue.slug) : [];
   respond(res, page(ctx, {
     title: p.title, path: p.path, description: (p.description || '').trim().slice(0, 160), scripts: ['/js/festival.js'],
     ...(venue && venue.slug === ctx.content.site.defaultVenue ? { jsonLd: venueLd(ctx) } : {}),
     body: html`<section class="section"><div class="wrap narrow legacy">
   <h1 class="chrome gold">${p.title}</h1>
   ${fest ? html`<p><a class="btn hot" href="${fest.path}">${fest.name}</a></p>` : ''}
-  ${upcoming.length ? html`<h2>Coming up here</h2><div class="nights-grid">${upcoming.slice(0, 6).map((n) => nightCard(ctx, n))}</div>` : ''}
+  ${venue ? html`<p><a class="btn hot" href="/whats-on">See what’s on →</a></p>` : ''}
   ${legacyBlocks(p)}
 </div></section>${venue ? visitSection(ctx, venue.slug) : ''}`,
   }));
