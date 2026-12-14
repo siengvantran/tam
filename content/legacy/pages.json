@@ -3400,7 +3400,7 @@
  {
   "path": "/locations/elephant-castle",
   "title": "Elephant & Castle",
-  "description": "The Home of TAM\n",
+  "description": "The home of TAM at Mercato Metropolitano, Elephant & Castle: opening times, food and drink, and how to find us.",
   "blocks": [
    {
     "type": "h2",
@@ -3408,47 +3408,61 @@
    },
    {
     "type": "p",
-    "text": "Live music 7 days a week in an immersive backdrop of original art, vintage radiograms and rescued upright pianos. We have a top-quality bar serving a wide range of drinks and cocktails!"
+    "text": "Live music Wednesday to Saturday, and Sunday to Tuesday whenever there's an event on (check What's On), in an immersive backdrop of original art, vintage radiograms and rescued upright pianos. We have a top-quality bar serving a wide range of drinks and cocktails! TAM is available for private hire 7 days a week."
    },
    {
     "type": "h2",
-    "text": "Opening Times"
+    "text": "Opening Times",
+    "hidden": true
    },
    {
     "type": "p",
-    "text": "Sunday - Wednesday"
+    "text": "Sunday - Wednesday",
+    "hidden": true
    },
    {
     "type": "p",
-    "text": "3:30 pm to 11 pm"
+    "text": "3:30 pm to 11 pm",
+    "hidden": true
    },
    {
     "type": "p",
-    "text": "Thursday"
+    "text": "Thursday",
+    "hidden": true
    },
    {
     "type": "p",
-    "text": "6 pm to 12 am"
+    "text": "6 pm to 12 am",
+    "hidden": true
    },
    {
     "type": "p",
-    "text": "Friday"
+    "text": "Friday",
+    "hidden": true
    },
    {
     "type": "p",
-    "text": "6 pm to 1 am"
+    "text": "6 pm to 1 am",
+    "hidden": true
    },
    {
     "type": "p",
-    "text": "Saturday"
+    "text": "Saturday",
+    "hidden": true
    },
    {
     "type": "p",
-    "text": "3:30 pm to 1 am"
+    "text": "3:30 pm to 1 am",
+    "hidden": true
    },
    {
     "type": "h2",
     "text": "Recurring Events"
+   },
+   {
+    "type": "img",
+    "src": "/img/archive/d60be5b64692fff0.webp",
+    "alt": "A band playing on the TAM stage"
    },
    {
     "type": "p",
@@ -3461,6 +3475,11 @@
    {
     "type": "h2",
     "text": "Food and Drink"
+   },
+   {
+    "type": "img",
+    "src": "/img/archive/7795fd86cdb025d8.webp",
+    "alt": "The TAM bar"
    },
    {
     "type": "p",
@@ -3495,13 +3514,7 @@
     "text": "Once inside the Mercato Metropolitano, head towards the 'secret garden', follow signs or ask staff for the 'TAM' to find the immersive backdrop of original art, vintage radiograms and rescued upright pianos."
    }
   ],
-  "images": [
-   "/img/archive/407ccd22528ccb22.webp",
-   "/img/archive/4765d49411981555.webp",
-   "/img/archive/6c66a411cedc44ca.webp",
-   "/img/archive/9a1fcc26b802b445.webp",
-   "/img/archive/8a4ba219ed0fe185.webp"
-  ],
+  "images": [],
   "youtube": [
    "F0fPXrcyn8M"
   ],
