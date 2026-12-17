@@ -239,6 +239,10 @@ export function routes(r, ctx, stage) {
         : html`<h1 class="chrome">That link didn’t work</h1><p>${r0 && r0.expired ? 'It has expired (they last 7 days): pledge again on their page.' : 'It may have been used already. If you’ve confirmed, your pledge counts.'}</p>`}</div></section>` }), r0 && !r0.expired ? 200 : 400);
   });
 
+  // Artists with a full story page: it takes the place of the plain bio on their microverse.
+  // Vivian, 17 Dec: Harry Yates's page "is so much more detailed and interesting"; Lucia's family filled in a detailed questionnaire.
+  const STORY_PAGES = { 'harry-yates': 'https://everywhere.tam.tv/harryyates/', 'lucia-jerez': '/stories/lucia-jerez/' };
+
   // an act's microverse
   r.get('/stage/:slug', (req, res, { params }) => {
     const a = stage.bySlug(params.slug);
@@ -252,6 +256,7 @@ export function routes(r, ctx, stage) {
     const v = withProgress(stage.publicView(a));
     const next = STAGES[v.stage + 1];
     const url = `${ctx.cfg.siteUrl}/stage/${v.slug}`;
+    const story = STORY_PAGES[v.slug];
     respond(res, page(ctx, {
       title: `${v.act} · TAM Stage`, path: `/stage/${v.slug}`, og: v.photo || undefined, noindex: preview || shared, bodyClass: `st-page vibe-${v.vibe}`, ambient: null,
       description: v.gig ? `${v.act} plays ${v.gig.title} at TAM on ${v.gig.weekday} ${v.gig.day} ${v.gig.month}. Get tickets, and pledge to give ${v.act} their own headline show at TAM.`
@@ -274,9 +279,11 @@ export function routes(r, ctx, stage) {
           <div class="st-next">${next ? html`<p><b>${Math.round(v.progress * 100)}%</b> of the way to <b>${next.name}</b>: ${next.blurb}</p>
             <ul class="st-goals">${v.goals.map((g) => html`<li class="${g.done ? 'done' : ''}"><i style="--p:${g.part}"></i>${g.label}</li>`)}</ul>` : html`<p><b>A festival act.</b> They’ve reached the top of the TAM Stage.</p>`}</div></div>
       </div></section>
+      ${story ? html`<section class="st-story"><div class="wrap"><div class="st-story-head"><h2 class="st-h">${v.act}’s story</h2><a class="btn ghost small" href="${story}" target="_blank" rel="noopener">Open the full page ↗</a></div>
+        <iframe src="${story}" title="${v.act}’s story" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div></section>` : ''}
       <section class="section"><div class="wrap st-body">
         <div>${v.youtube ? html`<div class="aw-embed aw-yt st-video"><iframe src="https://www.youtube-nocookie.com/embed/${v.youtube}" title="${v.act}, live" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>` : ''}
-          ${v.bio ? html`<div class="prose">${v.bio.split(/\n\s*\n/).map((p) => html`<p>${p}</p>`)}</div>` : ''}
+          ${v.bio && !story ? html`<div class="prose">${v.bio.split(/\n\s*\n/).map((p) => html`<p>${p}</p>`)}</div>` : ''}
           ${v.posts.length ? html`<h2 class="st-h">From ${v.act}</h2><div class="aw-grid st-posts">${v.posts.map((p) => html`<figure class="aw-post">${rawHtml(embedHtml(p))}${p.caption ? html`<figcaption>${p.caption}</figcaption>` : ''}</figure>`)}</div>` : ''}
           ${v.audience ? audienceSection(v) : ''}</div>
         <aside>${v.links.length || v.epk ? html`<h2>Listen and follow</h2><ul class="st-links">${v.links.map((l) => html`<li><a href="${l}" target="_blank" rel="noopener">${(() => { try { return new URL(l).hostname.replace(/^www\./, ''); } catch { return l; } })()} ↗</a></li>`)}${v.epk ? html`<li><a href="${v.epk}" target="_blank" rel="noopener">Press kit (EPK) ↓</a></li>` : ''}</ul>` : ''}

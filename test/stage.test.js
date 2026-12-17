@@ -272,3 +272,27 @@ test('every artist on a TAM festival line-up gets a microverse, and a short name
   assert.equal((await fetch(`${app.ctx.cfg.siteUrl}/`, { redirect: 'manual', headers: { 'x-forwarded-host': 'www.tam.tv' } })).status, 200);
   assert.notEqual((await fetch(`${app.ctx.cfg.siteUrl}/`, { redirect: 'manual', headers: { 'x-forwarded-host': 'jom.tam.tv' } })).headers.get('location') || '', `${app.ctx.cfg.siteUrl}/`);
 });
+
+test('an artist with a story page shows it on their microverse in place of the plain bio', async (t) => {
+  const { app, call, wait } = await setup(t);
+  await call('/api/enquiries', { method: 'POST', body: { kind: 'perform', name: 'L', email: 'l@singer.test', company: 'Lucia Jerez', message: 'Soul singer.', pathway: 'showcase' } });
+  await wait(1);
+  const a = app.ctx.db.arArtists.find((x) => x.email === 'l@singer.test');
+  Object.assign(a, { slug: 'lucia-jerez', status: 'live', bio: 'A plain bio.' });
+  const page = await call('/stage/lucia-jerez');
+  assert.equal(page.status, 200);
+  assert.match(page.body, /<iframe src="\/stories\/lucia-jerez\/"/);
+  assert.doesNotMatch(page.body, /A plain bio\./);
+  assert.match(page.headers.get('content-security-policy'), /frame-src [^;]*https:\/\/everywhere\.tam\.tv/);
+
+  const story = await call('/stories/lucia-jerez/');
+  assert.equal(story.status, 200);
+  assert.match(story.headers.get('content-type'), /text\/html/);
+  assert.match(story.body, /<script src="story\.js"><\/script>/); // the site's policy allows no inline scripts
+  assert.doesNotMatch(story.body, /<script>/);
+  const bare = await fetch(`${app.ctx.cfg.siteUrl}/stories/lucia-jerez`, { redirect: 'manual' });
+  assert.equal(bare.headers.get('location'), '/stories/lucia-jerez/');
+  assert.equal((await call('/stories/lucia-jerez/story.js')).status, 200);
+  assert.equal((await call('/stories/lucia-jerez/sunday-kind-of-love.mp3', { headers: { range: 'bytes=0-9' } })).status, 206);
+  assert.equal((await call('/stories/..%2f..%2fpackage.json')).status, 404);
+});

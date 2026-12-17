@@ -56,7 +56,7 @@ const SECURITY_HEADERS = {
     "font-src 'self' https://fonts.gstatic.com",
     "img-src 'self' data: blob: https://i.ytimg.com https://img.evbuc.com https://cdn.evbuc.com",
     "media-src 'self' blob:",
-    "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://www.instagram.com https://www.tiktok.com https://www.facebook.com", // artists' posts on their walls (src/lib/media-posts.js)
+    "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://www.instagram.com https://www.tiktok.com https://www.facebook.com https://everywhere.tam.tv", // artists' posts on their walls (src/lib/media-posts.js), and story pages (src/views/stage.js)
     "connect-src 'self'",
     "form-action 'self' https://checkout.stripe.com",
     "base-uri 'self'",
