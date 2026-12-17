@@ -41,7 +41,10 @@ function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcT
 // Where to crop a photo from (0 = top, 1 = bottom), for photos whose face sits high up.
 // Haydn's head was cut off at the default (Sieng, 2 Dec).
 const PHOTO_TOP = { '/img/hootenanny/haydn-bardoe.jpg': 0.12 };
-function cover(g, img, x, y, w, h, top = 1 / 3) {
+// A tall (portrait) photo in a wide box keeps its top, where the face usually is;
+// a third of the way down cut through Lucia Jerez's face (Vivian, 17 Dec: "the make a poster function doesn't work properly").
+function cover(g, img, x, y, w, h, top) {
+  if (top == null) top = img.height > img.width * 1.1 ? 0.12 : 1 / 3;
   const s = Math.max(w / img.width, h / img.height), sw = w / s, sh = h / s;
   g.drawImage(img, (img.width - sw) / 2, (img.height - sh) * top, sw, sh, x, y, w, h);
 }
