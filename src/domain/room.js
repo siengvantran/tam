@@ -71,6 +71,14 @@ export function roomDomain(ctx, { dir }) {
   const rooms = loadRooms(dir);
   const open = () => rooms.filter((r) => r.date <= ctx.today()); // a room dated tomorrow waits for tomorrow
   const pick = (date) => { const o = open(); return (date ? o.find((r) => r.date === date) : o[o.length - 1]) || null; };
+  // Today's room: the newest open room, only while it's fresh (dated today or yesterday). When no
+  // new room has gone up, nothing invites people to "today's room" (Vivian, 18 Dec: a room from
+  // 18 Nov was still billed as today's; "any old or incorrect information makes TAM look unprofessional").
+  const current = () => {
+    const r = pick();
+    const yesterday = new Date(Date.parse(`${ctx.today()}T12:00:00Z`) - 86400000).toISOString().slice(0, 10);
+    return r && r.date >= yesterday ? r : null;
+  };
   const must = (date) => { const r = pick(text(date, 10)); if (!r) throw fail(404, 'That room isn’t open.'); return r; };
 
   // What the page may see: the puzzle, never the answers.
@@ -134,7 +142,8 @@ export function roomDomain(ctx, { dir }) {
 
   function routes(r) {
     r.get('/api/room', (req, res, { url }) => {
-      const room = pick(text(url.searchParams.get('date'), 10));
+      const date = text(url.searchParams.get('date'), 10);
+      const room = date ? pick(date) : current();
       const m = ctx.club.memberOf(req);
       send(res, 200, {
         room: room ? view(room) : null, rooms: open().map((x) => ({ date: x.date, label: x.label })),
@@ -144,7 +153,7 @@ export function roomDomain(ctx, { dir }) {
 
     // The line that invites this visitor to today's room.
     r.get('/api/room/invite', (req, res, { url }) => {
-      const room = pick();
+      const room = current();
       if (!room) return send(res, 200, { invite: null }, { 'Cache-Control': 'no-store' });
       const { aud, src } = clean({ src: url.searchParams.get('src'), page: url.searchParams.get('page') }, req);
       const v = choose(aud, src);
@@ -199,5 +208,5 @@ export function roomDomain(ctx, { dir }) {
     });
   }
 
-  return { routes, today: () => pick(), open, view, choose, count, totals };
+  return { routes, today: current, open, view, choose, count, totals };
 }
