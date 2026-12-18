@@ -222,9 +222,12 @@ export async function createApp({ env = process.env, now = () => Date.now(), con
         for (const [prefix, dir, cache] of [
           ['/css/', 'public/css', 'no-cache'], ['/js/', 'public/js', 'no-cache'], ['/shared/', 'shared', 'no-cache'],
           ['/img/', 'public/img', 'public, max-age=86400'],
+          // Artists' story pages, each a folder with its own index.html (src/views/stage.js shows them on the microverse).
+          ['/stories/', 'public/stories', 'public, max-age=3600'],
         ]) {
-          if (p.startsWith(prefix) && await serveStatic(res, path.join(ROOT, dir), p.slice(prefix.length), cache)) return;
+          if (p.startsWith(prefix) && await serveStatic(res, path.join(ROOT, dir), p.slice(prefix.length).replace(/(^|\/)$/, '$1index.html'), cache)) return;
         }
+        if (/^\/stories\/[a-z0-9-]+$/.test(p)) return redirect(res, `${p}/`);
         if (p.startsWith('/uploads/') && await serveStatic(res, store.uploads, p.slice(9), 'public, max-age=86400')) return;
         if (p === '/favicon.ico') return serveStatic(res, path.join(ROOT, 'public/img'), 'favicon-48.png');
       }
