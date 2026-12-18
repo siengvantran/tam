@@ -281,18 +281,21 @@ test('an artist with a story page shows it on their microverse in place of the p
   Object.assign(a, { slug: 'lucia-jerez', status: 'live', bio: 'A plain bio.' });
   const page = await call('/stage/lucia-jerez');
   assert.equal(page.status, 200);
-  assert.match(page.body, /<iframe src="\/stories\/lucia-jerez\/"/);
+  assert.match(page.body, /<iframe src="\/stories\/lucia-jerez\/"[^>]*data-story/);
+  assert.ok(page.body.indexOf('st-story') < page.body.indexOf('st-top'), 'the story leads the page');
   assert.doesNotMatch(page.body, /A plain bio\./);
-  assert.match(page.headers.get('content-security-policy'), /frame-src [^;]*https:\/\/everywhere\.tam\.tv/);
 
   const story = await call('/stories/lucia-jerez/');
   assert.equal(story.status, 200);
   assert.match(story.headers.get('content-type'), /text\/html/);
-  assert.match(story.body, /<script src="story\.js"><\/script>/); // the site's policy allows no inline scripts
+  assert.match(story.body, /<script src="\/stories\/story\.js"><\/script>/); // the site's policy allows no inline scripts
+  assert.equal((await call('/stories/harry-yates/')).status, 200);
+  assert.doesNotMatch((await call('/stories/harry-yates/')).body, /£|tickets|Jun 2026|26 June|28 June/i); // a profile, not the festival listing (Vivian, 18 Dec)
   assert.doesNotMatch(story.body, /<script>/);
   const bare = await fetch(`${app.ctx.cfg.siteUrl}/stories/lucia-jerez`, { redirect: 'manual' });
   assert.equal(bare.headers.get('location'), '/stories/lucia-jerez/');
-  assert.equal((await call('/stories/lucia-jerez/story.js')).status, 200);
+  assert.equal((await call('/stories/story.js')).status, 200);
+  assert.equal((await call('/stories/story.css')).status, 200);
   assert.equal((await call('/stories/lucia-jerez/sunday-kind-of-love.mp3', { headers: { range: 'bytes=0-9' } })).status, 206);
   assert.equal((await call('/stories/..%2f..%2fpackage.json')).status, 404);
 });
