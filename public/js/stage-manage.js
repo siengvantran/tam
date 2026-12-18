@@ -37,7 +37,7 @@ const n = (v) => (v === null || v === undefined ? '' : Number(v).toLocaleString(
 const card = (a) => `<button type="button" class="anr-card" data-open="${a.id}">
   ${a.photo ? `<img src="${esc(a.photo)}" alt="" width="48" height="48">` : '<span class="anr-noimg">✦</span>'}
   <span><b>${esc(a.act)}</b>${a.jom ? '<small class="anr-jom">JOM · young artist</small>' : ''}<small>${esc(a.plays || '')}</small><small>🎟 ${a.stats.pledged} pledged${a.stats.christmas ? ` (🎄 ${a.stats.christmas} for Christmas)` : ''} · ✦ ${a.stats.boosts} · ★ ${a.stats.rating.avg || '–'} · ${a.stats.views} views</small>
-  ${lastApp(a) ? `<small class="anr-paths">${lastApp(a).paths.map((k) => esc((D.pathways[k] || {}).name || k)).join(' · ')}${lastApp(a).draw.bring ? ` · brings ~${n(lastApp(a).draw.bring)}` : ''}${lastApp(a).show ? ' · 💡 show idea' : ''}</small>` : ''}
+  ${lastApp(a) ? `<small class="anr-paths">${lastApp(a).paths.map((k) => esc((D.pathways[k] || {}).name || k)).join(' · ')}${lastApp(a).draw.bring ? ` · brings ~${n(lastApp(a).draw.bring)}` : ''}${lastApp(a).show ? ' · 💡 show idea' : ''}${lastApp(a).release ? ` · 🎵 ${esc(RELEASE_KIND[lastApp(a).release.kind] || '')} ${esc(lastApp(a).release.date ? monthName(lastApp(a).release.date) : '')}` : ''}</small>` : ''}
   ${a.suggest.action !== 'wait' && ACTIONS[a.suggest.action] ? `<em class="anr-sug ${a.suggest.action}">${ACTIONS[a.suggest.action]}</em>` : ''}</span>
   <i class="anr-score" title="${SCORE_HELP}">${a.score}<small>/100</small></i>${a.stillPlay ? '<em class="anr-still" title="Still wants to play">✓ keen</em>' : ''}</button>`;
 
@@ -48,12 +48,13 @@ const TAB_HELP = {
   path: 'Live on the TAM Stage: approved by TAM and moving along the path (Signal, Orbit, Open Night, Showcase, Headline, Festival).',
   draft: 'They’ve applied, or TAM made them a page from their email, but they haven’t sent it in to check yet. Their page is private unless they’ve made it shareable.',
   off: 'Paused or declined by TAM. You can put them back on the path any time.',
+  releases: 'Acts with new music coming out, from their application, by month: line up a few with releases close together for a shared release night. Tick London only for acts based in London.',
   email: 'An act emailed us their bio, videos and photos? Make their page from it here, so they don’t have to send it all again. Paste the email, check what’s filled in, add a photo, and we’ll email them a link to sign in and make it their own.',
   how: '',
 };
 function draw() {
   const by = (st) => D.artists.filter((a) => a.status === st);
-  root.innerHTML = `<nav class="cm-tabs">${[['review', `To review (${D.counts.review})`], ['path', `On the path (${D.counts.live})`], ['draft', `Applied, building their page (${D.counts.draft})`], ['off', `Paused or declined (${D.counts.paused + D.counts.declined})`], ['email', '➕ Page from an email'], ['how', 'How we decide']].map(([k, v]) => `<button type="button" class="${tab === k ? 'on' : ''}" data-tab="${k}">${v}</button>`).join('')}</nav>
+  root.innerHTML = `<nav class="cm-tabs">${[['review', `To review (${D.counts.review})`], ['path', `On the path (${D.counts.live})`], ['draft', `Applied, building their page (${D.counts.draft})`], ['off', `Paused or declined (${D.counts.paused + D.counts.declined})`], ['releases', `🎵 Release nights (${releasing().length})`], ['email', '➕ Page from an email'], ['how', 'How we decide']].map(([k, v]) => `<button type="button" class="${tab === k ? 'on' : ''}" data-tab="${k}">${v}</button>`).join('')}</nav>
   ${TAB_HELP[tab] ? `<p class="small muted anr-tabhelp">${esc(TAB_HELP[tab])} The number on each act is their <b title="${SCORE_HELP}">A&amp;R score out of 100</b> (ratings, pledges and boosts, momentum, page), not a pledge count.</p>` : ''}
   <div class="anr-wrap"><div id="anr-list"></div><aside id="anr-detail" class="anr-detail"></aside></div>`;
   const list = $('#anr-list');
@@ -61,6 +62,10 @@ function draw() {
     list.innerHTML = `<div class="anr-board">${D.stages.slice(1).map((s, i) => `<section><h3>${esc(s.name)} <small>${D.artists.filter((a) => a.status === 'live' && a.stage === i + 1).length}</small></h3>
       ${D.artists.filter((a) => a.status === 'live' && a.stage === i + 1).map(card).join('') || '<p class="muted small">Nobody yet.</p>'}</section>`).join('')}</div>
       <p class="small"><button class="btn ghost small" type="button" data-import>Bring in the Sunday Showcase acts</button> <span class="muted">Adds this season’s showcase acts at the Showcase planet, with their pages.</span></p>`;
+  } else if (tab === 'releases') {
+    list.innerHTML = releaseNights();
+    const lo = $('#anr-london');
+    if (lo) lo.onchange = () => { londonOnly = lo.checked; draw(); };
   } else if (tab === 'email') {
     list.innerHTML = fromEmailForm();
     const ef = $('#anr-from-email');
@@ -78,6 +83,28 @@ function draw() {
   if (open) detail(open);
 }
 
+// New music on the way (Vivian, 18 Dec: "curate joint music release nights at TAM"): acts whose
+// latest application has a release this month or later (or no date yet), soonest first, by month.
+let londonOnly = false;
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const monthName = (ym) => (ym ? `${MONTHS[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}` : 'Date to be confirmed');
+const RELEASE_KIND = { single: 'Single', ep: 'EP', album: 'Album' };
+// "London", a London borough or area people often write instead, or a London postcode (E1, SE15, NW3, WC2…)
+const inLondon = (a) => /london|brixton|hackney|camden|peckham|islington|walthamstow|croydon|lewisham|tottenham|shoreditch|dalston|clapham|\b(E|EC|N|NW|SE|SW|W|WC)\d{1,2}[A-Z]?\b/i.test(a.from || '');
+function releasing() {
+  const now = new Date().toISOString().slice(0, 7);
+  return D.artists.filter((a) => a.status !== 'declined' && lastApp(a) && lastApp(a).release && (!lastApp(a).release.date || lastApp(a).release.date >= now))
+    .sort((x, y) => (lastApp(x).release.date || '9999').localeCompare(lastApp(y).release.date || '9999'));
+}
+function releaseNights() {
+  const rows = releasing().filter((a) => !londonOnly || inLondon(a));
+  const months = [...new Set(rows.map((a) => lastApp(a).release.date))];
+  return `<label class="check small"><input type="checkbox" id="anr-london" ${londonOnly ? 'checked' : ''}> London only</label>
+    ${rows.length ? months.map((m) => `<section class="anr-rel"><h3>${esc(monthName(m))} <small>${rows.filter((a) => lastApp(a).release.date === m).length}</small></h3>
+      ${rows.filter((a) => lastApp(a).release.date === m).map((a) => { const r = lastApp(a).release; return `<div class="anr-rel-row">${card(a)}<p class="small">🎵 <b>${esc(RELEASE_KIND[r.kind] || r.kind)}</b>${r.title ? ` “${esc(r.title)}”` : ''}${a.from ? ` · ${esc(a.from)}` : ''}${inLondon(a) ? ' · <b>London</b>' : ''}${r.night ? ' · ✓ would share a release night' : ''}</p></div>`; }).join('')}</section>`).join('')
+    : `<p class="muted">No upcoming releases yet${londonOnly ? ' from London acts' : ''}. Acts tell us about new music when they apply at tam.tv/stage/apply.</p>`}`;
+}
+
 // the application: what they want to play, whether they can sell tickets, their story
 function application(a) {
   const x = lastApp(a);
@@ -89,6 +116,7 @@ function application(a) {
     ${rows.length ? `<dl class="anr-dl">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : '<p class="small muted">No crowd numbers given.</p>'}
     ${x.story.hook ? `<p><b>Story in a line:</b> “${esc(x.story.hook)}”</p>` : ''}${x.story.now ? `<p><b>Happening now:</b> ${esc(x.story.now)}</p>` : ''}
     <p class="small">${x.story.filmed ? '🎥 Happy to be filmed and shared' : '🎥 Not said yes to filming'}</p>
+    ${x.release ? `<p><b>🎵 New ${esc((RELEASE_KIND[x.release.kind] || x.release.kind).toLowerCase())}${x.release.title ? `: “${esc(x.release.title)}”` : ''}</b> · ${esc(monthName(x.release.date))}${x.release.night ? ' · would share a release night at TAM' : ''}</p>` : ''}
     ${x.show ? `<div class="anr-show"><b>💡 Show idea${x.show.title ? `: ${esc(x.show.title)}` : ''}</b><p class="small">${esc(x.show.idea)}</p><p class="small">${[x.show.when && `When: ${esc(x.show.when)}`, x.show.crowd && `Expects ${n(x.show.crowd)}`, x.show.price && `Tickets ${esc(x.show.price)}`].filter(Boolean).join(' · ')}</p></div>` : ''}</div>`;
 }
 

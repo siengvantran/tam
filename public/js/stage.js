@@ -30,6 +30,7 @@ if (apply) {
         name: g('name'), email: g('email'), act: g('act'), plays: g('plays'), from: g('from'), age: g('age'), links: g('links'), about: g('about'), paths, consent: true,
         draw: Object.fromEntries(['instagram', 'tiktok', 'spotify', 'youtube', 'mailing', 'bring', 'lastGig', 'biggest', 'sold'].map((k) => [k, g(k)])),
         story: { hook: g('hook'), now: g('now'), filmed: f.get('filmed') === 'on' },
+        release: { kind: g('releaseKind'), date: g('releaseDate'), title: g('releaseTitle'), night: f.get('releaseNight') === 'on' },
         show: { title: g('showTitle'), idea: g('showIdea'), when: g('showWhen'), crowd: g('showCrowd'), price: g('showPrice') },
       } });
       track('stage_apply', { paths: paths.join(',') });

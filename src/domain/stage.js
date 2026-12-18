@@ -316,12 +316,14 @@ export function stageDomain(ctx) {
   // sell tickets, and the story that will travel on social media.
   function applicationOf(input) {
     const paths = (Array.isArray(input.paths) ? input.paths : []).filter((k) => PATHWAYS[k]);
-    const d = input.draw || {}, st = input.story || {}, sh = input.show || {};
+    const d = input.draw || {}, st = input.story || {}, sh = input.show || {}, rl = input.release || {};
     const app = {
       at: iso(), paths,
       draw: { instagram: num(d.instagram), tiktok: num(d.tiktok), spotify: num(d.spotify), youtube: num(d.youtube), mailing: num(d.mailing), bring: num(d.bring),
         lastGig: text(d.lastGig, 200), biggest: text(d.biggest, 200), sold: ['yes', 'some', 'no'].includes(d.sold) ? d.sold : '' },
       story: { hook: text(st.hook, 200), now: text(st.now, 400), filmed: st.filmed === true },
+      // new music on the way, for joint release nights at TAM (Vivian, 18 Dec)
+      release: ['single', 'ep', 'album'].includes(rl.kind) ? { kind: rl.kind, title: text(rl.title, 120), date: (/^\d{4}-(0[1-9]|1[0-2])(-\d{2})?$/.exec(String(rl.date || '').trim()) || [''])[0].slice(0, 7), night: rl.night === true } : null,
       show: paths.includes('show') ? { title: text(sh.title, 100), idea: text(sh.idea, 1200), when: text(sh.when, 120), crowd: num(sh.crowd), price: text(sh.price, 40) } : null,
     };
     if (paths.includes('show') && !app.show.idea) throw fail(400, 'Tell us your idea for the show.');
@@ -388,7 +390,8 @@ export function stageDomain(ctx) {
     const nums = [['Instagram', d.instagram], ['TikTok', d.tiktok], ['Spotify monthly', d.spotify], ['YouTube', d.youtube], ['Mailing list', d.mailing], ['Could bring', d.bring]].filter(([, v]) => v != null);
     const rows = [['Act', a.act], ['Name', a.name], ['Email', a.email], ['Wants to play', names], ['Age', a.age === 'under18' ? 'someone is under 18' : '18+'], ['From', a.from],
       ['Crowd', nums.map(([k, v]) => `${k} ${v}`).join(' · ')], ['Last gig', d.lastGig], ['Biggest show', d.biggest], ['Sold tickets before', d.sold],
-      ['Story in a line', (app.story || {}).hook], ['Happening now', (app.story || {}).now], ['Show idea', app.show ? [app.show.title, app.show.idea, app.show.when].filter(Boolean).join(' · ') : '']].filter(([, v]) => v);
+      ['Story in a line', (app.story || {}).hook], ['Happening now', (app.story || {}).now],
+      ['New release', app.release ? [{ single: 'Single', ep: 'EP', album: 'Album' }[app.release.kind], app.release.title && `“${app.release.title}”`, app.release.date, app.release.night && 'would share a release night'].filter(Boolean).join(' · ') : ''], ['Show idea', app.show ? [app.show.title, app.show.idea, app.show.when].filter(Boolean).join(' · ') : '']].filter(([, v]) => v);
     await ctx.mail.send({
       to: cfg.enquiriesTo, replyTo: a.email,
       subject: `New application (Play at TAM): ${a.act} · ${names}${created ? '' : ' (applied again)'}`,
