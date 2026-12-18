@@ -7,9 +7,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createApp } from '../src/app.js';
+import { loadRooms as loadRoomsForClock } from '../src/domain/room.js';
+// The room tests run on the day of the newest room, so it's today's room (a stale room isn't billed as today's).
+const ROOM_DAY = loadRoomsForClock(new URL('../content', import.meta.url).pathname).map((r) => r.date).sort().pop();
+const roomClock = () => Date.parse(`${ROOM_DAY}T12:00:00Z`);
 
 test('the room can be framed by immersive.tam.tv, and nothing else changes', async (t) => {
-  const app = await createApp({ env: { DATA_DIR: fs.mkdtempSync(path.join(os.tmpdir(), 'tamtv-roomem-')), EVENTBRITE_SYNC: 'off' } });
+  const app = await createApp({ env: { DATA_DIR: fs.mkdtempSync(path.join(os.tmpdir(), 'tamtv-roomem-')), EVENTBRITE_SYNC: 'off' }, now: roomClock });
   await new Promise((r) => app.listen(0, r));
   t.after(() => new Promise((r) => { app.server.closeAllConnections(); app.server.close(r); }));
   const B = `http://127.0.0.1:${app.server.address().port}`;

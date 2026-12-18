@@ -8,6 +8,10 @@ import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
 import { createApp } from '../src/app.js';
+import { loadRooms as loadRoomsForClock } from '../src/domain/room.js';
+// The room tests run on the day of the newest room, so it's today's room (a stale room isn't billed as today's).
+const ROOM_DAY = loadRoomsForClock(new URL('../content', import.meta.url).pathname).map((r) => r.date).sort().pop();
+const roomClock = () => Date.parse(`${ROOM_DAY}T12:00:00Z`);
 import { validRoom, loadRooms } from '../src/domain/room.js';
 import { londonToday } from '../src/lib/content.js';
 
@@ -22,7 +26,7 @@ async function setup(t) {
   });
   await new Promise((r) => resend.listen(0, r));
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tamtv-room-'));
-  const app = await createApp({ env: { DATA_DIR: dir, ADMIN_TOKEN: 'admin-token-for-tests', EVENTBRITE_SYNC: 'off', RESEND_API_KEY: 're_test', RESEND_API: `http://127.0.0.1:${resend.address().port}`, MAIL_GAP_MS: '0' } });
+  const app = await createApp({ env: { DATA_DIR: dir, ADMIN_TOKEN: 'admin-token-for-tests', EVENTBRITE_SYNC: 'off', RESEND_API_KEY: 're_test', RESEND_API: `http://127.0.0.1:${resend.address().port}`, MAIL_GAP_MS: '0' }, now: roomClock });
   await new Promise((r) => app.listen(0, r));
   t.after(() => new Promise((r) => { app.server.closeAllConnections(); app.server.close(() => resend.close(r)); }));
   const B = `http://127.0.0.1:${app.server.address().port}`;
@@ -161,4 +165,17 @@ test('counts are totals by source, and the wording that opens doors wins', async
   assert.ok(stats.body.rows.length >= 2);
   assert.equal((await call('/analogue-room/stats')).status, 302);
   assert.match((await call('/analogue-room/stats', { headers: { 'x-staff-token': 'admin-token-for-tests' } })).body, /Where they came from/);
+});
+
+test('a room from days ago is not billed as today’s: no invitation, no home tile, a quiet gatehouse', async (t) => {
+  const later = () => Date.parse(`${ROOM_DAY}T12:00:00Z`) + 5 * 86400000;
+  const app = await createApp({ env: { DATA_DIR: fs.mkdtempSync(path.join(os.tmpdir(), 'tamtv-room-old-')), EVENTBRITE_SYNC: 'off' }, now: later });
+  await new Promise((r) => app.listen(0, r));
+  t.after(() => new Promise((r) => { app.server.closeAllConnections(); app.server.close(r); }));
+  const B = `http://127.0.0.1:${app.server.address().port}`;
+  assert.equal((await (await fetch(`${B}/api/room/invite?src=direct&page=/`)).json()).invite, null);
+  assert.equal((await (await fetch(`${B}/api/room`)).json()).room, null);
+  assert.doesNotMatch(await (await fetch(`${B}/`)).text(), /Today’s escape room/);
+  assert.match(await (await fetch(`${B}/analogue-room`)).text(), /gatehouse is quiet today/);
+  assert.ok((await (await fetch(`${B}/api/room?date=${ROOM_DAY}`)).json()).room, 'an old room can still be opened by its date');
 });
