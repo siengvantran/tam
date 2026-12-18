@@ -246,7 +246,9 @@ export function routes(r, ctx, stage) {
 
   // Artists with a full story page: it takes the place of the plain bio on their microverse.
   // Vivian, 17 Dec: Harry Yates's page "is so much more detailed and interesting"; Lucia's family filled in a detailed questionnaire.
-  const STORY_PAGES = { 'harry-yates': 'https://everywhere.tam.tv/harryyates/', 'lucia-jerez': '/stories/lucia-jerez/' };
+  // Vivian, 18 Dec: no scrolling box, "the page should feel like a dedicated artist profile, with a natural narrative":
+  // the story leads the page, grows to its full height (public/js/stage.js) and the pledge box follows.
+  const STORY_PAGES = { 'harry-yates': '/stories/harry-yates/', 'lucia-jerez': '/stories/lucia-jerez/' };
 
   // an act's microverse
   r.get('/stage/:slug', (req, res, { params }) => {
@@ -267,6 +269,7 @@ export function routes(r, ctx, stage) {
       description: v.gig ? `${v.act} plays ${v.gig.title} at TAM on ${v.gig.weekday} ${v.gig.day} ${v.gig.month}. Get tickets, and pledge to give ${v.act} their own headline show at TAM.`
         : `${v.act}${v.plays ? `: ${v.plays}` : ''}. On the TAM Stage at ${STAGES[v.stage].name}${next ? `, on the way to ${next.name}` : ''}. Pledge to see them live.`,
       body: html`${preview ? html`<p class="st-preview">Preview: only you${owner ? '' : ' (TAM staff)'} can see this until TAM puts it live.</p>` : ''}
+      ${story ? html`<section class="st-story"><iframe src="${story}" title="${v.act}" data-story scrolling="no" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></section>` : ''}
       ${shared ? html`<p class="st-preview">New on the TAM Stage: ${v.act} has just applied to play at TAM. Pledge to see them live and help them get booked.</p>` : ''}
       <section class="st-top"><div class="wrap st-top-grid">
         <div class="st-id"><div class="label">TAM Stage · ${STAGES[v.stage].planet}</div>${v.jom ? html`<p class="st-jom"><img src="/img/jom/jom-logo.png" alt="" width="28" height="28"> A young artist with JOM Youth Music · <a href="/jom/${v.jom.slug}">their JOM page</a></p>` : ''}<h1>${v.act}</h1>
@@ -284,8 +287,6 @@ export function routes(r, ctx, stage) {
           <div class="st-next">${next ? html`<p><b>${Math.round(v.progress * 100)}%</b> of the way to <b>${next.name}</b>: ${next.blurb}</p>
             <ul class="st-goals">${v.goals.map((g) => html`<li class="${g.done ? 'done' : ''}"><i style="--p:${g.part}"></i>${g.label}</li>`)}</ul>` : html`<p><b>A festival act.</b> They’ve reached the top of the TAM Stage.</p>`}</div></div>
       </div></section>
-      ${story ? html`<section class="st-story"><div class="wrap"><div class="st-story-head"><h2 class="st-h">${v.act}’s story</h2><a class="btn ghost small" href="${story}" target="_blank" rel="noopener">Open the full page ↗</a></div>
-        <iframe src="${story}" title="${v.act}’s story" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div></section>` : ''}
       <section class="section"><div class="wrap st-body">
         <div>${v.youtube ? html`<div class="aw-embed aw-yt st-video"><iframe src="https://www.youtube-nocookie.com/embed/${v.youtube}" title="${v.act}, live" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>` : ''}
           ${v.bio && !story ? html`<div class="prose">${v.bio.split(/\n\s*\n/).map((p) => html`<p>${p}</p>`)}</div>` : ''}

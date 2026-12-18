@@ -7,6 +7,24 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const track = (n, p = {}) => { if (window.tamTrack) window.tamTrack(n, p); };
 const STAGES = ['Signal', 'Orbit', 'Open Night', 'Showcase', 'Headline', 'Festival'];
 
+// ---------- an artist's story page, at the top of their microverse ----------
+// It grows to its full height, so the story and the pledge box read as one page with no scrolling box
+// (Vivian, 18 Dec). The story is on this site (public/stories), so we can measure it.
+for (const f of $$('iframe[data-story]')) {
+  const fit = () => {
+    try {
+      const d = f.contentDocument;
+      if (d && d.body) f.style.height = `${Math.ceil(d.documentElement.getBoundingClientRect().height)}px`;
+    } catch { /* not readable: keep the CSS height */ }
+  };
+  f.addEventListener('load', () => {
+    fit();
+    try { new ResizeObserver(fit).observe(f.contentDocument.body); } catch { /* old browsers: fit on resize only */ }
+    try { f.contentDocument.fonts.ready.then(fit); } catch { /* ignore */ }
+  });
+  addEventListener('resize', fit);
+}
+
 // ---------- ask to play ----------
 const apply = $('#st-apply');
 if (apply) {
