@@ -163,6 +163,11 @@ export function routes(r, ctx, stage) {
           <label class="field full"><span>What’s happening for you right now?</span><textarea name="now" rows="2" maxlength="400" placeholder="A first single, a tour, a milestone, a comeback…"></textarea></label>
           <label class="field full"><span>About you (this starts the story on your page)</span><textarea name="about" rows="4" maxlength="1500"></textarea></label></div>
           <label class="check"><input type="checkbox" name="filmed"> We’re happy for TAM to film and share clips of us playing</label></fieldset>
+        <fieldset><legend>New music on the way?</legend><p class="small muted">TAM hosts release nights: a few artists celebrating their new music together, sharing their crowds instead of each putting on a launch alone.</p><div class="fields">
+          <label class="field"><span>What are you releasing?</span><select name="releaseKind"><option value="">Nothing planned yet</option><option value="single">A single</option><option value="ep">An EP</option><option value="album">An album</option></select></label>
+          <label class="field"><span>When it comes out</span><input name="releaseDate" type="month" placeholder="e.g. 2027-03"></label>
+          <label class="field full"><span>Its title (if you know it)</span><input name="releaseTitle" maxlength="120"></label></div>
+          <label class="check"><input type="checkbox" name="releaseNight"> We’d love to share a release night at TAM with other artists</label></fieldset>
         <fieldset data-show-only ${pre === 'show' ? '' : 'hidden'}><legend>Your show</legend><div class="fields">
           <label class="field full"><span>Show title</span><input name="showTitle" maxlength="100"></label>
           <label class="field full"><span>The idea</span><textarea name="showIdea" rows="4" maxlength="1200" placeholder="What happens, who’s on, why people will come"></textarea></label>

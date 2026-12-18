@@ -1988,3 +1988,9 @@ body.ssc-screen { margin: 0; height: 100vh; overflow: hidden; background: #06040
 .st-story-head .st-h{margin:0}
 .st-story iframe{display:block;width:100%;height:min(88vh,980px);border:1px solid rgba(255,255,255,.12);border-radius:14px;background:#0d0a07}
 @media (max-width:640px){.st-story iframe{height:82vh;border-radius:10px}}
+
+/* A&R board: release nights (public/js/stage-manage.js releaseNights) */
+.anr-rel { margin: 18px 0; }
+.anr-rel h3 small { opacity: .6; font-weight: 400; }
+.anr-rel-row { margin-bottom: 12px; }
+.anr-rel-row > p { margin: 4px 0 0 4px; }

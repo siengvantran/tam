@@ -41,7 +41,8 @@ test('an act applies, gets a page at once, gathers pledges; staff see the applic
   assert.match((await call('/api/stage/apply', { method: 'POST', body: { ...base, age: '', paths: ['openmic'] } })).body.error, /18 or over/);
 
   // applying gives a basic page straight away, signed in on this device
-  const ap = await call('/api/stage/apply', { method: 'POST', body: { ...base, paths: ['openmic', 'show', 'nonsense'], show: { title: 'Night Shift Soul', idea: 'Soul from the night shift, with friends', crowd: '80', price: '£10' } } });
+  const ap = await call('/api/stage/apply', { method: 'POST', body: { ...base, paths: ['openmic', 'show', 'nonsense'], show: { title: 'Night Shift Soul', idea: 'Soul from the night shift, with friends', crowd: '80', price: '£10' },
+    release: { kind: 'ep', title: 'Night Shifts', date: '2027-03', night: true } } });
   assert.equal(ap.status, 201);
   assert.equal(ap.body.next, '/stage/me?welcome=1');
   const cookie = ap.headers.get('set-cookie').split(';')[0];
@@ -49,6 +50,8 @@ test('an act applies, gets a page at once, gathers pledges; staff see the applic
   const team = sent.find((m) => m.to[0] === 'team@tam.test');
   assert.match(team.subject, /New application \(Play at TAM\): Mo Soul · Open Mic, Propose a show/);
   assert.match(team.html, /Night Shift Soul/);
+  assert.match(team.html, /EP · “Night Shifts” · 2027-03 · would share a release night/); // for joint release nights (Vivian, 18 Dec)
+  assert.match(form.body, /name="releaseKind"/);
   const me = (await call('/api/stage/me', { cookie })).body.artist;
   assert.deepEqual(me.paths, ['Open Mic', 'Propose a show']);
   assert.equal(me.from, 'Brixton');
@@ -115,6 +118,8 @@ test('an act applies, gets a page at once, gathers pledges; staff see the applic
   assert.equal(a.applications[0].draw.instagram, 2400);
   assert.equal(a.applications[0].draw.bring, 30);
   assert.equal(a.applications[0].show.title, 'Night Shift Soul');
+  assert.deepEqual(a.applications[0].release, { kind: 'ep', title: 'Night Shifts', date: '2027-03', night: true });
+  assert.equal(a.applications[1].release, null); // nothing planned
   assert.equal(a.applications[0].story.filmed, true);
   assert.equal(a.stats.pledged, 5);
   assert.ok(board.pathways.friday);
