@@ -321,7 +321,12 @@ export function loadContent(dir = path.join(path.dirname(new URL(import.meta.url
           performers: [], series: e.series || null, genres: [], source: 'schedule', festival: f ? f.slug : null, host: e.host || null });
         continue;
       }
-      if (listedOn(e.date, e.title, e.series)) continue;            // Eventbrite has it: its version wins
+      if (listedOn(e.date, e.title, e.series)) {                      // Eventbrite has it: its version wins,
+        // except the time on a festival night, which TAM's schedule sets (Sieng, 19 Dec: "karaoke starts after tom at 9.30pm")
+        const host = f && festNightOn.get(`${f.slug}|${e.date}`);
+        if (host && e.time) for (const x of host.programme || []) if (x.source === 'eventbrite' && sameNight(e.title, x.title, e.series)) { x.time = e.time; if (e.ends) x.ends = e.ends; }
+        continue;
+      }
       if ((showOn.get(e.date) || []).some((s) => sameNight(s.title, e.title, e.series))) continue; // a TAM show covers it
       const host = f && festNightOn.get(`${f.slug}|${e.date}`);
       if (host) {
