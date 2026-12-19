@@ -113,6 +113,8 @@ export function loadContent(dir = path.join(path.dirname(new URL(import.meta.url
     const base = { capacity: (ev && ev.capacity) || p.capacity || 0, maxPerBooking: p.maxPerBooking || 60 };
     if (ev && ev.tickets) return { ...base, mode: 'own', tickets: ev.tickets };
     if (ev && ev.pricing && ev.pricing.tiers) return { ...base, mode: 'schedule', tiers: ev.pricing.tiers, door: ev.pricing.door };
+    // free nights, as on the festival's own site (christmas.tam.tv: Tom Waters' charity night, Karaoke Night)
+    if ((p.free || []).includes(date)) return { ...base, mode: 'flat', price: 0 };
     if (p.flat && !(p.flat.except || []).includes(date)) return { ...base, mode: 'flat', price: p.flat.price };
     const { dow } = dateParts(date);
     const kind = (p.special || []).includes(date) ? 'special' : (dow === 0 || dow >= 5) ? 'weekend' : 'weekday';
@@ -152,7 +154,7 @@ export function loadContent(dir = path.join(path.dirname(new URL(import.meta.url
     if (sellAtHome && f && f.canonical && f.canonical.host && sale && !e.url) {
       const prices = sale.mode === 'own' ? sale.tickets.map((t) => t.price) : sale.mode === 'schedule' ? sale.tiers.map((t) => t.price) : [sale.price];
       const low = Math.min(...prices.filter((x) => Number.isFinite(x)));
-      sellsFrom = Number.isFinite(low) ? `${prices.length > 1 ? 'from ' : ''}£${low % 100 ? (low / 100).toFixed(2) : low / 100}` : '';
+      sellsFrom = low === 0 && prices.length === 1 ? 'Free entry' : Number.isFinite(low) ? `${prices.length > 1 ? 'from ' : ''}£${low % 100 ? (low / 100).toFixed(2) : low / 100}` : '';
       sellsAt = `${f.canonical.host}${(f.canonical.paths || {})[`/events/${e.slug}`] || `/?night=${date}#tickets`}`;
       sale = null;
     }
