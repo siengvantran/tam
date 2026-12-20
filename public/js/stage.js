@@ -17,12 +17,27 @@ for (const f of $$('iframe[data-story]')) {
       if (d && d.body) f.style.height = `${Math.ceil(d.documentElement.getBoundingClientRect().height)}px`;
     } catch { /* not readable: keep the CSS height */ }
   };
-  f.addEventListener('load', () => {
+  // This script is a module, so it runs after the page is parsed. A story that is already cached can
+  // finish loading before then, and its 'load' event is missed: the frame stayed one screen tall and
+  // hid the rest of the story (Vivian, 20 Dec). So start watching whenever the story is ready, now or later.
+  let watched = null;
+  const ready = () => {
+    let d;
+    try { d = f.contentDocument; } catch { return; }
+    if (!d || !d.body || d.location.href === 'about:blank') return;
     fit();
-    try { new ResizeObserver(fit).observe(f.contentDocument.body); } catch { /* old browsers: fit on resize only */ }
-    try { f.contentDocument.fonts.ready.then(fit); } catch { /* ignore */ }
-  });
+    if (watched === d) return;
+    watched = d;
+    try { new ResizeObserver(fit).observe(d.body); } catch { /* old browsers: fit on the timers and resize only */ }
+    try { d.fonts.ready.then(fit); } catch { /* ignore */ }
+    for (const img of d.images) if (!img.complete) img.addEventListener('load', fit, { once: true });
+  };
+  f.addEventListener('load', ready);
+  try { if (f.contentDocument && f.contentDocument.readyState !== 'loading') ready(); } catch { /* not readable yet */ }
+  addEventListener('load', ready);
   addEventListener('resize', fit);
+  // belt and braces for slow phones: measure again as late images and fonts settle
+  for (const ms of [500, 1500, 3000, 6000]) setTimeout(ready, ms);
 }
 
 // ---------- ask to play ----------
