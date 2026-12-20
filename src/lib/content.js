@@ -208,7 +208,7 @@ export function loadContent(dir = path.join(path.dirname(new URL(import.meta.url
   const slugify = (t) => t.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').replace(/-+/g, '-').slice(0, 60);
   const claimant = (date) => festivals.find((f) => f.claims && (f.claims.months || []).includes(Number(date.slice(5, 7)))
     && (!f.dates || date.slice(0, 4) === f.dates.from.slice(0, 4) || date < f.dates.from)) || null;
-  const SERIES_TIMES = { 'great-british-blues-jam': ['16:00', '19:00'], 'singers-sunday-spot': ['19:30', '22:30'] };
+  const SERIES_TIMES = { 'great-british-blues-jam': ['16:00', '19:00'], 'singers-sunday-spot': ['19:30', '22:30'], 'open-mic': ['18:45', '23:00'] }; // open mic from 6:45pm (as on friday.tam.tv)
   const titleOf = (e) => (e.theme ? `${e.title}: ${e.theme}` : e.title);
   const sig = (t) => new Set(t.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 3 && !['night', 'with', 'the', 'great', 'british', 'live', 'hosted', 'party'].includes(w)).map((w) => w.slice(0, 6)));
   // Regular nights the two sources name differently ("Singers @ Sunday Spot" is Eventbrite's "The Original Singers Club").

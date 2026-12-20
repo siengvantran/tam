@@ -20,6 +20,7 @@ import { teamDomain } from './domain/team.js';
 import { showsDomain } from './domain/shows.js';
 import { bluesDomain } from './domain/blues.js';
 import * as bluesPages from './views/blues.js';
+import * as openMicPages from './views/open-mic.js';
 import * as aiPages from './views/ai.js';
 import * as showcasePages from './views/showcases.js';
 import * as showcaseScreen from './views/showcase-screen.js';
@@ -170,6 +171,7 @@ export async function createApp({ env = process.env, now = () => Date.now(), con
   staff.routes(site, ctx, d);
   pathwayPages.routes(site, ctx, d);
   bluesPages.routes(site, ctx, blues, qr);
+  openMicPages.routes(site, ctx); // TAM Open Mic: its own tab, like the Blues Jam (Vivian, 19 Dec)
   aiPages.routes(site, ctx, d); // /llms.txt and /whats-on.json, for AI assistants
   showcaseScreen.routes(site, ctx, showcase); // /sunday-showcases/screen and /control: the night itself
   showcasePages.routes(site, ctx, showcase); // /sunday-showcases: the call-out for artists
