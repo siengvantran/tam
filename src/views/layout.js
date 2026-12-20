@@ -108,6 +108,7 @@ function header(ctx, festival, pathway) {
       <a href="/whats-on">What's on</a>
       ${friday(ctx) ? html`<a class="fri-link${isFriday(ctx) ? ' lit' : ''}" href="${fridayUrl(ctx, 'nav')}" target="_blank" rel="noopener" title="${friday(ctx).name} ${friday(ctx).by} · friday.tam.tv">Fridays</a>` : ''}
       <a href="${BLUES_JAM}" class="blues-link">Blues Jam</a>
+      <a href="/open-mic" class="om-link">Open Mic</a>
       ${fest ? html`<a href="${fest.path}" class="fest-link">${fest.name}</a>` : ''}
       <a href="/artists">Artists</a>
       <a href="/tv">TAM TV</a>
@@ -140,7 +141,7 @@ function footer(ctx) {
     </div>
     <nav aria-label="More">
       <a href="/whats-on">What's on</a><a href="/festivals">Festivals</a><a href="/artists">Artists</a><a href="/tv">TAM TV</a>
-      <a href="/archive">Archive</a><a href="/club">TAM Club</a><a href="/stage">The TAM Stage</a><a href="/jom">JOM at TAM</a><a href="/food">Food at MM</a><a href="/newsletter">Newsletter</a><a href="${BLUES_JAM}">The Great British Blues Jam</a>${navLinks(ctx, 'footer').map((l) => html`<a href="${l.path}">${l.label}</a>`)}<a href="/verify">Verify a certificate</a><a href="/privacy">Privacy</a>${ctx.cfg.gaId ? html`<a href="/privacy#analytics" data-cookie-choices>Cookie choices</a>` : ''}
+      <a href="/archive">Archive</a><a href="/club">TAM Club</a><a href="/stage">The TAM Stage</a><a href="/jom">JOM at TAM</a><a href="/food">Food at MM</a><a href="/newsletter">Newsletter</a><a href="${BLUES_JAM}">The Great British Blues Jam</a><a href="/open-mic">TAM Open Mic</a>${navLinks(ctx, 'footer').map((l) => html`<a href="${l.path}">${l.label}</a>`)}<a href="/verify">Verify a certificate</a><a href="/privacy">Privacy</a>${ctx.cfg.gaId ? html`<a href="/privacy#analytics" data-cookie-choices>Cookie choices</a>` : ''}
     </nav>
     <nav aria-label="Elsewhere">
       ${Object.entries(site.socials || {}).filter(([, u]) => u).map(([k, u]) => html`<a href="${u}" rel="noopener" target="_blank">${k[0].toUpperCase() + k.slice(1)} ↗</a>`)}
@@ -186,7 +187,9 @@ export const ticketState = (t, now = Date.now()) => (t.status === 'AVAILABLE' ? 
 // The Great British Blues Jam has its own page (hosts, house band, sign-up to jam): its nights link there.
 export const BLUES_JAM = '/great-british-blues-jam#jam';
 export const isBluesJam = (x) => /great british blues jam/i.test(String(x && (x.title || x.name) || x || ''));
-export const nightHref = (n) => n.page || (isBluesJam(n.title) && !n.festival ? BLUES_JAM : `/events/${n.slug}`);
+// TAM Open Mic has its own page too (src/views/open-mic.js)
+export const isOpenMicNight = (n) => n && !n.festival && (n.series === 'open-mic' || (/\bopen mic\b/i.test(n.title || '') && !/junior|youth|\bjom\b|christmas/i.test(n.title || '')));
+export const nightHref = (n) => n.page || (isBluesJam(n.title) && !n.festival ? BLUES_JAM : isOpenMicNight(n) ? '/open-mic' : `/events/${n.slug}`);
 
 export function nightCard(ctx, n, avail) {
   const f = n.festival ? ctx.content.festivalBy.get(n.festival) : null;

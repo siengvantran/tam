@@ -1985,3 +1985,14 @@ body.ssc-screen { margin: 0; height: 100vh; overflow: hidden; background: #06040
 /* An artist's story page leads their microverse, at its full height (src/views/stage.js STORY_PAGES, public/js/stage.js) */
 .st-story{margin:0 0 8px}
 .st-story iframe{display:block;width:100%;height:100vh;border:0;background:#0d0a07;overflow:hidden}
+
+/* TAM Open Mic (src/views/open-mic.js): its own tab, like the Blues Jam */
+.om-hero .wrap { display: block; } .om-hero h1 { max-width: 16ch; margin: .2em 0 .3em; } .om-hero .lede { max-width: 60ch; }
+.om-next { margin: .6em 0 1.2em; }
+.om-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.om-steps li { border: 1px solid rgba(232,199,122,.35); border-radius: 14px; padding: 16px 18px; }
+.om-steps b { display: block; margin-bottom: 4px; color: var(--gold, #e8c77a); }
+.om-host p { max-width: 64ch; }
+.om-dates { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; max-width: 640px; }
+.om-dates li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border: 1px solid rgba(255,255,255,.12); border-radius: 12px; }
+.om-dates li.next { border-color: var(--gold, #e8c77a); }
