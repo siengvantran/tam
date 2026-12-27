@@ -253,7 +253,8 @@ function detail(id) {
       <label class="field"><span>Plays</span><input name="plays" maxlength="120" value="${esc(a.plays || '')}"></label>
       <label class="field"><span>From</span><input name="from" maxlength="80" value="${esc(a.from || '')}"></label>
       <label class="field"><span>Bio (public, so no phone numbers or emails)</span><textarea name="bio" rows="6" maxlength="1500">${esc(a.bio || '')}</textarea></label>
-      <button class="btn hot small" type="submit">Save page text</button></form></details>
+      <button class="btn hot small" type="submit">Save page text</button>
+      ${a.epk || a.bio ? `<button class="btn ghost small" type="button" data-write="${a.id}">✨ ${a.epk ? 'Write it from their EPK' : 'Rewrite it for fans'}</button><span class="small muted"> Claude drafts the story, what they play and where from${a.epk ? ' from the press kit' : ''}, and leaves out anything written to TAM. Check it, then edit here.</span>` : ''}</form></details>
     <h3>Notes (TAM only)</h3><ul class="plain small">${a.notes.map((n) => `<li><b>${esc(n.by)}</b> ${esc(when(n.at))}: ${esc(n.text)}</li>`).join('') || '<li class="muted">No notes yet.</li>'}</ul>
     <form class="anr-note" data-id="${a.id}"><input name="note" maxlength="1000" placeholder="Add a note: saw them at the open mic, great crowd…" aria-label="Add a note"><button class="btn ghost small" type="submit">Add</button></form>
     ${a.decisions.length ? `<h3>History</h3><ul class="plain small">${a.decisions.slice().reverse().map((d) => `<li>${esc(when(d.at))} · ${esc(d.by)} · ${esc(d.action)}${Number.isInteger(d.to) ? ` → ${esc(D.stages[d.to].name)}` : ''}${d.message ? `: “${esc(d.message)}”` : ''}</li>`).join('')}</ul>` : ''}`;
@@ -275,6 +276,11 @@ root.addEventListener('click', async (e) => {
     else if (t.closest('[data-close]')) { open = null; $('#anr-detail').innerHTML = ''; }
     else if ('fill' in t.dataset) fillFromEmail($('#anr-from-email'));
     else if (t.closest('[data-import]')) { const r = await api('/api/stage/import-showcase', { method: 'POST', body: {} }); await load(); draw(); alert(`${r.added} showcase act(s) added.`); }
+    else if (t.dataset.write) {
+      if (!confirm('Write their page text again? The story you see now is replaced (you can still edit it after).')) return;
+      t.disabled = true; t.textContent = '✨ Writing… (about 20 seconds)';
+      try { await act(t.dataset.write, { action: 'write' }); } finally { t.disabled = false; }
+    }
     else if (t.dataset.played) await act(open, { action: 'played', what: t.dataset.played, on: Boolean(t.dataset.on) });
     else if ('offer' in t.dataset) { if (t.dataset.offer !== 'accepted' || confirm('Mark that they accepted TAM’s offer? If they’ve reached the target, the fan who started the page is emailed their free VIP ticket.')) await act(open, { action: 'offer', state: t.dataset.offer }); }
     else if ('setTarget' in t.dataset) await act(open, { action: 'target', target: Number($('[data-target]').value) });
