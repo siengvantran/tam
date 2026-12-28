@@ -1,6 +1,6 @@
 // An artist's posts on their page: Instagram, TikTok, Facebook and YouTube
 // links (shown as embeds), and their own photos and videos (uploaded to
-// TAM). Shared by the Sunday Showcase act pages and the TAM Stage.
+// TAM). Shared by a Showcase Night act pages and the TAM Stage.
 
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';

@@ -30,7 +30,7 @@ test('an act applies, gets a page at once, gathers pledges; staff see the applic
 
   // the form, with every option
   const form = await call('/stage/apply?for=show');
-  for (const k of ['Open Mic', 'Junior &amp; Youth Open Mic', 'Sunday Showcase', 'Friday Night Live', 'Festivals', 'Propose a show']) assert.match(form.body, new RegExp(k));
+  for (const k of ['Open Mic', 'Junior &amp; Youth Open Mic', 'Showcase Night', 'Friday Night Live', 'Festivals', 'Propose a show']) assert.match(form.body, new RegExp(k));
   assert.match(form.body, /value="show" checked/);
   assert.equal((await call('/play')).headers.get('location'), '/stage/apply');
 

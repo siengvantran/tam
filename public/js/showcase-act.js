@@ -1,4 +1,4 @@
-// An act's own Sunday Showcase page: invite friends (the phone's share sheet
+// An act's own Showcase Night page: invite friends (the phone's share sheet
 // where there is one, or WhatsApp, email, text, copy), and "I want to see them
 // at the Christmas Showcase Special" (one vote per browser).
 
@@ -58,7 +58,7 @@ async function drawCard() {
   gr.addColorStop(0, 'rgba(0,0,0,.55)'); gr.addColorStop(.3, 'rgba(0,0,0,.05)'); gr.addColorStop(.62, 'rgba(0,0,0,.35)'); gr.addColorStop(1, 'rgba(0,0,0,.92)');
   g.fillStyle = gr; g.fillRect(0, 0, W, H);
   g.strokeStyle = c1; g.lineWidth = 10; g.strokeRect(28, 28, W - 56, H - 56);
-  // the Sunday Showcase lockup, top left
+  // a Showcase Night lockup, top left
   try { g.drawImage(await load('/img/sunday-showcase-mark.svg'), 70, 70, 130, 130); } catch { /* no mark */ }
   g.fillStyle = '#ffffff'; g.textBaseline = 'alphabetic';
   g.letterSpacing = '-3px'; g.font = '700 72px Inter, Arial, sans-serif'; g.fillText('sunday', 222, 128); g.letterSpacing = '0px';
@@ -69,7 +69,7 @@ async function drawCard() {
   fit(g, d.name.toUpperCase(), W - 140, 190, '{px}px "Bebas Neue", "Arial Narrow", sans-serif'); g.fillText(d.name.toUpperCase(), 70, 1000);
   g.shadowColor = 'transparent';
   if (d.plays) { g.fillStyle = c1; fit(g, d.plays, W - 140, 46, 'italic 600 {px}px Inter, Arial, sans-serif'); g.fillText(d.plays, 70, 1062); }
-  // "Sunday Showcase × TAM"
+  // "Showcase Night × TAM"
   let x = 70; const y = 1170;
   g.fillStyle = '#ffffff'; g.letterSpacing = '-2px'; g.font = '700 58px Inter, Arial, sans-serif'; g.fillText('sunday', x, y); x += g.measureText('sunday').width + 14; g.letterSpacing = '0px';
   x += sticker(g, 'showcase', x, y - 2, 34) + 22;

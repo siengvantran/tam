@@ -11,11 +11,11 @@ import { embedHtml } from '../lib/media-posts.js';
 import { raw as rawHtml } from './html.js';
 import { dateParts } from '../lib/content.js';
 
-// "From the audience": what the crowd sent the act at their Sunday Showcase, on the big screen (Vivian, 25 Nov)
+// "From the audience": what the crowd sent the act at their Showcase Night, on the big screen (Vivian, 25 Nov)
 function audienceSection(v) {
   const p = dateParts(v.audience.date);
   return html`<section class="st-aud" id="audience"><h2 class="st-h">From the audience</h2>
-  <p class="small muted">Sent by the crowd at ${v.act}’s Sunday Showcase at TAM, ${p.weekday} ${p.day} ${p.month}, and shown live on the big screen.</p>
+  <p class="small muted">Sent by the crowd at ${v.act}’s Showcase Night at TAM, ${p.weekday} ${p.day} ${p.month}, and shown live on the big screen.</p>
   ${v.audience.photos.length ? html`<div class="st-aud-photos">${v.audience.photos.map((x) => html`<figure><img src="${x.src}" alt="A photo from the audience" loading="lazy"></figure>`)}</div>` : ''}
   ${v.audience.notes.length ? html`<div class="aw-grid st-aud-notes">${v.audience.notes.map((x) => html`<figure class="aw-note"><blockquote>${x.message}</blockquote><figcaption>${x.name}</figcaption></figure>`)}</div>` : ''}
 </section>`;
@@ -104,7 +104,7 @@ export function routes(r, ctx, stage) {
     const rising = all.slice().sort((a, b) => stage.stats(stage.bySlug(b.slug)).recent - stage.stats(stage.bySlug(a.slug)).recent).slice(0, 4);
     respond(res, page(ctx, {
       title: 'The TAM Stage: discover, boost, and watch them rise', path: '/stage',
-      description: 'New acts on their way to a TAM festival stage. Discover them, boost the ones you love, and watch them move from open nights to the Sunday Showcase to a festival spot.',
+      description: 'New acts on their way to a TAM festival stage. Discover them, boost the ones you love, and watch them move from open nights to a Showcase Night to a festival spot.',
       body: html`<section class="section st-hero"><div class="wrap"><div class="label">TAM’s A&amp;R, out in the open</div>
         <h1 class="chrome gold">The TAM Stage</h1>
         <p class="lede">Every act that asks to play at TAM gets a microverse: their own page, and their path from a first signal to a festival stage. Discover them, boost the ones you love, and help us decide who plays next.</p>
@@ -117,7 +117,7 @@ export function routes(r, ctx, stage) {
       <section class="section"><div class="wrap st-how"><div><h2 class="chrome">The path</h2>${pathList()}</div>
         <div><h2 class="chrome">How you help</h2><ul class="st-help"><li><b>Boost</b> the acts you love: once a day each. It’s a signal TAM’s A&amp;R team watches.</li>
         <li><b>TAM Club members</b> earn a point for boosting, and a scout bonus every time an act you backed moves up a planet. <a href="/club">Join the club</a>.</li>
-        <li><b>Come and see them</b> at the open nights and the Sunday Showcase, and bring a friend.</li></ul></div></div></section>`,
+        <li><b>Come and see them</b> at the open nights and a Showcase Night, and bring a friend.</li></ul></div></div></section>`,
     }));
   });
 
@@ -126,7 +126,7 @@ export function routes(r, ctx, stage) {
     <li><b>1</b><div><strong>Apply</strong><span>Choose what you’d like to play and tell us about your crowd and your story. Five minutes.</span></div></li>
     <li><b>2</b><div><strong>Get your page, straight away</strong><span>Your own page on the TAM Stage: your microverse. Share it from day one.</span></div></li>
     <li><b>3</b><div><strong>Build it and gather pledges</strong><span>Add photos, videos and your socials. Make a poster or a card for friends, fans and family to <b>pledge to see you live</b>. The more you add and the more pledges you get, the faster you move.</span></div></li>
-    <li><b>4</b><div><strong>TAM reviews and books you</strong><span>We put your page live on the TAM Stage, rate you, and book you as you move up: open nights, the Sunday Showcase, your own night, a festival.</span></div></li></ol>`;
+    <li><b>4</b><div><strong>TAM reviews and books you</strong><span>We put your page live on the TAM Stage, rate you, and book you as you move up: open nights, a Showcase Night, your own night, a festival.</span></div></li></ol>`;
   const num = (name, label, ph = '') => html`<label class="field"><span>${label}</span><input name="${name}" inputmode="numeric" maxlength="12" placeholder="${ph}"></label>`;
 
   r.get('/play', (req, res) => { res.writeHead(302, { Location: '/stage/apply' }); res.end(); });
@@ -134,10 +134,10 @@ export function routes(r, ctx, stage) {
     const pre = String(url.searchParams.get('for') || '');
     respond(res, page(ctx, {
       title: 'Apply to play at TAM', path: '/stage/apply',
-      description: 'Apply to play at TAM: the open mic, the Junior & Youth Open Mic, the Sunday Showcase, Friday Night Live, a festival, or propose your own show. You get your own TAM Stage page straight away.',
+      description: 'Apply to play at TAM: the open mic, the Junior & Youth Open Mic, a Showcase Night, Friday Night Live, a festival, or propose your own show. You get your own TAM Stage page straight away.',
       body: html`<section class="section"><div class="wrap st-apply"><div>
         <div class="label">The TAM Stage</div><h1 class="chrome gold">Apply to play at TAM</h1>
-        <p class="lede">Open mic, Junior &amp; Youth Open Mic, Sunday Showcase, Friday Night Live, a festival, or your own show: it all starts here, and every act gets its own page and a path to a festival stage.</p>
+        <p class="lede">Open mic, Junior &amp; Youth Open Mic, Showcase Night, Friday Night Live, a festival, or your own show: it all starts here, and every act gets its own page and a path to a festival stage.</p>
         <h2 class="st-h">How it works</h2>${steps()}
         <h2 class="st-h">The path</h2>${pathList()}</div>
       <form class="formbox st-form" id="st-apply" novalidate>

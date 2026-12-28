@@ -1,4 +1,4 @@
-// Staff: the Sunday Showcase running order, in /sunday-showcases/manage.
+// Staff: a Showcase Night running order, in /sunday-showcases/manage.
 // A draft arranged as a show, with why each act is where it is; Vivian moves
 // acts, sets lengths and changeovers, ticks each act off at sound check, and
 // publishes only when everyone has sound-checked. Visitor numbers for each act

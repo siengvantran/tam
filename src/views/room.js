@@ -21,7 +21,7 @@ function why(site = '') {
     <p>The Analogue Room is a game. The stakes are real. Small venues are where live music starts: where an artist plays their first gig, finds their first fans and learns their craft, and where you hear something no algorithm would have picked for you. Every year more of them close.</p>
     <p>TAM’s home at Elephant &amp; Castle is in the path of redevelopment. In September, <a href="${NEWS}" target="_blank" rel="noopener">Southwark Council turned down the developers’ revised plans</a>. That gives us more time, and we’re using it to hand the stage to our community.</p>
     <h3>TAM in five years’ time</h3>
-    <p>Still a room for people, not playlists: open nights for first-timers, the Sunday Showcase, the TAM Stage path for new acts, young artists from JOM on the same stage as the headliners, and festivals like The Best Christmas Ever. The future in this game is fiction. Whether rooms like this one are still here in 2031 isn’t: that part is up to us.</p>
+    <p>Still a room for people, not playlists: open nights for first-timers, a Showcase Night, the TAM Stage path for new acts, young artists from JOM on the same stage as the headliners, and festivals like The Best Christmas Ever. The future in this game is fiction. Whether rooms like this one are still here in 2031 isn’t: that part is up to us.</p>
     <div class="ar-why-two">
       <div><h3>If you love live music</h3><p>Every ticket, pledge and boost keeps a stage open. Come to a show, bring a friend, and back an act you believe in on the TAM Stage.</p>
         <p><a class="btn hot small" href="${site}/whats-on">What’s on</a> <a class="btn ghost small" href="${site}/artists#want-to-play">Back an artist</a></p></div>

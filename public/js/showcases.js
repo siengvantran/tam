@@ -1,4 +1,4 @@
-// The Sunday Showcases call-out form: sent as a "Play at TAM" enquiry.
+// The Showcase Nights call-out form: sent as a "Play at TAM" enquiry.
 
 import { $, api, formMessage } from './lib.js';
 import { signal } from './track.js';
@@ -10,7 +10,7 @@ if (f) {
     const v = Object.fromEntries(new FormData(f));
     if (!v.circuit) return formMessage(f, 'Tell us which open night you’ve played or are coming to.');
     const message = [
-      'Sunday Showcase: register of interest',
+      'Showcase Night: register of interest',
       v.act && `Act: ${v.act}`, v.style && `Plays: ${v.style}`, v.links && `Links: ${v.links}`,
       `Open night: ${v.circuit}`, v.message && `\n${v.message}`,
     ].filter(Boolean).join('\n');

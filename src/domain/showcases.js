@@ -1,4 +1,4 @@
-// Sunday Showcase line-ups, shown as presents under a Christmas tree on
+// Showcase Night line-ups, shown as presents under a Christmas tree on
 // /sunday-showcases: visitors tap a present to unwrap it and meet that act.
 // Staff (Ops and Admin) add showcases and fill in the acts at
 // /sunday-showcases/manage; until an act is named its present reads
@@ -160,7 +160,7 @@ export function showcaseDomain(ctx) {
   const wallLimited = rateLimiter({ max: 6 });
   const crewLimited = rateLimiter({ max: 6 });
   db.showcaseCrew = Array.isArray(db.showcaseCrew) ? db.showcaseCrew : [];
-  // everyone who has played (or is playing) a Sunday Showcase, newest first
+  // everyone who has played (or is playing) a Showcase Night, newest first
   const alumni = () => dates().slice().reverse().flatMap((d) => { const l = lineup(d); return l.acts.filter((a) => !a.tba).map((a) => ({ ...a, date: d, when: l.when })); });
   // the newest shown notes and posts from every act's wall
   const latestWall = (n = 12) => Object.entries(db.showcaseWall).flatMap(([d, bySlug]) => Object.entries(bySlug).flatMap(([slug, list]) => {
@@ -370,8 +370,8 @@ export function showcaseDomain(ctx) {
           else {
             try {
               await ctx.mail.send({ to: mail, subject: 'Your TAM artist page: sign in',
-                html: `<p>Hi ${name},</p><p>Sign in to your Sunday Showcase page to add your YouTube and Instagram posts to your wall, and see what fans are saying.</p><p><a href="${url}" style="display:inline-block;padding:12px 20px;background:#d4ff3c;color:#111;border-radius:999px;text-decoration:none;font-weight:700">Sign in to your artist page</a></p><p style="color:#8a7f86;font-size:13px">The link works once, for ${LINK_MINUTES} minutes. If you didn’t ask for it, ignore this email.</p>`,
-                text: `Hi ${name},\n\nSign in to your Sunday Showcase page: ${url}\n\nThe link works once, for ${LINK_MINUTES} minutes. If you didn't ask for it, ignore this email.` });
+                html: `<p>Hi ${name},</p><p>Sign in to your Showcase Night page to add your YouTube and Instagram posts to your wall, and see what fans are saying.</p><p><a href="${url}" style="display:inline-block;padding:12px 20px;background:#d4ff3c;color:#111;border-radius:999px;text-decoration:none;font-weight:700">Sign in to your artist page</a></p><p style="color:#8a7f86;font-size:13px">The link works once, for ${LINK_MINUTES} minutes. If you didn’t ask for it, ignore this email.</p>`,
+                text: `Hi ${name},\n\nSign in to your Showcase Night page: ${url}\n\nThe link works once, for ${LINK_MINUTES} minutes. If you didn't ask for it, ignore this email.` });
             } catch (e) { console.warn(`Artist sign-in email: ${e.message}`); throw fail(502, 'The email didn’t send. Try again in a minute.'); }
           }
         }
@@ -411,7 +411,7 @@ export function showcaseDomain(ctx) {
         const role = ['fan', 'musician'].includes(b.role) ? b.role : 'fan';
         const have = db.showcaseCrew.find((x) => x.email === mail);
         if (have) Object.assign(have, { name, role, at: have.at });
-        else db.showcaseCrew.push({ name, email: mail, role, at: new Date(ctx.now()).toISOString(), consent: 'Yes, email me about TAM’s Sunday Showcases.' });
+        else db.showcaseCrew.push({ name, email: mail, role, at: new Date(ctx.now()).toISOString(), consent: 'Yes, email me about TAM’s Showcase Nights.' });
         await save();
         send(res, 201, { ok: true, count: db.showcaseCrew.length });
       });

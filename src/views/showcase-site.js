@@ -1,4 +1,4 @@
-// showcase.tam.tv: the Sunday Showcase's own microsite. It promotes the next
+// showcase.tam.tv: a Showcase Night's own microsite. It promotes the next
 // showcase (the line-up, free tickets), shows how to get on one and where it
 // can lead, and builds a community around it: the newest notes and posts from
 // every act's wall, everyone who has played, and the Showcase Crew to join.
@@ -27,7 +27,7 @@ function home(ctx, showcase) {
     scripts: ['/js/showcase-site.js'],
     jsonLd: { '@context': 'https://schema.org', '@type': 'EventSeries', name: m.title, url: `${host}/`, description: m.lede,
       organizer: { '@type': 'Organization', name: 'TAM, Temple of Art and Music', url: W },
-      ...(l && l.night ? { subEvent: [{ '@type': 'MusicEvent', name: `Sunday Showcase: ${day}`, startDate: l.date, url: `${W}/sunday-showcases`, isAccessibleForFree: true,
+      ...(l && l.night ? { subEvent: [{ '@type': 'MusicEvent', name: `Showcase Night: ${day}`, startDate: l.date, url: `${W}/sunday-showcases`, isAccessibleForFree: true,
         performer: l.acts.filter((a) => !a.tba).map((a) => ({ '@type': 'PerformingGroup', name: a.name })) }] } : {}) },
     body: html`<section class="ssx-hero"><div class="wrap">
   <div class="ssx-lock">${showcaseLockup('big')}</div>
@@ -58,7 +58,7 @@ ${l ? lineupCarousel(l, { base: `${W}/sunday-showcases`, poster: postersFor(ctx,
     <div class="fields"><label class="field"><span>Your name</span><input name="name" maxlength="60" required autocomplete="given-name"></label>
       <label class="field"><span>Email</span><input name="email" type="email" required autocomplete="email"></label></div>
     <fieldset class="ssx-role"><legend class="small muted">I'm</legend><label><input type="radio" name="role" value="fan" checked> a fan</label><label><input type="radio" name="role" value="musician"> a musician</label></fieldset>
-    <label class="check"><input type="checkbox" name="consent"> Yes, email me about TAM's Sunday Showcases. <a href="${W}/privacy">Privacy</a></label>
+    <label class="check"><input type="checkbox" name="consent"> Yes, email me about TAM's Showcase Nights. <a href="${W}/privacy">Privacy</a></label>
     <button class="btn ssx-btn" type="submit">Join the crew</button><p class="small muted" role="status" aria-live="polite" data-crew-msg></p>
   </form>
 </div></section>`,

@@ -71,7 +71,7 @@ export function configFrom(env = process.env) {
     pinModeration: env.PIN_MODERATION !== 'off',
     // Google Analytics 4 measurement ID (G-…): loaded only for visitors who say yes on the cookie banner
     gaId: /^G-[A-Z0-9]{4,16}$/.test(env.GA_MEASUREMENT_ID || '') ? env.GA_MEASUREMENT_ID : '',
-    // the Sunday Showcase microsite's own address
+    // a Showcase Night microsite's own address
     showcaseHost: (env.SHOWCASE_HOST || 'showcase.tam.tv').toLowerCase(),
     jomHost: (env.JOM_HOST || 'jom.tam.tv').toLowerCase(), // JOM Youth Music × TAM: the acts' pages
     shortDomain: (env.SHORT_DOMAIN || 'tam.tv').toLowerCase(), // molly.tam.tv: an artist's short link to their microverse
@@ -139,7 +139,7 @@ export async function createApp({ env = process.env, now = () => Date.now(), con
     organizer: env.EVENTBRITE_ORGANIZER || '33409225909', orgId: env.EVENTBRITE_ORG_ID || '', publicDir: path.join(ROOT, 'public'), uploadsDir: store.uploads });
   const social = socialPublisher(ctx, env);
   const shows = showsDomain(ctx, { tickets, eventbrite, social, writer: showWriter(cfg) });
-  const showcase = showcaseDomain(ctx); // this week's Sunday Showcase line-up: presents under the tree
+  const showcase = showcaseDomain(ctx); // this week's Showcase Night line-up: presents under the tree
   ctx.showcase = showcase; // the home page shows the line-up carousel too
   const blues = bluesDomain(ctx); // The Great British Blues Jam: sign-ups, the wall, the big screen
   const room = ctx.room = roomDomain(ctx, { dir: contentDir || path.join(ROOT, 'content') }); // The Analogue Room: a daily escape room, worth club points
@@ -195,7 +195,7 @@ export async function createApp({ env = process.env, now = () => Date.now(), con
   async function handle(req, res) {
     res.req = req;
     // Only the real address is indexed: the Railway preview and any other host stay out of search.
-    const onShowcase = requestHost(req) === cfg.showcaseHost; // showcase.tam.tv, the Sunday Showcase microsite
+    const onShowcase = requestHost(req) === cfg.showcaseHost; // showcase.tam.tv, a Showcase Night microsite
     const onJom = requestHost(req) === cfg.jomHost; // jom.tam.tv: JOM Youth Music × TAM
     req.indexable = cfg.indexing && (requestHost(req) === siteHost || onShowcase || onJom);
     if (!req.indexable) res.setHeader('X-Robots-Tag', 'noindex, nofollow');

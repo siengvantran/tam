@@ -1,4 +1,4 @@
-// Staff: Sunday Showcases. Add a showcase (date, the night it's part of, how
+// Staff: Showcase Nights. Add a showcase (date, the night it's part of, how
 // many acts), then name the acts in running order. Each act is a present
 // under the tree on /sunday-showcases; a blank name reads "to be announced".
 // The public page shows the next showcase still to come.

@@ -1,8 +1,8 @@
 // The TAM Stage: TAM's A&R, as a game everyone can play.
 //
-// Every request to play at TAM (the Sunday Showcase call-out, the musician
+// Every request to play at TAM (a Showcase Night call-out, the musician
 // enquiry form, Ask TAM, or the application at /stage/apply, where they
-// choose Open Mic, Junior & Youth Open Mic, Sunday Showcase, Friday Night Live, Festivals or propose a
+// choose Open Mic, Junior & Youth Open Mic, Showcase Night, Friday Night Live, Festivals or propose a
 // show, and tell us about their crowd and their story) becomes an artist with their own
 // microverse: a page they build and vet themselves against a checklist,
 // that staff approve before it goes public. The microverse shows the path to
@@ -36,7 +36,7 @@ export const STAGES = [
   { id: 'signal', name: 'Signal', planet: 'Your first signal', blurb: 'You’ve asked to play. Build your page and send it for review.' },
   { id: 'orbit', name: 'Orbit', planet: 'In orbit', blurb: 'Your page is live. Fans can find you and boost you.' },
   { id: 'open', name: 'Open Night', planet: 'Open Night', blurb: 'Play one of TAM’s open nights: the open mic, Singers Club, the Blues Jam or JOM.' },
-  { id: 'showcase', name: 'Showcase', planet: 'Sunday Showcase', blurb: 'A full set at the Sunday Showcase × TAM.' },
+  { id: 'showcase', name: 'Showcase', planet: 'Showcase Night', blurb: 'A full set at the Showcase Night × TAM.' },
   { id: 'headline', name: 'Headline', planet: 'Your own TAM night', blurb: 'Your own night, or a main support, at TAM.' },
   { id: 'festival', name: 'Festival', planet: 'A festival stage', blurb: 'A spot at a TAM festival, like The Best Christmas Ever.' },
 ];
@@ -44,7 +44,7 @@ export const STAGES = [
 export const PATHWAYS = {
   openmic: { name: 'Open Mic', blurb: 'A few songs at TAM Open Mic, The Original Singers Club or the Blues Jam: the quickest way onto a TAM stage.' },
   jom: { name: 'Junior & Youth Open Mic', blurb: 'JOM with JOM Youth Music: a stage for young musicians under 18. A parent or guardian applies with them.' },
-  showcase: { name: 'Sunday Showcase', blurb: 'A full set at the Sunday Showcase × TAM, to a listening crowd.' },
+  showcase: { name: 'Showcase Night', blurb: 'A full set at the Showcase Night × TAM, to a listening crowd.' },
   friday: { name: 'Friday Night Live', blurb: 'A Friday night slot with Friday Night Live.' },
   festival: { name: 'Festivals', blurb: 'A spot at a TAM festival, like The Best Christmas Ever.' },
   show: { name: 'Propose a show', blurb: 'Your own night at TAM: your idea and your crowd, our stage.' },
@@ -61,7 +61,7 @@ function goals(a, s) {
     orbit: [['Your page is complete', s.page >= 1], ['TAM has reviewed it', a.status === 'live']],
     open: [['Booked or played a TAM open night', Boolean(a.played && a.played.open)], [sup(25), s.support >= 25, s.support / 25]],
     showcase: [['Played a TAM open night', Boolean(a.played && a.played.open)], [sup(100), s.support >= 100, s.support / 100], ['A&R rating 3.5 or more', r.avg >= 3.5, r.avg / 3.5]],
-    headline: [['Played a Sunday Showcase', Boolean(a.played && a.played.showcase)], [sup(300), s.support >= 300, s.support / 300], ['A&R rating 4 or more', r.avg >= 4, r.avg / 4], ['Brings a crowd: 3.5 or more', (r.by.draw || 0) >= 3.5, (r.by.draw || 0) / 3.5]],
+    headline: [['Played a Showcase Night', Boolean(a.played && a.played.showcase)], [sup(300), s.support >= 300, s.support / 300], ['A&R rating 4 or more', r.avg >= 4, r.avg / 4], ['Brings a crowd: 3.5 or more', (r.by.draw || 0) >= 3.5, (r.by.draw || 0) / 3.5]],
     festival: [['Headlined or supported at TAM', Boolean(a.played && a.played.headline)], [sup(600), s.support >= 600, s.support / 600], ['A&R rating 4.2 or more', r.avg >= 4.2, r.avg / 4.2], ['Ready and reliable: 4 or more', (r.by.ready || 0) >= 4, (r.by.ready || 0) / 4]],
   };
   return g[STAGES[a.stage + 1] ? STAGES[a.stage + 1].id : ''] || [];
@@ -218,7 +218,7 @@ export function stageDomain(ctx) {
   }
 
   // ---------- from the audience (Vivian, 25 Nov) ----------
-  // An act that played a Sunday Showcase: the photos and messages the audience sent them on the night,
+  // An act that played a Showcase Night: the photos and messages the audience sent them on the night,
   // on their microverse. The act can hide the whole section, or any one photo or message.
   function showcaseOf(a) {
     const date = a.played && a.played.showcase;
