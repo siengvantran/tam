@@ -11,6 +11,7 @@ const FONTS = 'https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat
 export function layout(ctx, {
   title, description, path = '/', theme = 'tam', body, og, scripts = [], noindex = false, jsonLd = null,
   ambient = 'stars', song = null, festival = null, data = null, bodyClass = '', pathway = null, fonts = '', canonical = null,
+  tickets = '/whats-on#book', // the header's Tickets button: a page that sells its own nights points it at its own box office (Vivian, 28 Dec)
 }) {
   const { site } = ctx.content;
   const elsewhere = ctx.content.canonicalElsewhere.get(path);
@@ -55,7 +56,7 @@ ${jsonLd ? raw(`<script type="application/ld+json">${JSON.stringify(jsonLd).repl
 </head>
 <body class="${bodyClass}">
 <a class="skip" href="#main">Skip to content</a>
-${header(ctx, festival, pathway)}
+${header(ctx, festival, pathway, tickets)}
 ${friday(ctx) && isFriday(ctx) && (!festival || path === '/') && !bodyClass.includes('staff') ? fridayRibbon(ctx) : ''}
 <main id="main">${body}</main>
 ${footer(ctx)}
@@ -97,9 +98,13 @@ export function fridayTile(ctx) {
 </a>`;
 }
 
-function header(ctx, festival, pathway) {
+// A festival is in the nav while it's the season: until its homeTo (or last night). Once it's over it
+// leaves the menu (Vivian, 28 Dec: "remove the Christmas theme of the site now as Christmas has past").
+export const inSeason = (f, today) => Boolean(f && f.dates && today <= (f.homeTo || f.dates.to));
+
+function header(ctx, festival, pathway, tickets = '/whats-on#book') {
   const { festivals } = ctx.content;
-  const fest = festival || festivals.find((f) => f.dates && f.dates.to >= ctx.today()) || festivals[0];
+  const fest = festival || festivals.find((f) => inSeason(f, ctx.today())) || null;
   return html`<header class="top">
   <div class="wrap">
     <a class="brand" href="/"><img src="/img/tam-mark-96.png" alt="" width="36" height="36"><span>TAM<b>.TV</b></span></a>
@@ -118,7 +123,7 @@ function header(ctx, festival, pathway) {
     </nav>
     ${pathway ? html`<a class="for-you" href="/for/${pathway.slug}" title="Your pathway"><img class="neon-ico" src="/img/neon/${pathway.icon}.svg" alt="" width="22" height="22"> For you</a>` : html`<a class="for-you" href="/for">Who are you?</a>`}
     <button class="play-site" id="play-site" type="button" aria-pressed="false" title="Turn the site into an instrument: hover to play, click for chords, or use the A–K keys"><span class="ps-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="ps-label">Play</span></button>
-    <a class="btn hot small" href="/whats-on#book">Tickets</a>
+    <a class="btn hot small" href="${tickets}">Tickets</a>
   </div>
 </header>`;
 }
@@ -252,7 +257,7 @@ export function youtubeThumb(v) {
 
 // The Ask TAM drawer: opened from the floating button on every public page.
 export function askDrawer(ctx, pathway) {
-  const qs = pathway ? pathway.questions : ['What’s on this weekend?', 'I’m a musician: how do I play here?', 'Can I hire the venue for a party?', 'Christmas party for 12?'];
+  const qs = pathway ? pathway.questions : ['What’s on this weekend?', 'I’m a musician: how do I play here?', 'Can I hire the venue for a party?', 'A birthday party for 12?'];
   return html`<button class="ask-fab" type="button" id="ask-open" aria-controls="ask-drawer" aria-expanded="false"><img src="/img/neon/ask-tam.svg" alt="" width="36" height="36"> Ask TAM</button>
 <aside class="ask-drawer" id="ask-drawer" aria-label="Ask TAM" hidden>
   <div class="ask-head"><div><img class="ask-avatar" src="/img/neon/ask-tam.svg" alt="" width="40" height="40"><span><b>Ask TAM</b><small>Your guide to nights, gigs, hire and parties</small></span></div><button type="button" class="ask-x" id="ask-close" aria-label="Close">×</button></div>

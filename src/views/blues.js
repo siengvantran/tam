@@ -6,6 +6,7 @@ import { layout } from './layout.js';
 import { PATH, HOST } from '../domain/blues.js';
 import { placeLd } from './ai.js';
 import { londonToUtc } from '../lib/content.js';
+import { bookingData, bookingSection } from './sections.js';
 
 // Old-school blues type: wood-type gig-poster capitals (Ultra), juke-joint display (Rye),
 // a typed sign-up sheet (Special Elite) and 1920s race-record print (Old Standard TT).
@@ -29,9 +30,14 @@ function hostSection(ctx) {
 
 function page(ctx, blues) {
   const first = blues.publicNight(blues.jamDay());
+  // Saturdays TAM's box office sells: book them here, not via What's On or Eventbrite (Vivian, 28 Dec:
+  // "we need to be able for people to get the ticket on that page directly")
+  const selling = blues.saturdays().map((d) => blues.publicNight(d)).filter((n) => n.onSale).map((n) => ctx.content.nightBy.get(n.slug)).filter(Boolean);
+  const ticketHref = (n) => (n.onSale ? '#book' : n.tickets);
   const desc = 'The Great British Blues Jam at TAM, Elephant & Castle: every Saturday afternoon. A host, a house band, and a stage for anyone who plays. Sign up to jam, and leave a note on the Great British Blues Wall.';
   return layout(ctx, {
-    title: 'The Great British Blues Jam', path: PATH, description: desc, scripts: ['/js/blues.js'], og: '/img/og.jpg', bodyClass: 'blues', ambient: null, fonts: BLUES_FONTS,
+    title: 'The Great British Blues Jam', path: PATH, description: desc, scripts: ['/js/blues.js', ...(selling.length ? ['/js/festival.js'] : [])],
+    ...(selling.length ? { tickets: '#book', data: { booking: { ...bookingData(ctx, selling, null), preselect: selling[0].slug, via: '' } } } : {}), og: '/img/og.jpg', bodyClass: 'blues', ambient: null, fonts: BLUES_FONTS,
     jsonLd: { '@context': 'https://schema.org', '@type': 'EventSeries', name: 'The Great British Blues Jam', description: desc, url: `${ctx.cfg.siteUrl}${PATH}`,
       location: placeLd(ctx), organizer: { '@type': 'Organization', name: 'TAM, Temple of Art and Music', url: ctx.cfg.siteUrl },
       subEvent: blues.saturdays().map((d) => blues.publicNight(d)).map((n) => ({ '@type': 'MusicEvent', name: 'The Great British Blues Jam', startDate: londonToUtc(n.date, n.start),
@@ -44,17 +50,18 @@ function page(ctx, blues) {
   <h1 class="bj-title"><span>The Great British</span> <b>Blues Jam</b></h1>
   <div class="bj-rule"><span>Live</span><span>Loud</span><span>Low-down</span></div>
   <p class="bj-lede">A host, a house band, and the stage for anyone who plays. Bring your guitar, your harp, your voice: put your name down for a Saturday and the host will call you up.</p>
-  <div class="ctas"><a class="btn hot" href="#jam">Sign up to jam</a><a class="btn ghost" href="#wall">The Great British Blues Wall</a>${first.tickets ? html`<a class="btn ghost" href="${first.tickets}" target="_blank" rel="noopener">Tickets ↗</a>` : ''}</div>
+  <div class="ctas"><a class="btn hot" href="#jam">Sign up to jam</a><a class="btn ghost" href="#wall">The Great British Blues Wall</a>${first.onSale ? html`<a class="btn ghost" href="#book">Get tickets</a>` : first.tickets ? html`<a class="btn ghost" href="${first.tickets}" target="_blank" rel="noopener">Tickets ↗</a>` : ''}</div>
   <noscript><p>Next: ${first.when}${first.host ? ` · hosted by ${first.host}` : ''}.</p></noscript></div>
   <div class="bj-78" aria-hidden="true"><div class="bj-78-label"><small>TAM Records</small><b>Saturday Blues</b><i>The Great British Blues Jam</i><small>78 RPM · Elephant &amp; Castle</small></div></div>
 </div></section>
+${selling.length ? bookingSection(ctx, { nights: selling, single: selling.length === 1, heading: selling.length === 1 ? `Tickets · ${first.when}` : 'Tickets: pick your Saturday', intro: 'Book here and we’ll email your tickets.' }) : ''}
 ${hostSection(ctx)}
 <section class="section" id="jam"><div class="wrap"><div class="head"><h2 class="chrome">Saturdays</h2><p class="muted">Each week’s host and house band, and who’s down to jam. Put your name down for any Saturday.</p></div>
   <div id="bj-nights" class="bj-nights" aria-live="polite">${blues.saturdays().map((d) => blues.publicNight(d)).map((n, i) => html`<article class="bj-night${i === 0 ? ' next' : ''}">
     <header><div class="label">${n.start}</div><h3>${n.when}</h3></header>
     <p><b>Host:</b> ${n.host || 'announced soon'}. <b>House band:</b> ${n.band.length ? n.band.map((b) => `${b.name}${b.instrument ? ` (${b.instrument})` : ''}`).join(', ') : 'announced soon'}.</p>
     ${n.note ? html`<p class="bj-note">${n.note}</p>` : ''}
-    <p>${n.jammers.length ? `${n.jammers.length} signed up to jam: ${n.jammers.map((j) => `${j.name} (${j.instrument})`).join(', ')}.` : 'Nobody has signed up to jam yet.'} ${n.open ? `${n.spotsLeft} jam spots left.` : 'Sign-ups are closed.'}${n.tickets ? html` <a href="${n.tickets}">Tickets</a>.` : ''}</p>
+    <p>${n.jammers.length ? `${n.jammers.length} signed up to jam: ${n.jammers.map((j) => `${j.name} (${j.instrument})`).join(', ')}.` : 'Nobody has signed up to jam yet.'} ${n.open ? `${n.spotsLeft} jam spots left.` : 'Sign-ups are closed.'}${ticketHref(n) ? html` <a href="${ticketHref(n)}">Tickets</a>.` : ''}</p>
   </article>`)}</div></div></section>
 <section class="section" id="wall"><div class="wrap"><div class="head"><h2 class="chrome">The Great British Blues Wall</h2><p class="muted">Shout-outs, setlists, who blew you away. Leave a note for the jam.</p></div>
   <form class="formbox bj-wall-form" id="bj-wall-form"><div class="fields"><label class="field"><span>Your name</span><input name="name" maxlength="40" required autocomplete="name"></label>
