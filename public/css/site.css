@@ -1996,3 +1996,16 @@ body.ssc-screen { margin: 0; height: 100vh; overflow: hidden; background: #06040
 .om-dates { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; max-width: 640px; }
 .om-dates li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border: 1px solid rgba(255,255,255,.12); border-radius: 12px; }
 .om-dates li.next { border-color: var(--gold, #e8c77a); }
+
+/* January: a light Warhol touch on the home page (src/views/pop.js) */
+.pop-band { padding: 56px 0; background: #111; border-block: 6px solid #ff2e88; }
+.pop-grid { display: grid; grid-template-columns: minmax(220px, 420px) 1fr; gap: 40px; align-items: center; }
+.pop-prints { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; aspect-ratio: 1; }
+.pop-print { position: relative; overflow: hidden; isolation: isolate; }
+.pop-print i { position: absolute; inset: 0; background-size: cover; background-position: center 20%; filter: grayscale(1) brightness(1.9) contrast(2.6); }
+.pop-print::after { content: ''; position: absolute; inset: 0; mix-blend-mode: multiply; }
+.pop-a::after { background: #ff2e88; } .pop-b::after { background: #ffd400; }
+.pop-c::after { background: #19c3ff; } .pop-d::after { background: #ff7a00; }
+.pop-title { font-size: clamp(40px, 7vw, 92px); line-height: 1.02; margin: 6px 0 14px; color: #ffd400; text-shadow: 4px 4px 0 #ff2e88, 8px 8px 0 #19c3ff; text-transform: uppercase; letter-spacing: -.01em; }
+body.pop .ticker { background: #ff2e88; }
+@media (max-width: 720px) { .pop-grid { grid-template-columns: 1fr; gap: 24px; } .pop-prints { max-width: 360px; } .pop-title { font-size: 40px; text-shadow: 3px 3px 0 #ff2e88, 6px 6px 0 #19c3ff; } }
