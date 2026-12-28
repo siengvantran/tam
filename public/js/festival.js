@@ -135,7 +135,7 @@ if (form && B && B.nights.length) {
 
   // Calendar cells and night cards on the page pick a night here.
   document.addEventListener('click', (e) => {
-    const a = e.target.closest('.cal a[data-night]');
+    const a = e.target.closest('.cal a[data-night], a[data-pick-night]'); // the Open Mic and Blues Jam dates list too
     if (!a || !findNight(a.dataset.night)) return;
     e.preventDefault();
     state.night = a.dataset.night; renderNights(); renderTypes(); renderTables(); update();

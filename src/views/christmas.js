@@ -6,13 +6,15 @@
 import { html } from './html.js';
 import { dateParts } from '../lib/content.js';
 
-// The Christmas festival, while it's the season: from homeFrom (default 1 November) to its last night.
+// The Christmas festival, while it's the season: from homeFrom (default 1 November) to homeTo, or its
+// last night. homeTo ends the snow, the tree and the song on the home page when Christmas is over, even if
+// a festival night is still to come (Vivian, 28 Dec: "remove the Christmas theme of the site now").
 export function christmasNow(ctx) {
   const f = ctx.content.festivals.find((x) => x.theme === 'christmas' && x.dates);
   if (!f) return null;
   const from = f.homeFrom || `${f.dates.from.slice(0, 4)}-11-01`;
   const today = ctx.today();
-  return today >= from && today <= f.dates.to ? f : null;
+  return today >= from && today <= (f.homeTo || f.dates.to) ? f : null;
 }
 
 // Twinkling lights on the tree: [left %, top %, colour, delay s]. Placed inside its outline.

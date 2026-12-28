@@ -22,10 +22,10 @@
         "label": "Artists"
       },
       {
-        "title": "Christmas at TAM",
-        "text": "Twenty nights of The Best Christmas Ever, from £10.",
-        "link": "/the-best-christmas-ever",
-        "label": "The festival"
+        "title": "Every Saturday: the Blues Jam",
+        "text": "A host, a house band and a stage for anyone who plays. Come to listen, or bring your instrument.",
+        "link": "/blues-jam",
+        "label": "Blues Jam"
       },
       {
         "title": "Come early, stay late",
@@ -37,7 +37,7 @@
     "questions": [
       "What's on this weekend?",
       "Something bluesy for a date night",
-      "Cheapest night before Christmas?",
+      "Anything free this week?",
       "Who are the cult legends?"
     ],
     "askLine": "Ask me what’s on, and what you’ll love"
@@ -142,30 +142,24 @@
     "slug": "party",
     "who": "I'm planning a party",
     "title": "Your party, our stage",
-    "promise": "Christmas with the team, a birthday, a reunion. Book a table on a festival night, or take over the whole room.",
+    "promise": "A birthday, a team night out, a reunion. Bring your group to a live night, or take over the whole room.",
     "icon": "party",
     "enquiry": "party",
     "nights": {
-      "festival": "best-christmas-ever"
+      "any": true
     },
     "steps": [
       {
-        "title": "Christmas parties",
-        "text": "Groups of 6+ save up to 15%, startup packs save 20%, and small teams can share a Team Table on any festival night.",
-        "link": "/the-best-christmas-ever#book",
-        "label": "Book a festival night"
+        "title": "Bring the group",
+        "text": "Book everyone onto a live night together, from the Blues Jam to Friday Night Live.",
+        "link": "/whats-on",
+        "label": "What's on"
       },
       {
-        "title": "Put your brand on the wall",
-        "text": "Booked your party? Pin your company to the Party Wall.",
-        "link": "/the-best-christmas-ever#wall",
-        "label": "The Party Wall"
-      },
-      {
-        "title": "Go big",
-        "text": "Sponsor a night: tickets, a TAM Christmas Box for every guest, and your name on the festival.",
-        "link": "/the-best-christmas-ever#sponsor",
-        "label": "Sponsorship"
+        "title": "Make it your night",
+        "text": "Put your name on a night at TAM, with tickets for your guests.",
+        "link": "/for/brand",
+        "label": "Partner with TAM"
       },
       {
         "title": "Have the room to yourselves",
@@ -175,9 +169,9 @@
       }
     ],
     "questions": [
-      "Christmas party for 12 people, what's best?",
+      "Birthday party for 12 people, what's best?",
       "Is there a discount for groups?",
-      "What is a Team Table?",
+      "Can we eat before the show?",
       "Can we have the whole venue?"
     ],
     "askLine": "Ask me how to throw your party here"
@@ -191,10 +185,10 @@
     "enquiry": "sponsor",
     "steps": [
       {
-        "title": "Sponsor a festival night",
-        "text": "Bauble, Star and Shard packages, each with tickets and a TAM Christmas Box per guest.",
-        "link": "/the-best-christmas-ever#sponsor",
-        "label": "Packages"
+        "title": "Sponsor a night",
+        "text": "Your name on a night London remembers: tickets for your guests and your brand on the stage screens.",
+        "link": "#enquire",
+        "label": "Enquire"
       },
       {
         "title": "Host a night",
