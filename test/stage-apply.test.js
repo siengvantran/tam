@@ -158,7 +158,7 @@ test('staff make a page from a play enquiry and invite the artist; they confirm 
   const mail = sent.at(-1);
   assert.match(mail.subject, /Your TAM artist page: Clary Campbell Carter/);
   assert.match(mail.html, /pledge to see you live/);
-  assert.match(mail.html, /best show format/);
+  assert.match(mail.html, /match you with the right show/);
   const slug = inv.body.artist.slug;
   assert.equal((await call(`/stage/${slug}`)).status, 404); // not shareable until they confirm 18+
   // the artist opens the link and confirms 18+: the page can be shared, with pledges

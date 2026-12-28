@@ -430,18 +430,25 @@ export function stageDomain(ctx) {
     if (!ctx.mail.enabled()) return;
     const url = `${site()}/stage/in?t=${t}`, page = `${site()}/stage/${a.slug}`;
     const young = a.age === 'under18';
-    const inner = `<h1 style="font-size:28px;margin:0 0 10px">Your TAM artist page${a.act ? `: ${e(a.act)}` : ''}</h1>
+    // Why pledges work for the artist, not just for TAM (Vivian, 28 Dec: "they want to gauge number of audience before
+    // putting in the time and effort for the show; this gives them a sense of financial rewards they can get from the
+    // show, they will enjoy a full house atmosphere")
+    const why = `<h2 style="font-size:20px;margin:22px 0 8px">Why pledges work for you</h2>
+      <p><b>Know your crowd before you commit.</b> Fans pledge to come before a date is set, so you can see how many people want to be there before you put in the time and effort of a show.</p>
+      <p><b>See what the night could earn.</b> Every pledge is a ticket someone has said they’ll buy, so you get a real sense of what your show could bring in before it’s booked.</p>
+      <p><b>Play to a full room.</b> A night built on pledges starts with an audience that’s already said yes: the full-house atmosphere every artist wants.</p>`;
+    const inner = `<h1 style="font-size:28px;margin:0 0 10px">Your TAM artist page is ready${a.act ? `: ${e(a.act)}` : ''}</h1>
       ${a.festivalArtist ? (() => { const g = gigOf(a); return `<p>${g ? `You’re playing <b>${e(g.title)}</b> at TAM on <b>${e(g.weekday)} ${g.day} ${e(g.month)}</b>, and we can’t wait. ` : ''}We’ve made you your own <b>microverse</b> on the TAM Stage: an artist page with your December show as the headline, and pledges from fans who want to see <b>your own headline show at TAM</b>. It’s yours to update and share.</p>`; })()
-    : `<p>Thank you for getting in touch about playing at TAM. We’ve made you an artist page on the <b>TAM Stage</b> from what you sent us. It’s yours to update and share.</p>`}
+    : `<p>Thank you for getting in touch about playing at TAM. We’ve built your artist page on the <b>TAM Stage</b> from what you sent us, and it’s ready for you to make your own.</p>`}
       ${young ? `<p>Because the performer is under 18, the page stays private until TAM has checked it, and a parent or guardian looks after it. The <b>Junior &amp; Youth Open Mic</b> (with JOM Youth Music) is the usual first stage for young performers at TAM.</p>`
-    : `<p><b>Share it</b> with fans, friends, family and the TAM community so they can <b>pledge to see you live</b>. A pledge tells us people will come, and you can make a poster or story card for it in one tap. (First, tick the box on your page to confirm everyone in the act is 18 or over: then the page can be shared.)</p>`}
+    : `${a.festivalArtist ? '' : why}<p><b>Share it</b> with fans, friends, family and the TAM community and ask them to <b>pledge to see you live</b>. You can make a poster or story card for it in one tap. (First, tick the box on your page to confirm everyone in the act is 18 or over: then the page can be shared.)</p>`}
       <p><b>Still keen to play?</b> Tap “Yes, we’d still love to play at TAM” on your page, and add anything we should know (dates, line-up, what you’d like to do).</p>
       <p><b>Update it</b> any time: add a photo, your story, links, a live video and your Instagram, TikTok or YouTube posts. The more you add, and the more pledges you get, the better we can plan your show.</p>
       ${clubButton('Open my page', url)}
-      <p>TAM’s team will use everything you share, and your pledges, to find the best show format at TAM for you: an open night, the Sunday Showcase, Friday Night Live, your own night or a festival spot.</p>
+      <p>As your pledges grow, TAM’s team will match you with the right show: an open night, the Sunday Showcase, Friday Night Live, your own night or a festival spot.</p>
       ${young ? '' : `<p style="font-size:14px">Your page: <a href="${e(page)}">${e(page)}</a></p>`}
       <p style="font-size:13px;color:#8a7f86">The button works once, for 14 days. Ask for a new link any time at ${e(site())}/stage/in (use this email).</p>`;
-    await ctx.mail.send({ to: a.email, subject: `Your TAM artist page${a.act ? `: ${a.act}` : ''}`, html: clubShell(inner, { preheader: 'Your page on the TAM Stage: update it, share it, and gather pledges to see you live.' }), text: `Your TAM artist page: ${url}${young ? '' : `\nShare: ${page}`}` });
+    await ctx.mail.send({ to: a.email, subject: `Your TAM artist page${a.act ? `: ${a.act}` : ''}`, html: clubShell(inner, { preheader: young ? 'Your page on the TAM Stage: update it, and a parent or guardian looks after it.' : 'Your page on the TAM Stage is ready. Share it, gather pledges, and see your crowd before you play.' }), text: `Your TAM artist page: ${url}${young ? '' : `\nShare: ${page}`}` });
   }
 
   // ---------- confirmed pledges ----------
