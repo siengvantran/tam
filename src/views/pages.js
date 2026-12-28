@@ -12,7 +12,7 @@ import { christmasNow, christmasHero } from './christmas.js';
 import { pathwayOf, pathwayTiles } from './pathways.js';
 import { card as stageCard } from './stage.js';
 import { roomTile } from './room.js';
-import { layout, ticker, nightCard, nightHref, when, times, artistChip, youtubeThumb, chatPanel, askTitle, listingPrice, ticketPrice, ticketState, fridayTile, friday, fridayUrl, isBluesJam, BLUES_JAM , ticketSite } from './layout.js';
+import { layout, ticker, nightCard, nightHref, when, times, artistChip, youtubeThumb, chatPanel, askTitle, listingPrice, ticketPrice, ticketState, fridayTile, friday, fridayUrl, isBluesJam, BLUES_JAM , ticketSite, inSeason } from './layout.js';
 import {
   bookingData, bookingSection, datesSection, programmeSection, charitySection, teamTablesSection,
   wallSection, sponsorSection, songSection, visitSection, countdown,
@@ -167,7 +167,7 @@ function home(ctx, d, req) {
   const p = pathwayOf(ctx, req);
   const up = c.upcoming(ctx.today());
   const next = up[0];
-  const fest = c.festivals.find((f) => f.dates && f.dates.to >= ctx.today());
+  const fest = c.festivals.find((f) => inSeason(f, ctx.today())); // a festival's banner goes when its season ends (homeTo)
   const legends = c.artists.filter((a) => a.legend).slice(0, 12);
   const md = ctx.today().slice(5);
   const onThisDay = c.past.filter((e) => e.date.slice(5) === md).slice(0, 4);
@@ -207,7 +207,7 @@ function home(ctx, d, req) {
   // Christmas on the home page (src/views/christmas.js): its own hero replaces the festival banner
   const xm = christmasNow(ctx);
   const sections = xm ? ORDER.filter((k) => k !== 'fest') : ORDER;
-  const questions = p ? p.questions : ['What’s on this weekend?', 'I’m a musician: how do I play here?', 'Can I hire the venue?', 'Christmas party for 12?'];
+  const questions = p ? p.questions : ['What’s on this weekend?', 'I’m a musician: how do I play here?', 'Can I hire the venue?', 'A birthday party for 12?'];
   return page(ctx, {
     path: '/', ambient: xm ? 'snow' : 'stars', song: xm ? songOf(ctx, xm) || c.site.song : c.site.song, og: '/img/og.jpg', pathway: p,
     ...(xm ? { theme: themeOf(xm), festival: xm, scripts: [...featureScripts(xm), '/js/xmas.js'], data: { festival: festivalClient(ctx, xm) } } : {}),
