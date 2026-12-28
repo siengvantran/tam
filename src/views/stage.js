@@ -290,6 +290,8 @@ export function routes(r, ctx, stage) {
       <section class="section"><div class="wrap st-body">
         <div>${v.youtube ? html`<div class="aw-embed aw-yt st-video"><iframe src="https://www.youtube-nocookie.com/embed/${v.youtube}" title="${v.act}, live" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>` : ''}
           ${v.bio && !story ? html`<div class="prose">${v.bio.split(/\n\s*\n/).map((p) => html`<p>${p}</p>`)}</div>` : ''}
+          ${!v.bio && !story ? html`<div class="prose st-intro"><p><b>${v.act}</b>${v.plays ? html` (${v.plays.replace(/^./, (c) => c.toLowerCase())})` : ''} is new on the TAM Stage${v.from ? html`, from ${v.from}` : ''}, and on the way to a night at TAM.</p>
+            <p>Want to see them live? <a href="#pledge">Pledge</a> and tell your friends: every pledge shows TAM there’s a crowd, and brings their show at TAM closer.</p></div>` : ''}
           ${v.posts.length ? html`<h2 class="st-h">From ${v.act}</h2><div class="aw-grid st-posts">${v.posts.map((p) => html`<figure class="aw-post">${rawHtml(embedHtml(p))}${p.caption ? html`<figcaption>${p.caption}</figcaption>` : ''}</figure>`)}</div>` : ''}
           ${v.audience ? audienceSection(v) : ''}</div>
         <aside>${v.links.length || v.epk ? html`<h2>Listen and follow</h2><ul class="st-links">${v.links.map((l) => html`<li><a href="${l}" target="_blank" rel="noopener">${(() => { try { return new URL(l).hostname.replace(/^www\./, ''); } catch { return l; } })()} ↗</a></li>`)}${v.epk ? html`<li><a href="${v.epk}" target="_blank" rel="noopener">Press kit (EPK) ↓</a></li>` : ''}</ul>` : ''}

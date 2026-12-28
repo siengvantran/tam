@@ -29,6 +29,7 @@ import { clubShell, clubButton } from '../services/mailer.js';
 import { escape as e } from '../views/html.js';
 import { londonToday } from '../lib/content.js';
 import { VIBES } from './showcases.js';
+import { fansOnly } from '../services/artist-writer.js';
 import { postOf, POST_HELP, saveVideo, saveImage as savePhoto, dropUpload } from '../lib/media-posts.js';
 
 export const STAGES = [
@@ -301,6 +302,23 @@ export function stageDomain(ctx) {
     const file = `${name.replace(/[^A-Za-z0-9_-]/g, '')}-${crypto.randomBytes(12).toString('hex')}.pdf`;
     await fs.writeFile(path.join(ctx.uploadsDir, file), buf);
     return `/uploads/${file}`;
+  }
+
+  // Write the page's public text from the act's EPK and what the team typed (Vivian, 27 Dec: a page made
+  // from Sara's details and EPK "contains no information"). redo: replace the bio, not only fill the gaps.
+  async function fromEpk(a, { notes = '', redo = false } = {}) {
+    const w = ctx.artistWriter;
+    if (!w || !w.enabled()) return false;
+    let pdf = null;
+    if (a.epk && /^\/uploads\/[\w.-]+\.pdf$/.test(a.epk.url)) pdf = await fs.readFile(path.join(ctx.uploadsDir, path.basename(a.epk.url))).catch(() => null);
+    if (!pdf && !a.bio) return false;
+    const d = await w.draft({ pdf, act: a.act, plays: a.plays, from: a.from, bio: a.bio, notes });
+    if (d.bio && (redo || !a.bio || a.bio.length < 80)) a.bio = d.bio;
+    if (d.plays && !a.plays) a.plays = d.plays;
+    if (d.from && !a.from) a.from = d.from;
+    if (!(a.links || []).length && d.links.length) a.links = cleanLinks(d.links);
+    a.written = { at: iso(), from: pdf ? 'epk' : 'notes' };
+    return true;
   }
 
   function staffView(a) {
@@ -845,6 +863,13 @@ export function stageDomain(ctx) {
           a.decisions = (a.decisions || []).concat({ at: iso(), by: who.name, action: 'edit', message: `Edited ${changed.join(', ')}` });
           break;
         }
+        // rewrite the page text from their EPK (and what's there now): the bio is replaced, gaps filled
+        case 'write': {
+          if (!a.epk && !a.bio) throw fail(400, 'Attach their EPK first (Make a page from an email, with the same email).');
+          if (!(await fromEpk(a, { redo: true }))) throw fail(503, 'Page writing is off: set ANTHROPIC_API_KEY on Railway.');
+          a.decisions = (a.decisions || []).concat({ at: iso(), by: who.name, action: 'write', message: a.epk ? 'Wrote the page from their EPK' : 'Rewrote the page text' });
+          break;
+        }
         case 'note': { const t = text(b.note, 1000); if (!t) throw fail(400, 'Write a note.'); a.notes = (a.notes || []).concat({ at: iso(), by: who.name, text: t }); break; }
         case 'approve':
           if (a.status === 'live') throw fail(409, 'Already live.');
@@ -938,7 +963,7 @@ export function stageDomain(ctx) {
       fill('name', text(b.name, 80));
       fill('plays', text(b.plays, 120));
       fill('from', text(b.from, 80));
-      fill('bio', text(b.bio, 1500));
+      fill('bio', fansOnly(text(b.bio, 1500)));
       if (!(a.links || []).length) a.links = cleanLinks(b.links);
       fill('youtube', ytId(b.youtube));
       // made from their email (Vivian, 1 Dec: "incorporate all the information they've already sent us"):
@@ -956,6 +981,8 @@ export function stageDomain(ctx) {
       // the team unless ticked to show on their page, as EPKs often carry phone numbers.
       if (b.epk) a.epk = { url: await savePdf(b.epk, `epk-${a.id}`), name: text(b.epkName, 120) || 'EPK.pdf', at: iso(), by: who.name };
       if (b.epk || a.epk) a.epkPublic = Boolean(b.epkPublic) && Boolean(a.epk);
+      // a page made from an EPK starts full: Claude writes the story from it (the team can change it in Edit the page text)
+      if (b.epk && b.write !== false) await fromEpk(a, { notes: text(b.note, 1000) }).catch((err) => console.warn(`Stage EPK writer ${a.id}: ${err.message}`));
       a.paths = [...new Set([...(a.paths || []), ...(Array.isArray(b.paths) ? b.paths : []).filter((k) => PATHWAYS[k])])];
       if (['18+', 'under18'].includes(b.age)) a.age = b.age;
       if (a.age === 'under18') a.shareable = false;

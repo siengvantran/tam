@@ -42,6 +42,7 @@ import * as roomPages from './views/room.js';
 import { eventbritePublisher } from './services/eventbrite-publish.js';
 import { socialPublisher } from './services/social.js';
 import { showWriter } from './services/writer.js';
+import { artistWriter } from './services/artist-writer.js';
 import { enquiriesDomain } from './domain/enquiries.js';
 import { conciergeService } from './services/concierge.js';
 import { eventbriteLive } from './services/eventbrite-live.js';
@@ -122,6 +123,7 @@ export async function createApp({ env = process.env, now = () => Date.now(), con
   // The TAM Club: the email list and the loyalty card. Other domains give points through ctx.club.
   ctx.club = clubDomain(ctx);
   // The TAM Stage: every request to play becomes an act with its own microverse (A&R, as a game)
+  ctx.artistWriter = artistWriter(cfg); // drafts an act's page from their EPK (Vivian, 27 Dec)
   ctx.stage = stageDomain(ctx);
   ctx.food = vendorsDomain(ctx); // the food and drink traders at Mercato Metropolitano: /food, claims, pre-orders for TAM nights
   ctx.jom = jomDomain(ctx); // JOM Youth Music × TAM: evergreen pages for every act, claimed by parents
