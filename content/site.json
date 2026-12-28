@@ -20,8 +20,14 @@
     "TEMPLE OF ART AND MUSIC"
   ],
   "song": {
-    "youtubeId": "14S-mbMlF8w",
-    "title": "Andy Warhol: Dana Gillespie’s tribute for Bowie’s birthday",
+    "youtubeId": "jVXxNIpPhos",
+    "title": "Andy Warhol, written by David Bowie for Dana Gillespie",
+    "artist": "danagillespie"
+  },
+  "pop": {
+    "from": "2026-12-29",
+    "to": "2027-01-31",
+    "photo": "/img/dana/wmwm/salford-1973.jpg",
     "artist": "danagillespie"
   },
   "friday": {

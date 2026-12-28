@@ -40,7 +40,7 @@ test('from 28 December the home page and menu are no longer Christmas', async (t
   assert.doesNotMatch(home, /class="fest-link"/, 'The Best Christmas Ever is out of the menu');
   assert.doesNotMatch(home, /Christmas party for 12|Christmas at TAM|Cheapest night before Christmas/);
   assert.doesNotMatch(home, /cXdu_jnTcPI/, 'the site song is no longer the Christmas song');
-  assert.match(home, /14S-mbMlF8w|Andy Warhol/, 'it is Andy Warhol, the song Bowie wrote for Dana (Vivian, 28 Dec)');
+  assert.match(home, /data-youtube="jVXxNIpPhos"/, 'the theme song is Dana’s studio Andy Warhol (Vivian, 28 Dec)');
   assert.equal(headerTickets(home), '/whats-on#book');
   // the last festival night is still on sale on its own page
   assert.equal((await s.call('/the-best-christmas-ever')).status, 200);

@@ -88,3 +88,13 @@ for (const b of document.querySelectorAll('[data-share-poster]')) {
     } catch { /* cancelled */ }
   });
 }
+
+// Home page "Play the song" (src/views/pop.js): start the theme song in the player bar
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('[data-play-song]');
+  if (!b) return;
+  const play = document.getElementById('syn-play');
+  if (play && play.getAttribute('aria-pressed') !== 'true') play.click();
+  const bar = document.getElementById('syn');
+  if (bar) bar.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+});

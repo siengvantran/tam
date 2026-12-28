@@ -9,6 +9,7 @@ import { serveIcs } from './seo.js';
 import { venueLd, placeLd, availability } from './ai.js';
 import { featuredNow, featuredHero } from './featured.js';
 import { christmasNow, christmasHero } from './christmas.js';
+import { popNow, popSection } from './pop.js';
 import { pathwayOf, pathwayTiles } from './pathways.js';
 import { card as stageCard } from './stage.js';
 import { roomTile } from './room.js';
@@ -209,7 +210,7 @@ function home(ctx, d, req) {
   const sections = xm ? ORDER.filter((k) => k !== 'fest') : ORDER;
   const questions = p ? p.questions : ['What’s on this weekend?', 'I’m a musician: how do I play here?', 'Can I hire the venue?', 'A birthday party for 12?'];
   return page(ctx, {
-    path: '/', ambient: xm ? 'snow' : 'stars', song: xm ? songOf(ctx, xm) || c.site.song : c.site.song, og: '/img/og.jpg', pathway: p,
+    path: '/', ambient: xm ? 'snow' : 'stars', ...(!xm && popNow(ctx) ? { bodyClass: 'pop' } : {}), song: xm ? songOf(ctx, xm) || c.site.song : c.site.song, og: '/img/og.jpg', pathway: p,
     ...(xm ? { theme: themeOf(xm), festival: xm, scripts: [...featureScripts(xm), '/js/xmas.js'], data: { festival: festivalClient(ctx, xm) } } : {}),
     jsonLd: venueLd(ctx), // address, opening hours, how to book: for search and AI assistants
     body: html`
@@ -230,6 +231,7 @@ ${xm ? christmasComingUp(ctx, xm, avail) : ''}
   </div>
   <div class="wrap">${pathwayTiles(ctx, p)}${p ? html`<p class="small"><button type="button" class="linkish" data-forget-path>Not you? Choose again</button></p>` : ''}</div>
 </section>
+${xm ? '' : popSection(ctx, popNow(ctx))}
 ${featuredHero(ctx, featuredNow(ctx))}
 ${ticker(c.site.ticker || [])}
 ${sections.map((k) => S[k])}`,
