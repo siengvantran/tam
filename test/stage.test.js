@@ -39,10 +39,13 @@ test('a request to play becomes a microverse: the artist vets their page, staff 
   await wait(1);
   const a0 = app.ctx.db.arArtists.find((a) => a.email === 'jo@band.test');
   assert.ok(a0, 'an act was made');
-  assert.equal(a0.source, 'Sunday Showcase call-out');
+  assert.equal(a0.source, 'Showcase Night call-out');
   assert.deepEqual(a0.links, ['https://instagram.com/jowaves']);
   const mail = sent.find((m) => m.to[0] === 'jo@band.test' && /Your TAM artist page/.test(m.subject));
   assert.match(mail.html, /pledge to see you live/); // an enquiry gets the invitation to update and share their page
+  // and why pledges are worth it to them (Vivian, 28 Dec): gauge the crowd, what the night could earn, a full house
+  assert.match(mail.html, /Why pledges work for you[\s\S]*Know your crowd before you commit[\s\S]*See what the night could earn[\s\S]*Play to a full room/);
+  assert.match(mail.html, /valid for 14 days<\/b> and works once\. When it expires, request a new one/); // Vivian, 28 Dec
   assert.ok(mail, 'they get a link to build their page');
 
   // not public until TAM puts it live
@@ -113,7 +116,7 @@ test('a request to play becomes a microverse: the artist vets their page, staff 
   assert.equal((await call(`/api/stage/manage/${a.id}`, { method: 'POST', headers: staff, body: { action: 'advance' } })).body.artist.stage, 3);
   // goals for the next planet show what's left
   const v = (await call('/api/stage/me', { cookie })).body.artist;
-  assert.ok(v.goals.some((g) => /Sunday Showcase/.test(g.label) && !g.done));
+  assert.ok(v.goals.some((g) => /Showcase Night/.test(g.label) && !g.done));
   assert.equal(v.messages[0].message, 'See you at the Blues Jam');
 
   // the staff notes and ratings never show on the public page

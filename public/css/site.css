@@ -924,7 +924,7 @@ body.xm-playing .xm-hero { box-shadow: inset 0 -2px 0 rgba(255,215,120,calc(var(
 @media (max-width: 860px) { .xm-tree { width: min(46vw, 210px); } .xm-hero { padding-top: 18px; } }
 @media (max-width: 860px) { .xm-tree { width: min(36vw, 160px); } }
 
-/* ---------- TAM Sunday Showcases (src/views/showcases.js) ---------- */
+/* ---------- TAM Showcase Nights (src/views/showcases.js) ---------- */
 .sc-hero { position: relative; overflow: hidden; }
 .sc-hero .wrap { display: block; position: relative; }
 .sc-spot { position: absolute; top: -40%; right: -10%; width: 70%; height: 180%; pointer-events: none; z-index: -1;
@@ -940,7 +940,7 @@ body.xm-playing .xm-hero { box-shadow: inset 0 -2px 0 rgba(255,215,120,calc(var(
 .sc-dates { margin: 10px 0 0; border-top: 1px solid var(--line); padding-top: 8px; } .sc-dates li { padding: 4px 0; }
 .sc-form .field select, .sc-form .field input, .sc-form .field textarea { width: 100%; }
 
-/* ---------- Sunday Showcase: the tree and its presents ---------- */
+/* ---------- Showcase Night: the tree and its presents ---------- */
 .sc-xmas { position: relative; overflow: hidden; background: radial-gradient(ellipse at 50% 30%, rgba(255,210,120,.10), transparent 60%); }
 .sc-snow { position: absolute; inset: 0; pointer-events: none; opacity: .55;
   background-image: radial-gradient(2px 2px at 20px 30px, #fff, transparent), radial-gradient(1.5px 1.5px at 90px 110px, #fff, transparent), radial-gradient(2.5px 2.5px at 160px 60px, #fff, transparent), radial-gradient(1.5px 1.5px at 230px 160px, #fff, transparent);
@@ -1007,7 +1007,7 @@ body.xm-playing .xm-hero { box-shadow: inset 0 -2px 0 rgba(255,215,120,calc(var(
 .sc-media { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); gap: 10px; margin-top: 12px; }
 .sc-media video, .sc-media img { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 12px; background: #000; }
 .sc-media img { aspect-ratio: 4 / 5; }
-/* the Sunday Showcase line-up carousel (src/views/showcases.js) */
+/* a Showcase Night line-up carousel (src/views/showcases.js) */
 .sc-fx .fx-title { font-size: clamp(38px, 5.4vw, 80px); }
 .sc-fx-name { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 14px 12px; display: grid; gap: 2px; text-align: left; pointer-events: none; background: linear-gradient(transparent, rgba(5,2,12,.92)); border-radius: 0 0 inherit inherit; }
 .sc-fx-name b { font: 400 clamp(18px, 2vw, 26px)/1.05 var(--f-space); text-transform: uppercase; color: #fff; letter-spacing: .03em; }
@@ -1017,7 +1017,7 @@ body.xm-playing .xm-hero { box-shadow: inset 0 -2px 0 rgba(255,215,120,calc(var(
 .sc-fx-blank span { position: absolute; font: 400 clamp(60px, 9vw, 120px) var(--f-space); color: var(--fx); text-shadow: 0 0 24px var(--fx2); }
 .sc-fx-tba .sc-fx-name b { color: #cfc6dc; }
 
-/* ---------- Sunday Showcase: The Best Christmas Ever's Shard tree behind the presents ---------- */
+/* ---------- Showcase Night: The Best Christmas Ever's Shard tree behind the presents ---------- */
 .sc-scene { position: relative; min-height: clamp(520px, 60vw, 760px); align-content: end; }
 .sc-shard { position: absolute; left: 50%; bottom: 40px; width: min(62vw, 400px); transform: translateX(-50%); pointer-events: none; z-index: 0; }
 .sc-shard .sc-star { position: absolute; left: 50%; top: -9%; width: 34%; transform: translateX(-50%); z-index: 2; filter: drop-shadow(0 0 16px rgba(255,214,120,.95)); animation: sc-star 3s ease-in-out infinite; }
@@ -1105,7 +1105,7 @@ body.xm-playing .xm-hero { box-shadow: inset 0 -2px 0 rgba(255,215,120,calc(var(
 .va-src { font: 400 12px var(--f-space); letter-spacing: .2em; text-transform: uppercase; color: var(--v-3); }
 .va-press-list p { margin: 8px 0 0; color: #d8cfc4; }
 
-/* ---------- The Sunday Showcase brand: its mark and wordmark, and "Sunday Showcase × TAM" ---------- */
+/* ---------- A Showcase Night brand: its mark and wordmark, and "Showcase Night × TAM" ---------- */
 .ss-lockup { display: inline-flex; align-items: center; gap: 12px; line-height: 1; }
 .ss-lockup img { width: 56px; height: 56px; filter: drop-shadow(0 0 12px rgba(255,200,110,.45)); }
 .ss-word { display: grid; gap: 2px; }
@@ -1172,7 +1172,7 @@ body.xm-playing .xm-hero { box-shadow: inset 0 -2px 0 rgba(255,215,120,calc(var(
 .ro-sugg li { padding: 8px 0; border-bottom: 1px solid var(--line); }
 @media (max-width: 600px) { .ro-slot { grid-template-columns: minmax(0, 1fr); } }
 
-/* ---------- Sunday Showcase brand, Gen Z: wavy sun-and-mic sticker, lowercase type, a lime "showcase" sticker ---------- */
+/* ---------- Showcase Night brand, Gen Z: wavy sun-and-mic sticker, lowercase type, a lime "showcase" sticker ---------- */
 .ss-lockup { gap: 10px; }
 .ss-lockup img { filter: none; transform: rotate(-4deg); }
 .ss-word { gap: 4px; justify-items: start; }
@@ -1233,7 +1233,7 @@ body.xm-playing .xm-hero { box-shadow: inset 0 -2px 0 rgba(255,215,120,calc(var(
 .sc-m-wall { margin: 8px 0; } .sc-m-wall summary { cursor: pointer; font-weight: 600; }
 .sc-artist .ar-act h2 { margin: 0 0 4px; } .sc-artist .ar-add { margin: 12px 0; }
 
-/* ---------- showcase.tam.tv: the Sunday Showcase microsite, for a Gen Z crowd ---------- */
+/* ---------- showcase.tam.tv: a Showcase Night microsite, for a Gen Z crowd ---------- */
 .ss-site { --v-bg: #0d0614; --v-1: #d4ff3c; --v-2: #ff3ea5; --v-3: #4d7cff; --v-ink: #fff; background: #0d0614; }
 .ssx-hero { position: relative; overflow: hidden; padding: clamp(60px, 10vw, 130px) 0 clamp(40px, 6vw, 80px); text-align: center;
   background: radial-gradient(circle at 20% 20%, rgba(255,62,165,.28), transparent 45%), radial-gradient(circle at 80% 30%, rgba(77,124,255,.28), transparent 45%), radial-gradient(circle at 50% 100%, rgba(212,255,60,.18), transparent 50%); }
@@ -1782,13 +1782,13 @@ body.pz .foot, body.pz .cl-strip { display: none; }
 .top .brand { flex: none; white-space: nowrap; }
 @media (min-width: 921px) and (max-width: 1500px) { .nav { gap: 14px; } .nav a { font-size: 14px; } .top .wrap { gap: 14px; } }
 @media (min-width: 921px) and (max-width: 1080px) { .top .brand span { display: none; } }
-/* Sunday Showcase: share the poster */
+/* Showcase Night: share the poster */
 .sc-poster { display: flex; gap: 16px; align-items: center; margin: 18px 0; padding: 12px; border: 1px solid rgba(232,199,122,.4); border-radius: 16px; background: rgba(0,0,0,.28); max-width: 460px; }
 .sc-poster img { width: 108px; height: auto; border-radius: 10px; display: block; }
 .sc-poster b { font-family: var(--f-space); font-size: 22px; letter-spacing: .04em; color: var(--gold, #e8c77a); }
 .sc-poster p { margin: 2px 0 6px; }
 .sc-poster-dl a { color: #d4ff3c; }
-/* Sunday Showcase: live on the night (act page) */
+/* Showcase Night: live on the night (act page) */
 .va-live .va-panel + .va-panel { margin-top: 22px; }
 .va-reacts { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 6px; }
 .va-react { font-size: 34px; line-height: 1; padding: 14px 16px; border-radius: 18px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); cursor: pointer; transition: transform .15s; }
@@ -1921,7 +1921,7 @@ body.ssc-screen { margin: 0; height: 100vh; overflow: hidden; background: #06040
 .ssc-screen:not(.is-idle) .ssc-note.in { transform: none; }
 .ssc-screen:not(.is-idle) .ssc-note p { font-size: 3.2vh; }
 
-/* TAM Stage: from the audience (photos and messages from the act's Sunday Showcase) */
+/* TAM Stage: from the audience (photos and messages from the act's Showcase Night) */
 .st-aud { margin-top: 2.5rem; }
 .st-aud-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 1rem 0; }
 .st-aud-photos figure { margin: 0; position: relative; }

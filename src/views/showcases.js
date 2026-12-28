@@ -1,4 +1,4 @@
-// TAM Sunday Showcases: a call-out for artists who want to play a future
+// TAM Showcase Nights: a call-out for artists who want to play a future
 // showcase. The way in is TAM's open mic circuit: come to an open night, meet
 // the host, then register your interest (it lands in /admin as an enquiry,
 // kind "perform", and is emailed to the box office). Words and the circuit
@@ -36,10 +36,10 @@ function posterBox(p, l) {
   if (!p) return '';
   const day = l.when.replace(/ \d{4}$/, '');
   return html`<div class="sc-poster">
-    <a href="${p.post}" target="_blank" rel="noopener"><img src="${p.post}" alt="Poster: Sunday Showcase, ${day}" width="270" height="338" loading="lazy"></a>
+    <a href="${p.post}" target="_blank" rel="noopener"><img src="${p.post}" alt="Poster: Showcase Night, ${day}" width="270" height="338" loading="lazy"></a>
     <div><b>Share the poster</b><p class="small">Post it, add it to your story, send it to friends.</p>
     <p class="sc-poster-dl small"><a href="${p.post}" download>Instagram post</a> · <a href="${p.story}" download>Story</a> · <a href="${p.wide}" download>Facebook</a></p>
-    <button type="button" class="btn ghost small" data-share-poster="${p.post}" data-text="Sunday Showcase at TAM, ${day}: new acts, one stage, free entry. Doors ${(l.night && l.night.doors) || ''}." data-url="https://${p.host}" hidden>Share</button></div></div>`;
+    <button type="button" class="btn ghost small" data-share-poster="${p.post}" data-text="Showcase Night at TAM, ${day}: new acts, one stage, free entry. Doors ${(l.night && l.night.doors) || ''}." data-url="https://${p.host}" hidden>Share</button></div></div>`;
 }
 
 export function lineupCarousel(l, { base = '', poster = null } = {}) {
@@ -52,7 +52,7 @@ export function lineupCarousel(l, { base = '', poster = null } = {}) {
   <div class="fx-grid" aria-hidden="true"></div>
   <div class="wrap fx-in">
     <div class="fx-copy">
-      <div class="fx-kicker"><span class="fx-dot"></span>Sunday Showcase · the line-up</div>
+      <div class="fx-kicker"><span class="fx-dot"></span>Showcase Night · the line-up</div>
       <h2 class="fx-title">${l.when.replace(/ \d{4}$/, '')}</h2>
       <p class="fx-when">${l.count} acts${l.night ? html` · ${l.night.title}${l.night.doors ? html` · doors ${l.night.doors}` : ''}` : ''}</p>
       <p class="fx-lede">${named.length === l.count ? 'Meet every act before the night.' : `${named.length} of ${l.count} acts revealed so far.`} Tap an act to step into their world, invite your friends, and vote them into the Christmas Showcase Special.</p>
@@ -143,7 +143,7 @@ ${thisWeek(ctx, showcase)}
 ${n ? html`${bookingSection(ctx, { nights: [n], single: true, heading: `Free tickets · ${l.when.replace(/ \d{4}$/, '')}`, intro: `Entry is free: book your place and we'll email your tickets. Doors ${n.doors}.` })}
 <section class="section sc-give" id="donate"><div class="wrap narrow"><div class="sc-give-in">
   <div class="label">Pay it forward</div><h2>Keep grassroots music live at TAM</h2>
-  <p>The Sunday Showcase is free, so new artists get a real stage, a real sound system and a real crowd. If you can, add a donation: it keeps the lights on and the stage open for the next act.</p>
+  <p>A Showcase Night is free, so new artists get a real stage, a real sound system and a real crowd. If you can, add a donation: it keeps the lights on and the stage open for the next act.</p>
   ${n.donate ? html`<a class="btn hot" href="${n.donate}" target="_blank" rel="noopener">Donate ↗</a><p class="small muted">Donations are taken safely on Eventbrite.</p>` : html`<p class="small muted">You can also give on the night, at the bar.</p>`}
 </div></div></section>` : ''}
 <section class="section"><div class="wrap"><div class="head"><h2 class="chrome">How to get a showcase</h2></div>
@@ -190,13 +190,13 @@ function actPage(ctx, showcase, { l, a }) {
   const others = l.acts.filter((x) => !x.tba);
   const i = others.findIndex((x) => x.slug === a.slug);
   const prev = others[(i - 1 + others.length) % others.length], nxt = others[(i + 1) % others.length];
-  const invite = `Come and see ${a.name} at TAM's Sunday Showcase, ${day}${l.night && l.night.doors ? `, doors ${l.night.doors}` : ''}. TAM, Elephant & Castle. ${url}`;
-  const desc = `${a.name}${a.plays ? `, ${a.plays}` : ''}: Act ${a.n} at TAM's Sunday Showcase, ${l.when}. Invite your friends, and vote for ${a.name} at the Christmas Showcase Special.`;
+  const invite = `Come and see ${a.name} at TAM's Showcase Night, ${day}${l.night && l.night.doors ? `, doors ${l.night.doors}` : ''}. TAM, Elephant & Castle. ${url}`;
+  const desc = `${a.name}${a.plays ? `, ${a.plays}` : ''}: Act ${a.n} at TAM's Showcase Night, ${l.when}. Invite your friends, and vote for ${a.name} at the Christmas Showcase Special.`;
   return layout(ctx, {
-    title: `${a.name} · Sunday Showcase`, path: a.href, description: desc, og: a.photo || '/img/og.jpg', scripts: ['/js/showcase-act.js'], bodyClass: `sc-actpage vibe-${a.vibe}${a.song ? ' has-song' : ''}`, ambient: null,
+    title: `${a.name} · Showcase Night`, path: a.href, description: desc, og: a.photo || '/img/og.jpg', scripts: ['/js/showcase-act.js'], bodyClass: `sc-actpage vibe-${a.vibe}${a.song ? ' has-song' : ''}`, ambient: null,
     // their song plays through Tamalume (the player bar); the page pulses to its beat
     ...(a.song ? { song: { youtubeId: a.song.youtubeId, title: a.song.title || `${a.name} live` }, data: { festival: { song: { bpm: a.song.bpm || 100 } } } } : {}),
-    jsonLd: { '@context': 'https://schema.org', '@type': 'MusicEvent', name: `Sunday Showcase: ${a.name}`, startDate: l.date, url,
+    jsonLd: { '@context': 'https://schema.org', '@type': 'MusicEvent', name: `Showcase Night: ${a.name}`, startDate: l.date, url,
       performer: { '@type': 'PerformingGroup', name: a.name, ...(a.links.length ? { sameAs: a.links.map((k) => k.url) } : {}) },
       location: { '@type': 'MusicVenue', name: 'TAM, Temple of Art and Music', address: { '@type': 'PostalAddress', postalCode: 'SE1 6DR', addressLocality: 'London' } },
       ...(a.photo ? { image: `${ctx.cfg.siteUrl}${a.photo}` } : {}) },
@@ -204,7 +204,7 @@ function actPage(ctx, showcase, { l, a }) {
   <div class="va-bg" aria-hidden="true"></div><div class="va-snow" aria-hidden="true"></div>
   <div class="wrap va-in">
     <div class="va-vibes">${vibeMark(a)}</div>
-    <a class="va-brand" href="${PATH}#line-up" aria-label="Sunday Showcase × TAM: the line-up">${showcaseTitle()}</a>
+    <a class="va-brand" href="${PATH}#line-up" aria-label="Showcase Night × TAM: the line-up">${showcaseTitle()}</a>
     <p class="va-kicker">Act ${a.n} · ${day}</p>
     <h1 class="va-name">${a.name}</h1>
     ${a.plays ? html`<p class="va-plays">${a.plays}</p>` : ''}
@@ -214,7 +214,7 @@ function actPage(ctx, showcase, { l, a }) {
   </div>
 </section>
 <section class="section va-live" id="live"><div class="wrap narrow"><div class="va-panel">
-  <div class="label">Live at the Sunday Showcase</div><h2>Cheer ${a.name} on the big screen</h2>
+  <div class="label">Live at a Showcase Night</div><h2>Cheer ${a.name} on the big screen</h2>
   <p class="muted">Tap to send a reaction: it floats up the screen while ${a.name} is on.</p>
   <div class="va-reacts" data-react="/api/showcases/${l.date}/act/${a.slug}/react">${REACTIONS.map((e) => e === 'tam'
     ? html`<button type="button" class="va-react va-react-tam" data-emoji="tam" aria-label="Send the TAM logo"><img src="/img/tam-mark-96.png" alt="" width="40" height="40"></button>`
@@ -268,7 +268,7 @@ ${worldMap(a)}
     <div class="label">Invite your friends</div><h2>Bring a crowd for ${a.name}</h2>
     <p>Pick a picture for your invite card, then send it. It carries the night: ${day}${l.night && l.night.doors ? html`, doors ${l.night.doors}` : ''}, at TAM, Elephant & Castle.</p>
     ${pics.length > 1 ? html`<fieldset class="va-pick"><legend class="small muted">Choose the picture</legend>${pics.map((src, k) => html`<label><input type="radio" name="card-pic" value="${src}" ${k === 0 ? 'checked' : ''}><img src="${src}" alt="Picture ${k + 1}" width="72" height="90" loading="lazy"></label>`)}</fieldset>` : ''}
-    <div class="va-share" data-share data-url="${url}" data-text="${invite}" data-title="${a.name} · Sunday Showcase × TAM" data-file="${a.slug}-sunday-showcase.png">
+    <div class="va-share" data-share data-url="${url}" data-text="${invite}" data-title="${a.name} · Showcase Night × TAM" data-file="${a.slug}-sunday-showcase.png">
       <button class="btn va-btn" type="button" data-native hidden>Send the card</button>
       <button class="btn ghost" type="button" data-save>Save the card</button>
       <a class="btn ghost" href="https://wa.me/?text=${encodeURIComponent(invite)}" target="_blank" rel="noopener">WhatsApp</a>
@@ -288,7 +288,7 @@ ${worldMap(a)}
 </div></div></section>
 <section class="section va-xmas" id="xmas"><div class="sc-snow" aria-hidden="true"></div>${shardTree('va-tree')}<div class="wrap narrow"><div class="va-panel va-xpanel">
   <div class="label">✦ The Best Christmas Ever ✦</div><h2>Want ${a.name} at the Christmas Showcase Special?</h2>
-  <p>The best of TAM’s Sunday Showcases get a spot at the Christmas Showcase Special, part of <a href="${festUrl}">The Best Christmas Ever</a>${fest && fest.dates ? html` (${dateRange(fest.dates)})` : ''}. Tell us you want to see ${a.name} there.</p>
+  <p>The best of TAM’s Showcase Nights get a spot at the Christmas Showcase Special, part of <a href="${festUrl}">The Best Christmas Ever</a>${fest && fest.dates ? html` (${dateRange(fest.dates)})` : ''}. Tell us you want to see ${a.name} there.</p>
   <button class="btn hot va-want" type="button" data-want="/api/showcases/${l.date}/act/${a.slug}/want">✦ I want to see ${a.name} at Christmas</button>
   <p class="va-count" data-want-count aria-live="polite">${a.wants ? `${a.wants} ${a.wants === 1 ? 'person wants' : 'people want'} to see ${a.name} at Christmas` : `Be the first to ask for ${a.name}`}</p>
 </div></div></section>
@@ -297,17 +297,17 @@ ${worldMap(a)}
 </div></nav>`,
   });
 }
-// The Sunday Showcase brand: its mark (a sun rising over the stage) and its wordmark.
-export const showcaseLockup = (cls = '') => html`<span class="ss-lockup ${cls}"><img src="/img/sunday-showcase-mark.svg" alt="" width="56" height="56"><span class="ss-word"><i>Sunday</i><b>Showcase</b></span></span>`;
-// "Sunday Showcase × TAM": TAM in TAM's own lettering, with its mark.
-export const showcaseTitle = () => html`<span class="ss-title"><span class="ss-t-ss"><i>Sunday</i> <b>Showcase</b></span><span class="ss-x">×</span><span class="ss-t-tam"><img src="/img/tam-mark-96.png" alt="" width="40" height="40">TAM</span></span>`;
+// A Showcase Night brand: its mark (a sun rising over the stage) and its wordmark.
+export const showcaseLockup = (cls = '') => html`<span class="ss-lockup ${cls}"><img src="/img/sunday-showcase-mark.svg" alt="" width="56" height="56"><span class="ss-word"><i>Showcase</i><b>Night</b></span></span>`;
+// "Showcase Night × TAM": TAM in TAM's own lettering, with its mark.
+export const showcaseTitle = () => html`<span class="ss-title"><span class="ss-t-ss"><i>Showcase</i> <b>Night</b></span><span class="ss-x">×</span><span class="ss-t-tam"><img src="/img/tam-mark-96.png" alt="" width="40" height="40">TAM</span></span>`;
 
 // The wall: notes from fans (shown once checked), and the act's own YouTube and Instagram posts.
 const embedOf = (w) => raw(embedHtml(w)); // Instagram, TikTok, Facebook, YouTube, or their own photo or video
 function wall(a, l, showcase) {
   const items = showcase.wallShown(l.date, a.slug);
   return html`<section class="section aw" id="wall" aria-labelledby="aw-h"><div class="wrap">
-  <div class="head"><div class="label">The wall</div><h2 id="aw-h">${a.name}’s wall</h2><p class="muted">Leave ${a.name} a note: why you’re coming, a song you want to hear, good luck for Sunday.</p></div>
+  <div class="head"><div class="label">The wall</div><h2 id="aw-h">${a.name}’s wall</h2><p class="muted">Leave ${a.name} a note: why you’re coming, a song you want to hear, good luck for the night.</p></div>
   <form class="aw-form" id="aw-form" data-wall="/api/showcases/${l.date}/act/${a.slug}/wall" novalidate>
     <label class="field"><span>Your name</span><input name="name" maxlength="40" required autocomplete="given-name"></label>
     <label class="field aw-msg"><span>Your note</span><textarea name="message" maxlength="280" rows="2" required></textarea></label>
@@ -375,7 +375,7 @@ function artistPage(ctx, signIn = false) {
   <h1 class="chrome gold">Your artist page</h1>
   ${signIn ? html`<p id="ar-signing" class="lede">Signing you in…</p>` : ''}
   <form class="formbox" id="ar-login" ${signIn ? 'hidden' : ''} novalidate>
-    <p>Playing a Sunday Showcase? Type the email TAM has for you and we’ll send you a link to sign in.</p>
+    <p>Playing a Showcase Night? Type the email TAM has for you and we’ll send you a link to sign in.</p>
     <label class="field"><span>Your email</span><input name="email" type="email" required autocomplete="email"></label>
     <button class="btn hot" type="submit">Email me a sign-in link</button><p class="small muted" role="status" aria-live="polite" data-ar-msg></p>
     <p class="small muted">Not working? Ask Vivian at TAM to add your email to your act.</p>
@@ -388,9 +388,9 @@ function artistPage(ctx, signIn = false) {
 // Staff: who's in this week's showcase, in running order.
 function manage(ctx) {
   return layout(ctx, {
-    title: 'Sunday Showcase: line-up', path: `${PATH}/manage`, noindex: true, ambient: null, scripts: ['/js/showcases-manage.js', '/js/running-order.js'], bodyClass: 'staff',
+    title: 'Showcase Night: line-up', path: `${PATH}/manage`, noindex: true, ambient: null, scripts: ['/js/showcases-manage.js', '/js/running-order.js'], bodyClass: 'staff',
     body: html`<section class="section"><div class="wrap narrow">
-    <div class="label">TAM back office</div><h1 class="chrome gold">Sunday Showcases</h1>
+    <div class="label">TAM back office</div><h1 class="chrome gold">Showcase Nights</h1>
     <p><a class="btn ghost small" href="${PATH}#this-sunday" target="_blank" rel="noopener">See the tree ↗</a> <a class="btn ghost small" href="https://${ctx.cfg.showcaseHost}/" target="_blank" rel="noopener">showcase.tam.tv ↗</a> <a class="btn ghost small" href="/api/showcases/crew.csv">The Showcase Crew (CSV)</a> <a class="btn ghost small" href="/shows">Shows</a></p>
     <div class="formbox" id="team-login" hidden><h3>Sign in</h3><p class="small muted">Sign in at <a href="/shows">/shows</a> with your work email, then come back here.</p></div>
     <div id="sc-manage" hidden></div></div></section>`,
@@ -406,7 +406,7 @@ export function routes(r, ctx, showcase) {
   r.get(`${PATH}/artist/sign-in`, (req, res) => respond(res, artistPage(ctx, true)));
   r.get(`${PATH}/:date/:act`, (req, res, { params }) => {
     const x = showcase.act(params.date, params.act);
-    if (!x) return respond(res, layout(ctx, { title: 'Not here', path: req.url, noindex: true, body: html`<section class="section"><div class="wrap narrow"><h1 class="chrome">That act isn’t here</h1><p><a href="${PATH}#line-up">See the Sunday Showcase line-up</a>.</p></div></section>` }), 404);
+    if (!x) return respond(res, layout(ctx, { title: 'Not here', path: req.url, noindex: true, body: html`<section class="section"><div class="wrap narrow"><h1 class="chrome">That act isn’t here</h1><p><a href="${PATH}#line-up">See a Showcase Night line-up</a>.</p></div></section>` }), 404);
     respond(res, actPage(ctx, showcase, x));
   });
   r.get('/showcases', (req, res) => redirect(res, PATH, 301));

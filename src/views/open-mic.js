@@ -77,7 +77,7 @@ ${selling.length ? bookingSection(ctx, { nights: selling, single: selling.length
   <h2 class="chrome">Dr. Pat Hinds</h2>
   <p>Pat plays the harp guitar. He has played the Royal Albert Hall, his videos have millions of views, and every second and fourth Wednesday he hands TAM's stage to you.</p>
   <p><a class="btn ghost" href="${FNL}/pat" target="_blank" rel="noopener">Watch Pat play ↗</a> <a class="btn ghost" href="https://pathinds.com/" target="_blank" rel="noopener">pathinds.com ↗</a></p>
-  <p class="muted">Ready for a full set? The best acts from the open nights get a <a href="/sunday-showcases">Sunday Showcase</a>.</p>
+  <p class="muted">Ready for a full set? The best acts from the open nights get a <a href="/sunday-showcases">Showcase Night</a>.</p>
 </div></section>
 
 <section class="section om-coming" id="coming-up"><div class="wrap"><div class="head"><h2 class="chrome">Coming up</h2><p class="muted">Every second and fourth Wednesday. Free: RSVP for the guest list.</p></div>

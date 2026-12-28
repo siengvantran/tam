@@ -1,4 +1,4 @@
-// The Sunday Showcase on the night (src/domain/showcases.js, "the big screen"):
+// A Showcase Night on the night (src/domain/showcases.js, "the big screen"):
 //   /sunday-showcases/screen   the projector: whoever is on, with a QR to their page,
 //                              reactions from phones floating up, and headline pledges
 //   /sunday-showcases/control  staff, on a phone: pick who's on, in running order
@@ -20,12 +20,12 @@ export function routes(r, ctx, showcase) {
     const site = `https://${ctx.cfg.showcaseHost}`;
     const control = `${ctx.cfg.siteUrl}${PATH}/control`;
     respond(res, `<!doctype html>${html`<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sunday Showcase · on the big screen</title><meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#06040a">
+<title>Showcase Night · on the big screen</title><meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#06040a">
 <link rel="icon" type="image/png" href="/img/favicon-48.png"><link rel="stylesheet" href="${FONTS}"><link rel="stylesheet" href="/css/site.css"></head>
 <body class="ssc-screen is-idle" data-date="${date}" data-site="${site}" data-base="${ctx.cfg.siteUrl}">
 <div class="ssc-bg" id="ssc-bg" aria-hidden="true"></div>
 <canvas class="ssc-viz" id="ssc-viz" aria-hidden="true"></canvas>
-<header class="ssc-top"><img src="/img/tam-logo-640.png" alt="TAM" class="ssc-tam"><div><div class="ssc-k">Temple of Art &amp; Music</div><div class="ssc-t">Sunday Showcase${l ? html` · ${l.when.replace(/ \d{4}$/, '')}` : ''}</div></div></header>
+<header class="ssc-top"><img src="/img/tam-logo-640.png" alt="TAM" class="ssc-tam"><div><div class="ssc-k">Temple of Art &amp; Music</div><div class="ssc-t">Showcase Night${l ? html` · ${l.when.replace(/ \d{4}$/, '')}` : ''}</div></div></header>
 <main class="ssc-stage">
   <section class="ssc-act" id="ssc-act" hidden>
     <figure class="ssc-photo"><img id="ssc-img" alt=""></figure>
@@ -60,7 +60,7 @@ export function routes(r, ctx, showcase) {
     respond(res, layout(ctx, {
       title: 'Run the big screen', path: `${PATH}/control`, noindex: true, ambient: null, scripts: ['/js/showcase-control.js'], bodyClass: 'staff ssc-control',
       body: html`<section class="section"><div class="wrap narrow">
-  <div class="label">Sunday Showcase · staff</div><h1>Run the big screen</h1>
+  <div class="label">Showcase Night · staff</div><h1>Run the big screen</h1>
   <p class="muted">Open <a href="${PATH}/screen" target="_blank">${ctx.cfg.siteUrl.replace(/^https?:\/\//, '')}${PATH}/screen</a> on the projector. Tap an act to put them on screen; tap <b>Line-up</b> between acts. On a computer (the sound desk), the arrow keys work too: → next act, ← back, L line-up.</p>
   <div id="ctl" data-date="${date}" hidden>
     <div class="row-btn ctl-nav"><button class="btn ghost" type="button" data-step="-1">‹ Back</button><button class="btn ghost" type="button" data-off>Line-up</button><button class="btn hot" type="button" data-step="1">Next act ›</button></div>

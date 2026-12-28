@@ -1,4 +1,4 @@
-// A Sunday Showcase's running order, worked out as a show rather than a list.
+// A Showcase Night's running order, worked out as a show rather than a list.
 //
 // The draft is arranged by each act's vibe, from the warmest opener to the
 // loudest closer: the quiet sets play while the room is listening and before

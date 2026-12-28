@@ -1,4 +1,4 @@
-// A Sunday Showcase artist's own page (/sunday-showcases/artist): sign in with
+// A Showcase Night artist's own page (/sunday-showcases/artist): sign in with
 // the email TAM has for them (a one-time link by email), then for each act they
 // play: add an Instagram, TikTok, Facebook or YouTube post, or upload their own
 // photos and videos, and show, hide or remove posts, including fans' notes.
@@ -15,7 +15,7 @@ if (login) {
     const msg = $('[data-ar-msg]', login);
     try {
       await api('/api/showcases/artist/link', { method: 'POST', body: { email: login.email.value } });
-      msg.textContent = 'If that email is on a Sunday Showcase line-up, a sign-in link is on its way. Check your inbox (and spam).';
+      msg.textContent = 'If that email is on a Showcase Night line-up, a sign-in link is on its way. Check your inbox (and spam).';
     } catch (err) { msg.textContent = err.message; }
   });
 }
@@ -35,7 +35,7 @@ const what = (w) => (w.kind === 'note' ? `<b>${esc(w.name)}</b>: ${esc(w.message
   : w.kind === 'video' ? `<video src="${esc(w.src)}" muted playsinline preload="metadata" width="96" class="ar-thumb"></video> Video${w.caption ? `: ${esc(w.caption)}` : ''}`
   : `${NAMES[w.kind] || 'Post'}${w.caption ? `: ${esc(w.caption)}` : ''}`);
 async function render(acts) {
-  if (!acts.length) { home.innerHTML = '<p>You’re signed in, but there’s no coming Sunday Showcase with your email. Ask Vivian at TAM.</p>'; return; }
+  if (!acts.length) { home.innerHTML = '<p>You’re signed in, but there’s no coming Showcase Night with your email. Ask Vivian at TAM.</p>'; return; }
   home.innerHTML = `${acts.map((a) => `<section class="sh-card ar-act" data-date="${esc(a.date)}" data-slug="${esc(a.slug)}">
     <h2>${esc(a.name)}</h2><p class="muted">${esc(a.when)} · <a href="${esc(a.href)}#wall" target="_blank" rel="noopener">See your page ↗</a></p>
     <form class="ar-add" novalidate><label class="field"><span>Add a post: Instagram, TikTok, Facebook or YouTube</span><input name="url" placeholder="Paste the link: instagram.com/p/…, tiktok.com/@you/video/…, facebook.com/…, youtu.be/…"></label>

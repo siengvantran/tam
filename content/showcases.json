@@ -1,7 +1,7 @@
 {
-  "title": "TAM Sunday Showcases",
-  "kicker": "Sunday nights at TAM · artists wanted",
-  "lede": "TAM's Sunday Showcases put the best acts from our open nights on a proper stage: a full set, a real audience, sound and lights, filmed in the Temple. Want to play one? The way in is the open mic circuit.",
+  "title": "TAM Showcase Nights",
+  "kicker": "Showcase nights at TAM · artists wanted",
+  "lede": "TAM's Showcase Nights put the best acts from our open nights on a proper stage: a full set, a real audience, sound and lights, filmed in the Temple. Want to play one? The way in is the open mic circuit.",
   "next": {
     "date": "2026-11-22",
     "night": "singers-sunday-spot-2026-11-22",
@@ -14,7 +14,7 @@
     },
     {
       "title": "Say hello to the host",
-      "text": "Introduce yourself to the night's host. Our hosts are the people who recommend acts for the Sunday Showcases."
+      "text": "Introduce yourself to the night's host. Our hosts are the people who recommend acts for the Showcase Nights."
     },
     {
       "title": "Register your interest",
@@ -59,16 +59,16 @@
     }
   ],
   "microsite": {
-    "title": "TAM Sunday Showcase",
+    "title": "TAM Showcase Night",
     "tagline": "Your stage starts here.",
-    "lede": "Every Sunday Showcase puts the best new acts from TAM's open nights on a real stage, in front of a real crowd, at the Temple of Art and Music in Elephant & Castle. Come and watch for free, get on the circuit, or join the crew.",
+    "lede": "Every Showcase Night puts the best new acts from TAM's open nights on a real stage, in front of a real crowd, at the Temple of Art and Music in Elephant & Castle. Come and watch for free, get on the circuit, or join the crew.",
     "leads": [
       {
         "title": "Open nights",
         "text": "Where it starts: play TAM Open Mic, The Original Singers Club, the Blues Jam or Junior Open Mic, and meet the hosts."
       },
       {
-        "title": "Sunday Showcase",
+        "title": "Showcase Night",
         "text": "A full set with a real sound system and crowd, plus your own page on tam.tv with a fan wall and invite cards to share."
       },
       {

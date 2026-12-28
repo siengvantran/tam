@@ -61,7 +61,7 @@ function draw() {
   if (tab === 'path') {
     list.innerHTML = `<div class="anr-board">${D.stages.slice(1).map((s, i) => `<section><h3>${esc(s.name)} <small>${D.artists.filter((a) => a.status === 'live' && a.stage === i + 1).length}</small></h3>
       ${D.artists.filter((a) => a.status === 'live' && a.stage === i + 1).map(card).join('') || '<p class="muted small">Nobody yet.</p>'}</section>`).join('')}</div>
-      <p class="small"><button class="btn ghost small" type="button" data-import>Bring in the Sunday Showcase acts</button> <span class="muted">Adds this season’s showcase acts at the Showcase planet, with their pages.</span></p>`;
+      <p class="small"><button class="btn ghost small" type="button" data-import>Bring in a Showcase Night acts</button> <span class="muted">Adds this season’s showcase acts at the Showcase planet, with their pages.</span></p>`;
   } else if (tab === 'releases') {
     list.innerHTML = releaseNights();
     const lo = $('#anr-london');
@@ -245,7 +245,7 @@ function detail(id) {
       ${a.status === 'live' || a.status === 'review' ? '<button class="btn ghost small" data-act="pause">Pause</button><button class="btn ghost small" data-act="decline">Not for now</button>' : ''}
       ${['paused', 'declined'].includes(a.status) ? '<button class="btn ghost small" data-act="restore">Put back on the path</button>' : ''}</div>
       <label class="check small"><input type="checkbox" name="email"> Email them when it’s “Not for now” (kindly)</label><p class="err" role="status"></p></form>
-    <h3>They played</h3><p class="row-btn small">${[['open', 'An open night'], ['showcase', 'A Sunday Showcase'], ['headline', 'Headline or support']].map(([k, v]) => `<button class="btn ${a.played[k] ? 'hot' : 'ghost'} small" type="button" data-played="${k}" data-on="${a.played[k] ? '' : '1'}">${a.played[k] ? '✓ ' : ''}${v}${a.played[k] ? ` · ${esc(a.played[k])}` : ''}</button>`).join('')}</p>
+    <h3>They played</h3><p class="row-btn small">${[['open', 'An open night'], ['showcase', 'A Showcase Night'], ['headline', 'Headline or support']].map(([k, v]) => `<button class="btn ${a.played[k] ? 'hot' : 'ghost'} small" type="button" data-played="${k}" data-on="${a.played[k] ? '' : '1'}">${a.played[k] ? '✓ ' : ''}${v}${a.played[k] ? ` · ${esc(a.played[k])}` : ''}</button>`).join('')}</p>
     <h3>Your rating</h3><form class="anr-rate" data-id="${a.id}">${Object.entries(D.ratings).map(([k, v]) => `<label class="anr-stars"><span>${esc(v)}</span><select name="${k}"><option value="">–</option>${[1, 2, 3, 4, 5].map((n) => `<option ${mine[k] === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`).join('')}<button class="btn hot small" type="submit">Save my rating</button></form>
     ${Object.keys(a.ratings).length ? `<p class="small muted">Rated by ${Object.entries(a.ratings).map(([n, r]) => `${esc(n)} (${esc(when(r.at))})`).join(', ')}</p>` : ''}
     <details class="anr-editbox"><summary>Edit the page text</summary><form class="anr-edit" data-id="${a.id}">

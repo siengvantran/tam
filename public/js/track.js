@@ -1,4 +1,4 @@
-// How visitors react to a Sunday Showcase act. Each reaction is counted on
+// How visitors react to a Showcase Night act. Each reaction is counted on
 // TAM's own server (totals only: no cookies, nothing about who you are) for
 // the running order in the back office, and is also sent to Google Analytics
 // when the visitor has said yes to its cookies (public/js/consent.js).

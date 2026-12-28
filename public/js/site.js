@@ -74,7 +74,7 @@ if (follow) {
   });
 }
 
-// "Share the poster" (Sunday Showcase): share the image itself where the phone allows it, else the link.
+// "Share the poster" (Showcase Night): share the image itself where the phone allows it, else the link.
 for (const b of document.querySelectorAll('[data-share-poster]')) {
   if (!navigator.share) continue;
   b.hidden = false;
@@ -84,7 +84,7 @@ for (const b of document.querySelectorAll('[data-share-poster]')) {
       const blob = await (await fetch(b.dataset.sharePoster)).blob();
       const file = new File([blob], 'tam-sunday-showcase.jpg', { type: blob.type || 'image/jpeg' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], text: `${text} ${url}` });
-      else await navigator.share({ title: 'Sunday Showcase × TAM', text, url });
+      else await navigator.share({ title: 'Showcase Night × TAM', text, url });
     } catch { /* cancelled */ }
   });
 }

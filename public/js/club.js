@@ -184,7 +184,7 @@ function renderCard(m) {
 }
 
 if (cardRoot) {
-  INTERESTS = { gigs: 'Gigs and live bands', showcases: 'Sunday Showcase and new acts', blues: 'The Great British Blues Jam', christmas: 'Christmas at TAM', fridays: 'Friday nights', immersive: 'Immersive and creators' };
+  INTERESTS = { gigs: 'Gigs and live bands', showcases: 'Showcase Night and new acts', blues: 'The Great British Blues Jam', christmas: 'Christmas at TAM', fridays: 'Friday nights', immersive: 'Immersive and creators' };
   FREQ = { weekly: 'Every week', monthly: 'Once a month', big: 'Only big news' };
   const load = async () => { try { renderCard((await api('/api/club/me')).member); } catch (err) { cardRoot.innerHTML = `<p>${esc(err.message)} <a href="/club" data-signout>Join or get a new link</a>.</p>`; } };
   load().then(() => { if (new URLSearchParams(location.search).get('welcome')) toast('Welcome to the TAM Club: +10 points 🍻'); });

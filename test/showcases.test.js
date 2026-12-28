@@ -19,7 +19,7 @@ test('Sunday Showcases: the circuit, live dates, and a register-of-interest that
   const res = await fetch(`${B}/sunday-showcases`);
   assert.equal(res.status, 200);
   const page = await res.text();
-  assert.match(page, /TAM Sunday Showcases/);
+  assert.match(page, /TAM Showcase Nights/);
   for (const name of ['TAM Open Mic', 'The Original Singers Club', 'The Great British Blues Jam', 'Junior Open Mic / JOM', 'Open nights']) assert.ok(page.includes(name.replace('&', '&amp;')), name);
   assert.match(page, /href="\/great-british-blues-jam#jam"/);
   assert.match(page, /id="sc-form"/);

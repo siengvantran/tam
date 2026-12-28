@@ -1,8 +1,8 @@
 // The TAM Stage: TAM's A&R, as a game everyone can play.
 //
-// Every request to play at TAM (the Sunday Showcase call-out, the musician
+// Every request to play at TAM (a Showcase Night call-out, the musician
 // enquiry form, Ask TAM, or the application at /stage/apply, where they
-// choose Open Mic, Junior & Youth Open Mic, Sunday Showcase, Friday Night Live, Festivals or propose a
+// choose Open Mic, Junior & Youth Open Mic, Showcase Night, Friday Night Live, Festivals or propose a
 // show, and tell us about their crowd and their story) becomes an artist with their own
 // microverse: a page they build and vet themselves against a checklist,
 // that staff approve before it goes public. The microverse shows the path to
@@ -36,7 +36,7 @@ export const STAGES = [
   { id: 'signal', name: 'Signal', planet: 'Your first signal', blurb: 'You’ve asked to play. Build your page and send it for review.' },
   { id: 'orbit', name: 'Orbit', planet: 'In orbit', blurb: 'Your page is live. Fans can find you and boost you.' },
   { id: 'open', name: 'Open Night', planet: 'Open Night', blurb: 'Play one of TAM’s open nights: the open mic, Singers Club, the Blues Jam or JOM.' },
-  { id: 'showcase', name: 'Showcase', planet: 'Sunday Showcase', blurb: 'A full set at the Sunday Showcase × TAM.' },
+  { id: 'showcase', name: 'Showcase', planet: 'Showcase Night', blurb: 'A full set at the Showcase Night × TAM.' },
   { id: 'headline', name: 'Headline', planet: 'Your own TAM night', blurb: 'Your own night, or a main support, at TAM.' },
   { id: 'festival', name: 'Festival', planet: 'A festival stage', blurb: 'A spot at a TAM festival, like The Best Christmas Ever.' },
 ];
@@ -44,7 +44,7 @@ export const STAGES = [
 export const PATHWAYS = {
   openmic: { name: 'Open Mic', blurb: 'A few songs at TAM Open Mic, The Original Singers Club or the Blues Jam: the quickest way onto a TAM stage.' },
   jom: { name: 'Junior & Youth Open Mic', blurb: 'JOM with JOM Youth Music: a stage for young musicians under 18. A parent or guardian applies with them.' },
-  showcase: { name: 'Sunday Showcase', blurb: 'A full set at the Sunday Showcase × TAM, to a listening crowd.' },
+  showcase: { name: 'Showcase Night', blurb: 'A full set at the Showcase Night × TAM, to a listening crowd.' },
   friday: { name: 'Friday Night Live', blurb: 'A Friday night slot with Friday Night Live.' },
   festival: { name: 'Festivals', blurb: 'A spot at a TAM festival, like The Best Christmas Ever.' },
   show: { name: 'Propose a show', blurb: 'Your own night at TAM: your idea and your crowd, our stage.' },
@@ -61,7 +61,7 @@ function goals(a, s) {
     orbit: [['Your page is complete', s.page >= 1], ['TAM has reviewed it', a.status === 'live']],
     open: [['Booked or played a TAM open night', Boolean(a.played && a.played.open)], [sup(25), s.support >= 25, s.support / 25]],
     showcase: [['Played a TAM open night', Boolean(a.played && a.played.open)], [sup(100), s.support >= 100, s.support / 100], ['A&R rating 3.5 or more', r.avg >= 3.5, r.avg / 3.5]],
-    headline: [['Played a Sunday Showcase', Boolean(a.played && a.played.showcase)], [sup(300), s.support >= 300, s.support / 300], ['A&R rating 4 or more', r.avg >= 4, r.avg / 4], ['Brings a crowd: 3.5 or more', (r.by.draw || 0) >= 3.5, (r.by.draw || 0) / 3.5]],
+    headline: [['Played a Showcase Night', Boolean(a.played && a.played.showcase)], [sup(300), s.support >= 300, s.support / 300], ['A&R rating 4 or more', r.avg >= 4, r.avg / 4], ['Brings a crowd: 3.5 or more', (r.by.draw || 0) >= 3.5, (r.by.draw || 0) / 3.5]],
     festival: [['Headlined or supported at TAM', Boolean(a.played && a.played.headline)], [sup(600), s.support >= 600, s.support / 600], ['A&R rating 4.2 or more', r.avg >= 4.2, r.avg / 4.2], ['Ready and reliable: 4 or more', (r.by.ready || 0) >= 4, (r.by.ready || 0) / 4]],
   };
   return g[STAGES[a.stage + 1] ? STAGES[a.stage + 1].id : ''] || [];
@@ -218,7 +218,7 @@ export function stageDomain(ctx) {
   }
 
   // ---------- from the audience (Vivian, 25 Nov) ----------
-  // An act that played a Sunday Showcase: the photos and messages the audience sent them on the night,
+  // An act that played a Showcase Night: the photos and messages the audience sent them on the night,
   // on their microverse. The act can hide the whole section, or any one photo or message.
   function showcaseOf(a) {
     const date = a.played && a.played.showcase;
@@ -430,18 +430,25 @@ export function stageDomain(ctx) {
     if (!ctx.mail.enabled()) return;
     const url = `${site()}/stage/in?t=${t}`, page = `${site()}/stage/${a.slug}`;
     const young = a.age === 'under18';
-    const inner = `<h1 style="font-size:28px;margin:0 0 10px">Your TAM artist page${a.act ? `: ${e(a.act)}` : ''}</h1>
+    // Why pledges work for the artist, not just for TAM (Vivian, 28 Dec: "they want to gauge number of audience before
+    // putting in the time and effort for the show; this gives them a sense of financial rewards they can get from the
+    // show, they will enjoy a full house atmosphere")
+    const why = `<h2 style="font-size:20px;margin:22px 0 8px">Why pledges work for you</h2>
+      <p><b>Know your crowd before you commit.</b> Fans pledge to come before a date is set, so you can see how many people want to be there before you put in the time and effort of a show.</p>
+      <p><b>See what the night could earn.</b> Every pledge is a ticket someone has said they’ll buy, so you get a real sense of what your show could bring in before it’s booked.</p>
+      <p><b>Play to a full room.</b> A night built on pledges starts with an audience that’s already said yes: the full-house atmosphere every artist wants.</p>`;
+    const inner = `<h1 style="font-size:28px;margin:0 0 10px">Your TAM artist page is ready${a.act ? `: ${e(a.act)}` : ''}</h1>
       ${a.festivalArtist ? (() => { const g = gigOf(a); return `<p>${g ? `You’re playing <b>${e(g.title)}</b> at TAM on <b>${e(g.weekday)} ${g.day} ${e(g.month)}</b>, and we can’t wait. ` : ''}We’ve made you your own <b>microverse</b> on the TAM Stage: an artist page with your December show as the headline, and pledges from fans who want to see <b>your own headline show at TAM</b>. It’s yours to update and share.</p>`; })()
-    : `<p>Thank you for getting in touch about playing at TAM. We’ve made you an artist page on the <b>TAM Stage</b> from what you sent us. It’s yours to update and share.</p>`}
+    : `<p>Thank you for getting in touch about playing at TAM. We’ve built your artist page on the <b>TAM Stage</b> from what you sent us, and it’s ready for you to make your own.</p>`}
       ${young ? `<p>Because the performer is under 18, the page stays private until TAM has checked it, and a parent or guardian looks after it. The <b>Junior &amp; Youth Open Mic</b> (with JOM Youth Music) is the usual first stage for young performers at TAM.</p>`
-    : `<p><b>Share it</b> with fans, friends, family and the TAM community so they can <b>pledge to see you live</b>. A pledge tells us people will come, and you can make a poster or story card for it in one tap. (First, tick the box on your page to confirm everyone in the act is 18 or over: then the page can be shared.)</p>`}
+    : `${a.festivalArtist ? '' : why}<p><b>Share it</b> with fans, friends, family and the TAM community and ask them to <b>pledge to see you live</b>. You can make a poster or story card for it in one tap. (First, tick the box on your page to confirm everyone in the act is 18 or over: then the page can be shared.)</p>`}
       <p><b>Still keen to play?</b> Tap “Yes, we’d still love to play at TAM” on your page, and add anything we should know (dates, line-up, what you’d like to do).</p>
       <p><b>Update it</b> any time: add a photo, your story, links, a live video and your Instagram, TikTok or YouTube posts. The more you add, and the more pledges you get, the better we can plan your show.</p>
       ${clubButton('Open my page', url)}
-      <p>TAM’s team will use everything you share, and your pledges, to find the best show format at TAM for you: an open night, the Sunday Showcase, Friday Night Live, your own night or a festival spot.</p>
+      <p>As your pledges grow, TAM’s team will match you with the right show: an open night, a Showcase Night, Friday Night Live, your own night or a festival spot.</p>
       ${young ? '' : `<p style="font-size:14px">Your page: <a href="${e(page)}">${e(page)}</a></p>`}
-      <p style="font-size:13px;color:#8a7f86">The button works once, for 14 days. Ask for a new link any time at ${e(site())}/stage/in (use this email).</p>`;
-    await ctx.mail.send({ to: a.email, subject: `Your TAM artist page${a.act ? `: ${a.act}` : ''}`, html: clubShell(inner, { preheader: 'Your page on the TAM Stage: update it, share it, and gather pledges to see you live.' }), text: `Your TAM artist page: ${url}${young ? '' : `\nShare: ${page}`}` });
+      <p style="font-size:13px;color:#8a7f86"><b>Your sign-in button is valid for 14 days</b> and works once. When it expires, request a new one at ${e(site())}/stage/in with this email address.</p>`;
+    await ctx.mail.send({ to: a.email, subject: `Your TAM artist page${a.act ? `: ${a.act}` : ''}`, html: clubShell(inner, { preheader: young ? 'Your page on the TAM Stage: update it, and a parent or guardian looks after it.' : 'Your page on the TAM Stage is ready. Share it, gather pledges, and see your crowd before you play.' }), text: `Your TAM artist page: ${url}${young ? '' : `\nShare: ${page}`}` });
   }
 
   // ---------- confirmed pledges ----------

@@ -36,7 +36,7 @@ const DAY = 86400000;
 
 export const INTERESTS = {
   gigs: { label: 'Gigs and live bands', match: () => true },
-  showcases: { label: 'Sunday Showcase and new acts', match: (n) => /showcase|singers|sunday spot|open mic|jom/i.test(n.title) },
+  showcases: { label: 'Showcase Night and new acts', match: (n) => /showcase|singers|sunday spot|open mic|jom/i.test(n.title) },
   blues: { label: 'The Great British Blues Jam', match: (n) => /blues jam/i.test(n.title) },
   christmas: { label: 'Christmas at TAM', match: (n) => /christmas/i.test(`${n.title} ${n.festival || ''}`) },
   fridays: { label: 'Friday nights', match: (n) => new Date(`${n.date}T12:00:00Z`).getUTCDay() === 5 },
@@ -68,7 +68,7 @@ export const RULES = {
   refVisit: { pts: 1, label: 'Someone opens a link you shared', perDay: 3, hint: 'up to 3 a day' },
   follow: { pts: 1, label: 'Follow an artist on tam.tv', max: 5 },
   social: { pts: 1, label: 'Follow TAM on Instagram and YouTube', max: 4, hint: 'each' },
-  vote: { pts: 1, label: 'Back a Sunday Showcase act for Christmas', perDay: 3 },
+  vote: { pts: 1, label: 'Back a Showcase Night act for Christmas', perDay: 3 },
   wall: { pts: 1, label: 'Leave a note on an artist’s wall', perDay: 1 },
   click: { pts: 1, label: 'Open a link in our newsletter', hint: 'each issue' },
   photo: { pts: 1, label: 'Add a photo to your card', max: 1 },
