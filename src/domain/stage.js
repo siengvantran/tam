@@ -445,9 +445,9 @@ export function stageDomain(ctx) {
       <p><b>Still keen to play?</b> Tap “Yes, we’d still love to play at TAM” on your page, and add anything we should know (dates, line-up, what you’d like to do).</p>
       <p><b>Update it</b> any time: add a photo, your story, links, a live video and your Instagram, TikTok or YouTube posts. The more you add, and the more pledges you get, the better we can plan your show.</p>
       ${clubButton('Open my page', url)}
-      <p>As your pledges grow, TAM’s team will match you with the right show: an open night, the Sunday Showcase, Friday Night Live, your own night or a festival spot.</p>
+      <p>As your pledges grow, TAM’s team will match you with the right show: an open night, a Showcase Night, Friday Night Live, your own night or a festival spot.</p>
       ${young ? '' : `<p style="font-size:14px">Your page: <a href="${e(page)}">${e(page)}</a></p>`}
-      <p style="font-size:13px;color:#8a7f86">The button works once, for 14 days. Ask for a new link any time at ${e(site())}/stage/in (use this email).</p>`;
+      <p style="font-size:13px;color:#8a7f86"><b>Your sign-in button is valid for 14 days</b> and works once. When it expires, request a new one at ${e(site())}/stage/in with this email address.</p>`;
     await ctx.mail.send({ to: a.email, subject: `Your TAM artist page${a.act ? `: ${a.act}` : ''}`, html: clubShell(inner, { preheader: young ? 'Your page on the TAM Stage: update it, and a parent or guardian looks after it.' : 'Your page on the TAM Stage is ready. Share it, gather pledges, and see your crowd before you play.' }), text: `Your TAM artist page: ${url}${young ? '' : `\nShare: ${page}`}` });
   }
 
