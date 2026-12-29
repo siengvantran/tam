@@ -30,6 +30,10 @@
     "photo": "/img/dana/wmwm/salford-1973.jpg",
     "artist": "danagillespie"
   },
+  "boxOffice": {
+    "great-british-blues-jam": { "capacity": 60, "tickets": [{ "id": "entry", "name": "Entry", "price": 400 }] },
+    "open-mic": { "rsvp": true, "capacity": 60 }
+  },
   "friday": {
     "name": "Friday Night Live",
     "by": "by TAM",

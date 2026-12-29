@@ -49,10 +49,10 @@ test('from 28 December the home page and menu are no longer Christmas', async (t
 test('Open Mic dates sold by TAM are booked on the Open Mic page itself', async (t) => {
   const s = await start('2026-12-28T15:00:00Z');
   t.after(s.close);
-  // without any box office dates, the page keeps its RSVP links
+  // the schedule's Open Mic dates are a free guest list sold right here too (site.json boxOffice; test/series-box-office.test.js)
   const plain = (await s.call('/open-mic')).body;
-  assert.doesNotMatch(plain, /id="book"/);
-  assert.equal(headerTickets(plain), '/whats-on#book');
+  assert.match(plain, /id="book"/);
+  assert.equal(headerTickets(plain), '#book');
 
   // a free guest list on tam.tv for a Wednesday, set up in /shows
   const made = await s.call('/api/shows', { date: '2027-01-20', title: 'TAM Open Mic', doors: '18:45', ends: '22:30' });
@@ -67,6 +67,5 @@ test('Open Mic dates sold by TAM are booked on the Open Mic page itself', async 
   assert.equal(headerTickets(page), '#book', 'the header Tickets button stays on the page');
   assert.match(page, /<a class="btn hot" href="#book">Book your free place<\/a>|data-pick-night>Book ↓/);
   assert.match(page, new RegExp(`data-night="${saved.body.slug}" data-pick-night`), 'its date in the list books it here');
-  assert.match(page, /friday\.tam\.tv\/events\/tam-open-mic/, 'dates still run on friday.tam.tv keep their RSVP');
   assert.match(page, /\/js\/festival\.js/);
 });

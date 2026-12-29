@@ -215,6 +215,22 @@ export function loadContent(dir = path.join(path.dirname(new URL(import.meta.url
   const SERIES_WORDS = { 'singers-sunday-spot': /singer/i, 'great-british-blues-jam': /blues jam/i, 'tam-karaoke': /karaoke/i, 'word-of-mouth': /word of mouth|\bwom\b/i, 'open-mic': /open mic/i, 'junior-open-mic': /junior|\bjom\b/i, 'jazz-jam': /jazz jam/i, 'latin-jam': /latin/i };
   const sameNight = (a, b, series) => (series && SERIES_WORDS[series] && SERIES_WORDS[series].test(b)) || [...sig(a)].some((w) => sig(b).has(w));
 
+  // Regular nights TAM sells itself, right on their own pages (site.json boxOffice; Vivian, 29 Dec: "When I click
+  // on the ticket for the Blues / Open Mic, it still directs me to the What's On page"). A series set here is
+  // sold by TAM's box office on every date without a show in /shows: a free guest list (rsvp), or the ticket
+  // types Eventbrite lists for that date (same prices), or the series' own tickets when Eventbrite has none.
+  const boxOffice = site.boxOffice || {};
+  const seriesOf = (name) => (/junior|\bjom\b/i.test(name || '') ? null : (Object.entries(SERIES_WORDS).find(([k, re]) => boxOffice[k] && re.test(name || '')) || [])[0] || null);
+  function seriesSale(series, listing) {
+    const c = series && boxOffice[series];
+    if (!c) return null;
+    const fromListing = listing && Array.isArray(listing.tickets) ? listing.tickets.filter((t) => t.status === 'AVAILABLE' && t.kind !== 'donation')
+      .map((t) => ({ id: `eb-${t.id}`, name: t.name, price: t.price, ...(t.about ? { blurb: t.about } : {}) })) : [];
+    const tickets = (c.rsvp ? [{ id: 'guest', name: 'Guest list', price: 0, blurb: 'Free: your name on the door.' }] : fromListing.length ? fromListing : c.tickets || [])
+      .filter((t) => t && t.id && t.name && Number.isInteger(t.price));
+    return tickets.length ? { mode: 'own', tickets, capacity: Number(c.capacity) || 0, maxPerBooking: Number(c.maxPerBooking) || 10 } : null;
+  }
+
   const archivePast = archive.map((e) => ({ ...e, ...dateParts(e.date), source: 'eventbrite' }));
   const archiveIds = new Set(archive.map((e) => String(e.id)));
   const nights = [];
@@ -300,6 +316,8 @@ export function loadContent(dir = path.join(path.dirname(new URL(import.meta.url
       if (!e.image && f) n.image = f.og || n.image;
       n.source = 'eventbrite';
       n.eventbrite = listing;
+      const series = !f && seriesOf(e.name);
+      if (series) { n.series = series; n.sale = seriesSale(series, listing); }
       out.push(n);
     }
     const listedOn = (date, title, series) => (liveOn.get(date) || []).some((name) => sameNight(title, name, series));
@@ -341,6 +359,7 @@ export function loadContent(dir = path.join(path.dirname(new URL(import.meta.url
       n.festival = f ? f.slug : null;
       n.source = 'schedule';
       n.series = e.series || null;
+      if (!f && boxOffice[n.series]) n.sale = seriesSale(n.series, null);
       n.image = f ? f.og || n.image : '/img/og.jpg';
       out.push(n);
     }
