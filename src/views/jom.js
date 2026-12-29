@@ -50,12 +50,13 @@ function hub(ctx, req, jom) {
   const next = jom.nextSession();
   const later = (J.upcoming || []).filter((u) => u.date >= ctx.today());
   const f = jom.festival();
-  const X = J.christmas;
+  // the Christmas call-out only while the festival is still to come (Christmas 2026 is over: Vivian, 28 Dec)
+  const X = J.christmas && (!f || !f.dates || ctx.today() <= (f.homeTo || f.dates.to)) ? J.christmas : null;
   const top = acts.filter((a) => a.pledges).sort((x, y) => y.pledges - x.pledges).slice(0, 6);
   const groups = Object.entries(J.groups).map(([k, v]) => [v, acts.filter((a) => a.group === k)]).filter(([, l]) => l.length);
   const nextCard = next
     ? html`<div class="jm-next"><span class="label">Next JOM session at TAM</span><b>${next.title}</b><span>${when(next)} · ${next.doors} to ${next.ends}</span>
-        <a class="btn hot" href="${ctx.cfg.siteUrl}/events/${next.slug}#book">Get free tickets</a></div>`
+        <a class="btn hot" href="${ctx.cfg.siteUrl}/events/${next.slug}${next.sale ? '#book' : ''}">${next.sale ? (next.sale.tickets || []).every((t) => !t.price) ? 'Get free tickets' : 'Get tickets' : 'See the session'}</a></div>`
     : later.length ? html`<div class="jm-next"><span class="label">Next JOM dates</span><b>${later.map((u) => u.title).join(' and ')}</b><span>${dayOf(later[0].date)} · ${later[0].venue.split(',')[0]}</span>
         <a class="btn hot" href="#next-dates">See the dates</a></div>`
     : html`<p class="jm-next"><b>The next JOM session is coming soon.</b> <span>Watch this page, or <a href="${ctx.cfg.siteUrl}/club">join the TAM list</a>.</span></p>`;
