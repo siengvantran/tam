@@ -2009,3 +2009,50 @@ body.ssc-screen { margin: 0; height: 100vh; overflow: hidden; background: #06040
 .pop-title { font-size: clamp(40px, 7vw, 92px); line-height: 1.02; margin: 6px 0 14px; color: #ffd400; text-shadow: 4px 4px 0 #ff2e88, 8px 8px 0 #19c3ff; text-transform: uppercase; letter-spacing: -.01em; }
 body.pop .ticker { background: #ff2e88; }
 @media (max-width: 720px) { .pop-grid { grid-template-columns: 1fr; gap: 24px; } .pop-prints { max-width: 360px; } .pop-title { font-size: 40px; text-shadow: 3px 3px 0 #ff2e88, 6px 6px 0 #19c3ff; } }
+
+/* An act's page as an artist profile, with the pledge built in (Vivian, 29 Dec): their photo, music,
+   video and story first; the TAM Stage path (microverse, goals, boosts) below. */
+.st-page .st-top { padding: clamp(24px, 5vw, 64px) 0 clamp(16px, 3vw, 32px); }
+.st-page .st-top-grid { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(20px, 4vw, 48px); align-items: center; }
+.st-hero-pic { aspect-ratio: 1; border-radius: 28px; overflow: hidden; background: radial-gradient(circle at 30% 25%, var(--v-2, #ff2ea6), transparent 70%), color-mix(in srgb, var(--v-1, #e8c77a) 14%, #0b0709);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .45), 0 0 0 1px color-mix(in srgb, var(--v-1, #e8c77a) 35%, transparent); display: grid; place-items: center; max-width: 520px; width: 100%; justify-self: center; }
+.st-hero-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.st-hero-pic span { font: 400 clamp(72px, 12vw, 150px)/1 var(--f-display); color: var(--v-1, #e8c77a); letter-spacing: .02em; }
+.st-page .st-id h1 { font-size: clamp(44px, 7vw, 96px); overflow-wrap: anywhere; }
+.st-from { margin: 4px 0 0; color: var(--ink-dim); }
+.st-highlights { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 6px; }
+.st-highlights li { position: relative; padding-left: 24px; font-size: 16px; line-height: 1.4; }
+.st-highlights li::before { content: '✦'; position: absolute; left: 0; color: var(--v-2, #ff2ea6); }
+.st-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 22px 0 10px; }
+.st-cta .btn.hot { background: var(--v-2); box-shadow: 0 0 30px color-mix(in srgb, var(--v-2) 50%, transparent); font-size: 18px; }
+.st-cta-n { color: var(--ink-dim); } .st-cta-n b { font: 400 36px/1 var(--f-display); color: var(--v-1); margin-right: 4px; }
+.st-follow { list-style: none; padding: 0; margin: 6px 0 4px; display: flex; flex-wrap: wrap; gap: 8px; }
+.st-follow a { display: inline-block; padding: 5px 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--v-1, #e8c77a) 45%, transparent); color: var(--v-ink, var(--ink)); text-decoration: none; font-size: 14px; }
+.st-follow a:hover { background: color-mix(in srgb, var(--v-1, #e8c77a) 15%, transparent); }
+.st-sec { padding-top: 12px; }
+.st-page .st-body { grid-template-columns: minmax(0, 1.45fr) minmax(280px, .75fr); grid-template-areas: "main side" "more side"; gap: 12px clamp(20px, 3vw, 40px); align-items: start; }
+.st-main { grid-area: main; min-width: 0; } .st-more { grid-area: more; min-width: 0; } .st-side { grid-area: side; min-width: 0; }
+@media (min-width: 861px) { .st-side { position: sticky; top: 84px; } }
+.st-block { margin-bottom: 26px; scroll-margin-top: 90px; } .st-block .st-h { margin-top: 0; }
+.st-about .prose p { font-size: 18px; line-height: 1.6; }
+.aw-music { background: transparent; } .aw-sp, .aw-bc { height: 352px; } .aw-sp.short { height: 152px; } .aw-bc { height: 120px; }
+.aw-am { height: 450px; } .aw-am.short { height: 175px; } .aw-sc { height: 300px; } .aw-sc.short { height: 166px; }
+.st-quote { margin: 8px 0 28px; padding: 20px 24px; border-left: 4px solid var(--v-2, #ff2ea6); background: rgba(255, 255, 255, .04); border-radius: 0 16px 16px 0; }
+.st-quote blockquote { margin: 0; font: 400 clamp(20px, 2.4vw, 26px)/1.35 var(--f-display); color: var(--v-1, var(--gold)); }
+.st-quote figcaption { margin-top: 8px; color: var(--ink-dim); font-size: 15px; } .st-quote figcaption::before { content: '— '; }
+.st-side .st-pledge { box-shadow: 0 10px 40px color-mix(in srgb, var(--v-2, #ff2ea6) 18%, transparent); }
+.st-linkbox h2, .st-side > h2 { font-size: 22px; margin: 0 0 6px; }
+.st-links b { font-weight: 600; }
+.st-journey { border-top: 1px solid rgba(255, 255, 255, .08); background: rgba(255, 255, 255, .02); }
+.st-journey-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 32px; align-items: center; }
+.st-journey .st-next { margin: 8px 0 0; max-width: none; }
+.st-journey .st-boost { margin-top: 14px; } .st-journey .st-boost .btn { background: transparent; box-shadow: none; font-size: 16px; } .st-journey .st-boost b { font-size: 32px; }
+@media (max-width: 860px) {
+  .st-page .st-top-grid, .st-journey-grid { grid-template-columns: minmax(0, 1fr); }
+  .st-page .st-body { grid-template-columns: minmax(0, 1fr); grid-template-areas: "main" "side" "more"; }
+  .st-hero-pic { max-width: 340px; border-radius: 22px; }
+  .st-page .st-id { text-align: left; }
+  .aw-sp { height: 232px; }
+}
+.st-side .st-pledge h2 { font-size: clamp(26px, 2.6vw, 32px); line-height: 1.1; margin-bottom: 8px; }
+.st-page .st-block .st-h, .st-page .st-more > .st-h { font-size: clamp(26px, 3vw, 34px); margin-bottom: 12px; }

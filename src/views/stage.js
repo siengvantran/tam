@@ -7,7 +7,7 @@ import { html as respond } from '../lib/http.js';
 import { layout } from './layout.js';
 import { STAGES, PATHWAYS, PLEDGE_WEIGHT } from '../domain/stage.js';
 import { VIBE_MARKS } from '../domain/showcases.js';
-import { embedHtml } from '../lib/media-posts.js';
+import { embedHtml, musicOf, musicEmbedHtml } from '../lib/media-posts.js';
 import { raw as rawHtml } from './html.js';
 import { dateParts } from '../lib/content.js';
 
@@ -65,8 +65,8 @@ const pathList = () => html`<ol class="st-path">${STAGES.map((s, i) => html`<li>
 function pledgeBox(v) {
   return html`<div class="st-pledge" id="pledge">${v.fan ? html`<h2>Pledge to see ${v.act} at TAM</h2>
     <p class="small">A pledge is a promise to buy a ticket when ${v.act} plays their own show at TAM. <b>${v.fan.target} confirmed pledges</b> and TAM makes them an offer. We email you a link to confirm: only confirmed pledges count.</p>` : v.festival ? html`<h2>Give ${v.act} their own headline show at TAM</h2>
-    <p class="small">Pledge to come to ${v.act}’s own headline night at TAM. Enough pledges and we’ll book it, and we’ll email you first when tickets go on sale.</p>` : html`<h2>Pledge to see ${v.act} live</h2>
-    <p class="small">A pledge tells TAM you’ll buy a ticket when ${v.act} plays. We’ll email you when they’re booked. Every pledge moves them along the path ${PLEDGE_WEIGHT} times as fast as a boost.</p>`}
+    <p class="small">Pledge to come to ${v.act}’s own headline night at TAM. Enough pledges and we’ll book it, and we’ll email you first when tickets go on sale.</p>` : html`<h2>Want to see ${v.act} live at TAM?</h2>
+    <p class="small">Pledge to come. A pledge tells TAM you’ll buy a ticket when ${v.act} plays: enough pledges and we book the night, and we’ll email you first when tickets are on sale. It isn’t a payment.</p>`}
     <form data-pledge="${v.slug}" novalidate><label class="field"><span>Your first name</span><input name="name" maxlength="40" autocomplete="given-name"></label>
       <label class="field"><span>Email</span><input name="email" type="email" maxlength="200" required autocomplete="email"></label>
       <label class="field"><span>How many of you?</span><select name="n">${[1, 2, 3, 4, 5, 6, 8, 10].map((n) => html`<option>${n}</option>`)}</select></label>
@@ -93,6 +93,23 @@ function gigFeature(v) {
     <span class="st-gig-text"><span class="label">Playing TAM${g.festival ? ` · ${g.festival}` : ''}</span><strong>${g.title}</strong><span>${g.weekday} ${g.day} ${g.month}${g.doors ? ` · doors ${g.doors}` : ''} · Elephant &amp; Castle</span></span>
     <span class="btn hot small">Get tickets →</span></a>`;
 }
+// An act's links with friendly names (Spotify, Instagram…), not bare hostnames (Vivian, 29 Dec)
+const LINK_NAMES = [[/(^|\.)spotify\.com$/, 'Spotify'], [/(^|\.)music\.apple\.com$/, 'Apple Music'], [/(^|\.)bandcamp\.com$/, 'Bandcamp'], [/(^|\.)soundcloud\.com$/, 'SoundCloud'],
+  [/(^|\.)instagram\.com$/, 'Instagram'], [/(^|\.)(youtube\.com|youtu\.be)$/, 'YouTube'], [/(^|\.)tiktok\.com$/, 'TikTok'], [/(^|\.)(facebook\.com|fb\.watch)$/, 'Facebook'],
+  [/(^|\.)(twitter\.com|x\.com)$/, 'X'], [/(^|\.)threads\.net$/, 'Threads'], [/(^|\.)vimeo\.com$/, 'Vimeo'], [/(^|\.)linktr\.ee$/, 'Linktree'], [/(^|\.)deezer\.com$/, 'Deezer'], [/(^|\.)tidal\.com$/, 'Tidal']];
+export function labelled(links) {
+  const out = links.map((url) => {
+    let host = '';
+    try { host = new URL(url).hostname.replace(/^www\./, '').toLowerCase(); } catch { return null; }
+    const hit = LINK_NAMES.find(([re]) => re.test(host));
+    return { url, label: hit ? hit[1] : 'Website', host };
+  }).filter(Boolean);
+  // two of a kind (two websites, a band's and a member's Instagram): say which
+  const n = (l) => out.filter((x) => x.label === l).length;
+  return out.map((x) => ({ url: x.url, label: n(x.label) > 1 ? (x.label === 'Website' ? x.host : `${x.label} · ${x.url.replace(/^https:\/\/[^/]+\/?/, '').replace(/\/$/, '').slice(0, 30) || x.host}`) : x.label }));
+}
+const initials = (name) => String(name || '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '★';
+
 // what the poster maker draws (public/js/stage-card.js)
 const cardData = (v, url) => jsonData('st-card-data', { act: v.act, plays: v.plays || '', photo: v.photo || '', slug: v.slug, url, link: v.shortUrl || '', gig: v.gig || null, planet: STAGES[v.stage].name, next: STAGES[v.stage + 1] ? STAGES[v.stage + 1].name : '', pledged: v.pledged, paths: v.paths || [] });
 
@@ -264,6 +281,8 @@ export function routes(r, ctx, stage) {
     const next = STAGES[v.stage + 1];
     const url = `${ctx.cfg.siteUrl}/stage/${v.slug}`;
     const story = STORY_PAGES[v.slug];
+    const listen = v.music.map((m) => musicOf(m, { bandcamp: v.bandcamp })).find(Boolean) || null;
+    const follow = labelled(v.links);
     respond(res, page(ctx, {
       title: `${v.act} · TAM Stage`, path: `/stage/${v.slug}`, og: v.photo || undefined, noindex: preview || shared, bodyClass: `st-page vibe-${v.vibe}`, ambient: null,
       description: v.gig ? `${v.act} plays ${v.gig.title} at TAM on ${v.gig.weekday} ${v.gig.day} ${v.gig.month}. Get tickets, and pledge to give ${v.act} their own headline show at TAM.`
@@ -271,33 +290,49 @@ export function routes(r, ctx, stage) {
       body: html`${preview ? html`<p class="st-preview">Preview: only you${owner ? '' : ' (TAM staff)'} can see this until TAM puts it live.</p>` : ''}
       ${story ? html`<section class="st-story"><iframe src="${story}" title="${v.act}" data-story scrolling="no" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></section>` : ''}
       ${shared ? html`<p class="st-preview">New on the TAM Stage: ${v.act} has just applied to play at TAM. Pledge to see them live and help them get booked.</p>` : ''}
-      <section class="st-top"><div class="wrap st-top-grid">
-        <div class="st-id"><div class="label">TAM Stage · ${STAGES[v.stage].planet}</div>${v.jom ? html`<p class="st-jom"><img src="/img/jom/jom-logo.png" alt="" width="28" height="28"> A young artist with JOM Youth Music · <a href="/jom/${v.jom.slug}">their JOM page</a></p>` : ''}<h1>${v.act}</h1>
-          ${v.plays ? html`<p class="st-plays">${v.plays}</p>` : ''}${v.from ? html`<p class="small">From ${v.from}</p>` : ''}
+      <section class="st-top"><div class="wrap st-top-grid ${v.photo ? 'has-photo' : ''}">
+        <div class="st-hero-pic">${v.photo ? html`<img src="${v.photo}" alt="${v.act}" width="560" height="560" fetchpriority="high">` : html`<span aria-hidden="true">${initials(v.act)}</span>`}</div>
+        <div class="st-id"><div class="label">${v.jom ? 'JOM Youth Music × TAM Stage' : v.festival ? 'TAM festival artist' : 'Artist on the TAM Stage'}</div>${v.jom ? html`<p class="st-jom"><img src="/img/jom/jom-logo.png" alt="" width="28" height="28"> A young artist with JOM Youth Music · <a href="/jom/${v.jom.slug}">their JOM page</a></p>` : ''}<h1>${v.act}</h1>
+          ${v.plays ? html`<p class="st-plays">${v.plays}</p>` : ''}${v.from ? html`<p class="st-from">📍 ${v.from}</p>` : ''}
+          ${v.highlights.length ? html`<ul class="st-highlights">${v.highlights.map((h) => html`<li>${h}</li>`)}</ul>` : ''}
           ${v.gig ? gigFeature(v) : ''}${v.fan ? fanFeature(v) : ''}
-          <div class="st-boost"><a class="btn hot" href="#pledge">${v.festival ? '🎤 Pledge a headline show' : '🎟 Pledge to see them live'}</a><b data-pledged>${v.pledged}</b><span>pledged</span></div>
-          <div class="st-boost"><button class="btn ghost" type="button" data-boost="${v.slug}">✦ Boost ${v.act}</button><b data-boosts>${v.boosts}</b><span>boosts</span></div>
-          <p class="small muted" data-boost-msg role="status" aria-live="polite">One boost a day. TAM Club members earn a point, and a scout bonus when ${v.act} moves up.</p>
-          <div class="st-share" data-share data-url="${url}" data-text="Boost ${v.act} on the TAM Stage: help them get to a festival stage" data-title="${v.act} · TAM Stage">
+          <div class="st-cta"><a class="btn hot" href="#pledge">${v.festival ? '🎤 Pledge a headline show' : '🎟 Pledge to see them live'}</a>${listen ? html`<a class="btn ghost" href="#listen">▶ Listen</a>` : v.youtube ? html`<a class="btn ghost" href="#watch">▶ Watch</a>` : ''}
+            <span class="st-cta-n"><b data-pledged>${v.pledged}</b> pledged</span></div>
+          ${follow.length ? html`<ul class="st-follow" aria-label="Follow ${v.act}">${follow.slice(0, 6).map((l) => html`<li><a href="${l.url}" target="_blank" rel="noopener">${l.label}</a></li>`)}</ul>` : ''}
+          <div class="st-share" data-share data-url="${url}" data-text="${v.act} on the TAM Stage: listen, and pledge to see them live at TAM" data-title="${v.act} · TAM Stage">
             <button class="btn ghost small" type="button" data-native hidden>Share</button><a class="btn ghost small" href="https://wa.me/?text=${encodeURIComponent(v.gig ? `${v.act} is playing TAM on ${v.gig.weekday} ${v.gig.day} ${v.gig.month}! Get tickets and pledge for their own headline show: ${url}` : `Pledge to see ${v.act} live at TAM: ${url}`)}" target="_blank" rel="noopener">WhatsApp</a><button class="btn ghost small" type="button" data-copy>Copy link</button>
             <button class="btn ghost small" type="button" data-poster>🖼 Make a poster</button></div>
           ${cardData(v, url)}
         </div>
-        <div>${microverse(v)}
-          <div class="st-next">${next ? html`<p><b>${Math.round(v.progress * 100)}%</b> of the way to <b>${next.name}</b>: ${next.blurb}</p>
-            <ul class="st-goals">${v.goals.map((g) => html`<li class="${g.done ? 'done' : ''}"><i style="--p:${g.part}"></i>${g.label}</li>`)}</ul>` : html`<p><b>A festival act.</b> They’ve reached the top of the TAM Stage.</p>`}</div></div>
       </div></section>
-      <section class="section"><div class="wrap st-body">
-        <div>${v.youtube ? html`<div class="aw-embed aw-yt st-video"><iframe src="https://www.youtube-nocookie.com/embed/${v.youtube}" title="${v.act}, live" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>` : ''}
-          ${v.bio && !story ? html`<div class="prose">${v.bio.split(/\n\s*\n/).map((p) => html`<p>${p}</p>`)}</div>` : ''}
-          ${!v.bio && !story ? html`<div class="prose st-intro"><p><b>${v.act}</b>${v.plays ? html` (${v.plays.replace(/^./, (c) => c.toLowerCase())})` : ''} is new on the TAM Stage${v.from ? html`, from ${v.from}` : ''}, and on the way to a night at TAM.</p>
-            <p>Want to see them live? <a href="#pledge">Pledge</a> and tell your friends: every pledge shows TAM there’s a crowd, and brings their show at TAM closer.</p></div>` : ''}
-          ${v.posts.length ? html`<h2 class="st-h">From ${v.act}</h2><div class="aw-grid st-posts">${v.posts.map((p) => html`<figure class="aw-post">${rawHtml(embedHtml(p))}${p.caption ? html`<figcaption>${p.caption}</figcaption>` : ''}</figure>`)}</div>` : ''}
-          ${v.audience ? audienceSection(v) : ''}</div>
-        <aside>${v.links.length || v.epk ? html`<h2>Listen and follow</h2><ul class="st-links">${v.links.map((l) => html`<li><a href="${l}" target="_blank" rel="noopener">${(() => { try { return new URL(l).hostname.replace(/^www\./, ''); } catch { return l; } })()} ↗</a></li>`)}${v.epk ? html`<li><a href="${v.epk}" target="_blank" rel="noopener">Press kit (EPK) ↓</a></li>` : ''}</ul>` : ''}
+      <section class="section st-sec"><div class="wrap st-body">
+        <div class="st-main">
+          ${listen ? html`<section class="st-block" id="listen"><h2 class="st-h">Listen</h2>${rawHtml(musicEmbedHtml(listen, v.act))}</section>` : ''}
+          ${v.youtube ? html`<section class="st-block" id="watch"><h2 class="st-h">Watch</h2><div class="aw-embed aw-yt st-video"><iframe src="https://www.youtube-nocookie.com/embed/${v.youtube}" title="${v.act}, live" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div></section>` : ''}
+          ${!story ? html`<section class="st-block st-about"><h2 class="st-h">About ${v.act}</h2>
+            ${v.bio ? html`<div class="prose">${v.bio.split(/\n\s*\n/).map((p) => html`<p>${p}</p>`)}</div>` : html`<div class="prose st-intro"><p><b>${v.act}</b>${v.plays ? html` (${v.plays.replace(/^./, (c) => c.toLowerCase())})` : ''} is new on the TAM Stage${v.from ? html`, from ${v.from}` : ''}, and on the way to a night at TAM.</p>
+            <p>Want to see them live? <a href="#pledge">Pledge</a> and tell your friends: every pledge shows TAM there’s a crowd, and brings their show at TAM closer.</p></div>`}</section>` : ''}
+          ${v.quote ? html`<figure class="st-quote"><blockquote>“${v.quote.text}”</blockquote><figcaption>${v.quote.source}</figcaption></figure>` : ''}
+        </div>
+        <aside class="st-side">
           ${pledgeBox(v)}
+          ${follow.length || v.epk ? html`<div class="st-linkbox"><h2>Follow ${v.act}</h2><ul class="st-links">${follow.map((l) => html`<li><a href="${l.url}" target="_blank" rel="noopener"><b>${l.label}</b> ↗</a></li>`)}${v.epk ? html`<li><a href="${v.epk}" target="_blank" rel="noopener"><b>Press kit (EPK)</b> ↓</a></li>` : ''}</ul></div>` : ''}
           ${v.backers.length ? html`<h2>Early backers</h2><p class="st-backers">${v.backers.join(' · ')}</p>` : ''}
-          <p><a href="/stage">More acts on the TAM Stage</a> · <a href="/stage/apply">Ask to play</a></p></aside>
+        </aside>
+        <div class="st-more">
+          ${v.posts.length ? html`<h2 class="st-h">From ${v.act}</h2><div class="aw-grid st-posts">${v.posts.map((p) => html`<figure class="aw-post">${rawHtml(embedHtml(p))}${p.caption ? html`<figcaption>${p.caption}</figcaption>` : ''}</figure>`)}</div>` : ''}
+          ${v.audience ? audienceSection(v) : ''}
+        </div>
+      </div></section>
+      <section class="section st-journey"><div class="wrap st-journey-grid">
+        <div>${microverse(v, { size: 420 })}</div>
+        <div><div class="label">${v.act} on the TAM Stage · ${STAGES[v.stage].planet}</div><h2 class="st-h">The road to a TAM festival stage</h2>
+          <p class="small">Every act on the TAM Stage has a path: ${STAGES.slice(1).map((x) => x.name).join(', ')}. Pledges and boosts from fans move ${v.act} along it.</p>
+          <div class="st-next">${next ? html`<p><b>${Math.round(v.progress * 100)}%</b> of the way to <b>${next.name}</b>: ${next.blurb}</p>
+            <ul class="st-goals">${v.goals.map((g) => html`<li class="${g.done ? 'done' : ''}"><i style="--p:${g.part}"></i>${g.label}</li>`)}</ul>` : html`<p><b>A festival act.</b> They’ve reached the top of the TAM Stage.</p>`}</div>
+          <div class="st-boost"><button class="btn ghost" type="button" data-boost="${v.slug}">✦ Boost ${v.act}</button><b data-boosts>${v.boosts}</b><span>boosts</span></div>
+          <p class="small muted" data-boost-msg role="status" aria-live="polite">One boost a day. TAM Club members earn a point, and a scout bonus when ${v.act} moves up.</p>
+          <p class="small"><a href="/stage">More acts on the TAM Stage</a> · <a href="/stage/apply">Ask to play at TAM</a></p></div>
       </div></section>`,
     }));
   });

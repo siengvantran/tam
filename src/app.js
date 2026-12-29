@@ -43,6 +43,7 @@ import { eventbritePublisher } from './services/eventbrite-publish.js';
 import { socialPublisher } from './services/social.js';
 import { showWriter } from './services/writer.js';
 import { artistWriter } from './services/artist-writer.js';
+import { webFetcher } from './services/artist-media.js';
 import { enquiriesDomain } from './domain/enquiries.js';
 import { conciergeService } from './services/concierge.js';
 import { eventbriteLive } from './services/eventbrite-live.js';
@@ -124,6 +125,9 @@ export async function createApp({ env = process.env, now = () => Date.now(), con
   ctx.club = clubDomain(ctx);
   // The TAM Stage: every request to play becomes an act with its own microverse (A&R, as a game)
   ctx.artistWriter = artistWriter(cfg); // drafts an act's page from their EPK (Vivian, 27 Dec)
+  // finds a photo for a page made from an email (their Spotify, Bandcamp, website or video). Only with the writer
+  // switched on (never in tests, which stub it); ARTIST_PHOTO_FETCH=off turns it off.
+  ctx.webFetch = cfg.anthropicKey && env.ARTIST_PHOTO_FETCH !== 'off' ? webFetcher() : null;
   ctx.stage = stageDomain(ctx);
   ctx.food = vendorsDomain(ctx); // the food and drink traders at Mercato Metropolitano: /food, claims, pre-orders for TAM nights
   ctx.jom = jomDomain(ctx); // JOM Youth Music × TAM: evergreen pages for every act, claimed by parents

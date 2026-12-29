@@ -17,6 +17,8 @@ export function postOf(u) {
   if (!/^https?:\/\//i.test(s)) return null;
   const yt = /(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/.exec(s);
   if (yt && /youtu/.test(s)) return { kind: 'youtube', videoId: yt[1] };
+  const vm = /^https?:\/\/(?:www\.|player\.)?vimeo\.com\/(?:video\/|channels\/[\w-]+\/)?(\d{6,12})(?:\/([\da-f]{6,20}))?/i.exec(s);
+  if (vm) return { kind: 'vimeo', videoId: vm[1], ...(vm[2] ? { hash: vm[2] } : {}) };
   const ig = /instagram\.com\/(?:[\w.]+\/)?(p|reel|reels|tv)\/([\w-]{5,40})/.exec(s);
   if (ig) return { kind: 'instagram', postId: ig[2], postType: ig[1] === 'reel' || ig[1] === 'reels' ? 'reel' : 'p' };
   const tt = /tiktok\.com\/@[\w.-]+\/(?:video|photo)\/(\d{8,25})/.exec(s);
@@ -37,6 +39,7 @@ export const POST_HELP = 'Paste a link to an Instagram post or reel, a TikTok, a
 export function embedHtml(w) {
   switch (w.kind) {
     case 'youtube': return `<div class="aw-embed aw-yt"><iframe src="https://www.youtube-nocookie.com/embed/${e(w.videoId)}" title="YouTube video" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`;
+    case 'vimeo': return `<div class="aw-embed aw-yt"><iframe src="https://player.vimeo.com/video/${e(w.videoId)}${w.hash ? `?h=${e(w.hash)}` : ''}" title="Vimeo video" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen></iframe></div>`;
     case 'instagram': return `<div class="aw-embed aw-ig"><iframe src="https://www.instagram.com/${e(w.postType || 'p')}/${e(w.postId)}/embed" title="Instagram post" loading="lazy" scrolling="no"></iframe></div>`;
     case 'tiktok': return `<div class="aw-embed aw-tt"><iframe src="https://www.tiktok.com/embed/v2/${e(w.videoId)}" title="TikTok video" loading="lazy" allow="encrypted-media; fullscreen" allowfullscreen></iframe></div>`;
     case 'facebook': return `<div class="aw-embed ${w.video ? 'aw-fbv' : 'aw-fb'}"><iframe src="https://www.facebook.com/plugins/${w.video ? 'video' : 'post'}.php?href=${encodeURIComponent(w.href)}&show_text=${w.video ? 'false' : 'true'}&width=500" title="Facebook ${w.video ? 'video' : 'post'}" loading="lazy" scrolling="no" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
@@ -45,7 +48,30 @@ export function embedHtml(w) {
     default: return '';
   }
 }
-export const KIND_NAMES = { youtube: 'YouTube video', instagram: 'Instagram post', tiktok: 'TikTok', facebook: 'Facebook post', image: 'Photo', video: 'Video', note: 'Note' };
+export const KIND_NAMES = { youtube: 'YouTube video', vimeo: 'Vimeo video', instagram: 'Instagram post', tiktok: 'TikTok', facebook: 'Facebook post', image: 'Photo', video: 'Video', note: 'Note' };
+
+// Music to listen to on an artist's page: the official players of Spotify, Apple Music, SoundCloud and Bandcamp.
+// Bandcamp's player needs the album or track number, found on the page itself (src/services/artist-media.js).
+export function musicOf(u, { bandcamp } = {}) {
+  const s = String(u || '').trim();
+  const sp = /^https:\/\/open\.spotify\.com\/(?:intl-[\w-]+\/)?(artist|album|track|playlist|episode|show)\/([A-Za-z0-9]{10,32})/.exec(s);
+  if (sp) return { kind: 'spotify', type: sp[1], id: sp[2], url: s };
+  const am = /^https:\/\/music\.apple\.com\/([a-z]{2})\/(album|playlist|artist|song)\/([^\s?#]+)(\?i=\d+)?/.exec(s);
+  if (am && am[2] !== 'artist') return { kind: 'apple', path: `${am[1]}/${am[2]}/${am[3]}${am[4] || ''}`, song: am[2] === 'song' || Boolean(am[4]), url: s };
+  if (/^https:\/\/(www\.|m\.)?soundcloud\.com\/[\w-]+/.test(s)) return { kind: 'soundcloud', url: s.split('#')[0], track: /^https:\/\/[^/]+\/[\w-]+\/(?!sets\/)[\w-]+/.test(s) };
+  if (bandcamp && bandcamp.url === s && Number.isSafeInteger(bandcamp.id)) return { kind: 'bandcamp', type: bandcamp.type === 'track' ? 'track' : 'album', id: bandcamp.id, url: s };
+  return null;
+}
+export function musicEmbedHtml(m, title = 'Music') {
+  const t = e(title);
+  switch (m && m.kind) {
+    case 'spotify': return `<div class="aw-embed aw-music aw-sp ${m.type === 'track' || m.type === 'episode' ? 'short' : ''}"><iframe src="https://open.spotify.com/embed/${e(m.type)}/${e(m.id)}?utm_source=generator&amp;theme=0" title="${t} on Spotify" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe></div>`;
+    case 'apple': return `<div class="aw-embed aw-music aw-am ${m.song ? 'short' : ''}"><iframe src="https://embed.music.apple.com/${e(m.path)}" title="${t} on Apple Music" loading="lazy" allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write" sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation"></iframe></div>`;
+    case 'soundcloud': return `<div class="aw-embed aw-music aw-sc ${m.track ? 'short' : ''}"><iframe src="https://w.soundcloud.com/player/?url=${encodeURIComponent(m.url)}&amp;color=%23ff2ea6&amp;auto_play=false&amp;hide_related=true&amp;show_comments=false&amp;visual=${m.track ? 'false' : 'true'}" title="${t} on SoundCloud" loading="lazy" allow="autoplay"></iframe></div>`;
+    case 'bandcamp': return `<div class="aw-embed aw-music aw-bc"><iframe src="https://bandcamp.com/EmbeddedPlayer/${e(m.type)}=${Number(m.id)}/size=large/bgcol=333333/linkcol=e99708/artwork=small/transparent=true/" title="${t} on Bandcamp" loading="lazy" seamless></iframe></div>`;
+    default: return '';
+  }
+}
 
 // Their own video: the raw file in the request body (no transcoding: MP4 plays everywhere).
 export async function saveVideo(ctx, req, name) {

@@ -29,7 +29,8 @@ import { clubShell, clubButton } from '../services/mailer.js';
 import { escape as e } from '../views/html.js';
 import { londonToday } from '../lib/content.js';
 import { VIBES } from './showcases.js';
-import { fansOnly } from '../services/artist-writer.js';
+import { fansOnly, isMusic, extras } from '../services/artist-writer.js';
+import { findMedia, PHOTO_KB } from '../services/artist-media.js';
 import { postOf, POST_HELP, saveVideo, saveImage as savePhoto, dropUpload } from '../lib/media-posts.js';
 
 export const STAGES = [
@@ -244,7 +245,9 @@ export function stageDomain(ctx) {
   function publicView(a) {
     const s = stats(a);
     return {
-      slug: a.slug, act: a.act || a.name, plays: a.plays, from: a.from, bio: a.bio, links: a.links || [], epk: a.epk && a.epkPublic ? a.epk.url : '', youtube: a.youtube, photo: a.photo, vibe: a.vibe || 'stage',
+      slug: a.slug, act: a.act || a.name, plays: a.plays, from: a.from, bio: a.bio, links: a.links || [],
+      highlights: a.highlights || [], quote: a.quote && a.quote.text ? a.quote : null,
+      music: [...new Set([...(a.music || []), ...(a.links || []).filter(isMusic)])], bandcamp: a.bandcamp || null, epk: a.epk && a.epkPublic ? a.epk.url : '', youtube: a.youtube, photo: a.photo, vibe: a.vibe || 'stage',
       stage: a.stage, stageName: STAGES[a.stage].name, boosts: s.boosts, pledged: s.pledged, christmas: s.christmas, support: s.support, xp: xpOf(a, s), live: a.status === 'live',
       paths: (a.paths || []).filter((k) => PATHWAYS[k]).map((k) => PATHWAYS[k].name),
       goals: goals(a, s).map(([label, done, part]) => ({ label, done, part: done ? 1 : Math.max(0, Math.min(0.99, part || 0)) })),
@@ -304,29 +307,84 @@ export function stageDomain(ctx) {
     return `/uploads/${file}`;
   }
 
-  // Write the page's public text from the act's EPK and what the team typed (Vivian, 27 Dec: a page made
-  // from Sara's details and EPK "contains no information"). redo: replace the bio, not only fill the gaps.
+  // Write the page from the act's EPK and what they sent (Vivian, 27 Dec: a page made from Sara's details and EPK
+  // "contains no information"; 29 Dec: "make good use of it, including their bio, photos, music, videos, social links").
+  // The story, what they play and where from, highlights, a press quote, their music and videos, and a photo if
+  // there's none. What the artist or the team typed stays; redo: replace the story and highlights too.
   async function fromEpk(a, { notes = '', redo = false } = {}) {
     const w = ctx.artistWriter;
     if (!w || !w.enabled()) return false;
     let pdf = null;
     if (a.epk && /^\/uploads\/[\w.-]+\.pdf$/.test(a.epk.url)) pdf = await fs.readFile(path.join(ctx.uploadsDir, path.basename(a.epk.url))).catch(() => null);
-    if (!pdf && !a.bio) return false;
-    const d = await w.draft({ pdf, act: a.act, plays: a.plays, from: a.from, bio: a.bio, notes });
-    if (d.bio && (redo || !a.bio || a.bio.length < 80)) a.bio = d.bio;
+    const app = (a.applications || []).at(-1) || {};
+    const st = app.story || {}, dr = app.draw || {};
+    const sent = [a.message, st.hook, st.now, dr.lastGig && `Last gig: ${dr.lastGig}`, dr.biggest && `Biggest show: ${dr.biggest}`,
+      app.release && `New ${app.release.kind}${app.release.title ? ` "${app.release.title}"` : ''}${app.release.date ? ` out ${app.release.date}` : ''}`].filter(Boolean).join('\n');
+    if (!pdf && !a.bio && !sent && !(a.links || []).length) return false;
+    const d0 = await w.draft({ pdf, act: a.act, plays: a.plays, from: a.from, bio: a.bio, notes, links: a.links || [], sent });
+    // made safe again here, whatever wrote it: no venue pitches, contacts, ages or schools on a public page
+    const d = { ...d0, bio: fansOnly(d0.bio, { schools: true }).slice(0, 1500), ...extras(d0) };
+    // a kit or email that says the act is young: no photo from the web
+    const youngKit = YOUNG.test(`${d0.bio || ''}\n${sent}\n${(d0.highlights || []).join('\n')}`);
+    if (d.bio && (redo || !a.bio || (a.bio.length < 80 && a.bioBy !== 'artist'))) a.bio = d.bio;
     if (d.plays && !a.plays) a.plays = d.plays;
     if (d.from && !a.from) a.from = d.from;
-    if (!(a.links || []).length && d.links.length) a.links = cleanLinks(d.links);
+    const hl = Array.isArray(d.highlights) ? d.highlights : [];
+    if (hl.length && (redo || !(a.highlights || []).length)) a.highlights = hl.slice(0, 4);
+    if (d.quote && d.quote.text && (redo || !a.quote)) a.quote = { text: d.quote.text, source: d.quote.source };
+    const music = (Array.isArray(d.music) ? d.music : []).filter(isMusic);
+    a.music = [...new Set([...(a.music || []), ...music])].slice(0, 6);
+    // their links: theirs first, then what the kit adds (music before socials), up to 8
+    a.links = cleanLinks([...new Set([...(a.links || []), ...music, ...(d.links || [])])]);
+    addVideos(a, [...(Array.isArray(d.videos) ? d.videos : []), ...(a.links || [])]);
+    await findPhoto(a, d.photos, { young: youngKit }).catch((err) => console.warn(`Stage photo ${a.id}: ${err.message}`));
     a.written = { at: iso(), from: pdf ? 'epk' : 'notes' };
     return true;
   }
+  // videos from an email or press kit: the first YouTube video up top, the rest as posts on the page
+  function addVideos(a, list) {
+    const vids = list.map((v) => { try { return postOf(text(v, 400)); } catch { return null; } }).filter((x) => x && ['youtube', 'vimeo'].includes(x.kind));
+    if (!a.youtube) { const v = vids.find((x) => x.kind === 'youtube'); if (v) a.youtube = v.videoId; }
+    const have = new Set((a.posts || []).map((x) => x.videoId || x.postId || x.href));
+    for (const x of vids) {
+      if (x.videoId === a.youtube || have.has(x.videoId) || (a.posts || []).length >= 24) continue;
+      have.add(x.videoId);
+      a.posts = (a.posts || []).concat({ id: newId('P', 6), ...x, caption: '', at: iso() });
+    }
+  }
+  // Young acts (under 18, JOM, or what they sent says so) never get a photo fetched from the web.
+  const YOUNG = /\b(under[- ]?18|junior|jom|\d{1,2}[- ]years?[- ]old|aged \d{1,2}|my (son|daughter|child|kids?)|parent|guardian)\b/i;
+  const isYoung = (a) => Boolean(a.jom) || a.age === 'under18' || (a.paths || []).includes('jom') || YOUNG.test(`${a.message || ''}\n${a.bio || ''}\n${a.plays || ''}`);
+  // a photo when there's none (from the kit, their Spotify, Bandcamp or website, or their video), and Bandcamp's player
+  async function findPhoto(a, kit = [], { young = false } = {}) {
+    const photo = !a.photo && !young && !isYoung(a);
+    const links = [...new Set([...(a.music || []), ...(a.links || [])])];
+    if (!photo && (a.bandcamp || !links.some((l) => /bandcamp\.com/i.test(l)))) return;
+    const found = await findMedia(ctx.webFetch, { kit, links, youtube: a.youtube, photo });
+    if (found.bandcamp && !a.bandcamp) a.bandcamp = found.bandcamp;
+    if (found.photo && !a.photo && !isYoung(a)) {
+      const ext = found.photo.type;
+      a.photo = await ctx.saveImage(`data:image/${ext};base64,${found.photo.body.toString('base64')}`, `stage-${a.id}-${crypto.randomBytes(6).toString('hex')}`, { what: 'Photos', maxKB: PHOTO_KB });
+      a.photoFrom = found.photo.from;
+    }
+  }
+  // Pages made from a request to play are written in the background, so nobody waits; tests wait with settled().
+  const pending = new Set();
+  function writeLater(a, opts) {
+    const p = fromEpk(a, opts).then((done) => (done ? save() : null)).catch((err) => console.warn(`Stage writer ${a.id}: ${err.message}`));
+    pending.add(p);
+    p.finally(() => pending.delete(p));
+    return p;
+  }
+  const settled = async () => { while (pending.size) await Promise.all([...pending]); };
 
   function staffView(a) {
     const s = stats(a);
     return { ...ownerView(a), id: a.id, source: a.source, createdAt: a.createdAt, submittedAt: a.submittedAt, score: score(a, s), stats: s,
       suggest: suggest(a, s), ratings: a.ratings || {}, notes: a.notes || [], decisions: a.decisions || [], played: a.played || {}, circuit: a.circuit || '',
       applications: a.applications || [], epk: a.epk ? { ...a.epk, public: Boolean(a.epkPublic) } : null, age: a.age || '', invitedAt: a.invitedAt || '', enquiry: a.enquiry || '', stillPlay: a.stillPlay || null,
-      founder: a.founder ? { name: a.founder.name, email: a.founder.email, verified: Boolean(a.founder.verified), vip: a.founder.vip || '' } : null, targetHitAt: a.targetHitAt || '' };
+      founder: a.founder ? { name: a.founder.name, email: a.founder.email, verified: Boolean(a.founder.verified), vip: a.founder.vip || '' } : null, targetHitAt: a.targetHitAt || '',
+      photoFrom: a.photoFrom || '', written: a.written || null };
   }
 
   // ---------- applying (from any play request) ----------
@@ -375,6 +433,7 @@ export function stageDomain(ctx) {
       if (application) {
         // the basic page, from the form: theirs to build on. An adult's can be shared at once.
         Object.assign(a, { from: text(input.from, 80), bio: text(input.about, 1500), applications: [application], paths: application.paths, age: input.age, shareable: input.age === '18+' });
+        if (a.bio) a.bioBy = 'artist';
       }
       db.arArtists.push(a);
     }
@@ -383,6 +442,8 @@ export function stageDomain(ctx) {
     if (application || !created) await mailLink(a, created && application).catch((err) => console.warn(`Stage link ${a.id}: ${err.message}`));
     else await mailInvite(a).catch((err) => console.warn(`Stage invite ${a.id}: ${err.message}`));
     if (application) await tellTeam(a, application, created).catch((err) => console.warn(`Stage team email ${a.id}: ${err.message}`));
+    // a new page starts full: written from what they sent (their story, links and videos), in the background
+    if (created && ctx.artistWriter && ctx.artistWriter.enabled()) writeLater(a);
     return { a, created };
   }
 
@@ -665,7 +726,7 @@ export function stageDomain(ctx) {
       if (b.act !== undefined) a.act = text(b.act, 80) || a.act;
       if (b.plays !== undefined) a.plays = text(b.plays, 120);
       if (b.from !== undefined) a.from = text(b.from, 80);
-      if (b.bio !== undefined) a.bio = text(b.bio, 1500);
+      if (b.bio !== undefined) { a.bio = text(b.bio, 1500); a.bioBy = 'artist'; }
       if (b.links !== undefined) a.links = cleanLinks(b.links);
       if (b.youtube !== undefined) { a.youtube = ytId(b.youtube); if (b.youtube && !a.youtube) throw fail(400, 'That doesn’t look like a YouTube link.'); }
       if (b.vibe !== undefined && VIBES[b.vibe]) a.vibe = b.vibe;
@@ -691,6 +752,7 @@ export function stageDomain(ctx) {
       const url = await ctx.saveImage(b.photo, `stage-${a.id}-${crypto.randomBytes(6).toString('hex')}`, { what: 'Photos', maxKB: 600 });
       await dropPhoto(a);
       a.photo = url;
+      a.photoFrom = '';
       a.updatedAt = iso();
       await save();
       send(res, 200, { artist: ownerView(a) });
@@ -872,7 +934,7 @@ export function stageDomain(ctx) {
         }
         // rewrite the page text from their EPK (and what's there now): the bio is replaced, gaps filled
         case 'write': {
-          if (!a.epk && !a.bio) throw fail(400, 'Attach their EPK first (Make a page from an email, with the same email).');
+          if (!a.epk && !a.bio && !a.message && !(a.links || []).length) throw fail(400, 'Attach their EPK first (Make a page from an email, with the same email).');
           if (!(await fromEpk(a, { redo: true }))) throw fail(503, 'Page writing is off: set ANTHROPIC_API_KEY on Railway.');
           a.decisions = (a.decisions || []).concat({ at: iso(), by: who.name, action: 'write', message: a.epk ? 'Wrote the page from their EPK' : 'Rewrote the page text' });
           break;
@@ -958,6 +1020,7 @@ export function stageDomain(ctx) {
         return send(res, 200, { artist: staffView(f) });
       }
       let a = byEmail(mail);
+      const created = !a;
       if (!a) {
         const act = text(b.act, 80) || text(b.name, 80);
         if (!act) throw fail(400, 'Add the act’s name.');
@@ -976,22 +1039,24 @@ export function stageDomain(ctx) {
       // made from their email (Vivian, 1 Dec: "incorporate all the information they've already sent us"):
       // their videos and posts as posts on the page, the first video up top, and a photo they sent
       const vids = (Array.isArray(b.videos) ? b.videos : []).map((v) => postOf(text(v, 300))).filter((x) => x && x.kind);
-      if (!a.youtube) { const v = vids.find((x) => x.videoId); if (v) a.youtube = v.videoId; }
+      if (!a.youtube) { const v = vids.find((x) => x.kind === 'youtube'); if (v) a.youtube = v.videoId; }
       const have = new Set((a.posts || []).map((x) => x.videoId || x.postId || x.href));
       for (const x of vids) {
         if (x.videoId === a.youtube || have.has(x.videoId || x.postId || x.href) || (a.posts || []).length >= 24) continue;
         have.add(x.videoId || x.postId || x.href);
         a.posts = (a.posts || []).concat({ id: newId('P', 6), ...x, caption: '', at: iso() });
       }
+      if (!a.youtube) { const y = (a.links || []).map(ytId).find(Boolean); if (y) a.youtube = y; }
       if (b.photo && !a.photo) a.photo = await ctx.saveImage(b.photo, `stage-${a.id}-${crypto.randomBytes(6).toString('hex')}`, { what: 'Photos', maxKB: 600 });
       // their EPK, attached by the team (Vivian, 2 Dec: "add a function where i can attach their EPK"). Private to
       // the team unless ticked to show on their page, as EPKs often carry phone numbers.
       if (b.epk) a.epk = { url: await savePdf(b.epk, `epk-${a.id}`), name: text(b.epkName, 120) || 'EPK.pdf', at: iso(), by: who.name };
       if (b.epk || a.epk) a.epkPublic = Boolean(b.epkPublic) && Boolean(a.epk);
-      // a page made from an EPK starts full: Claude writes the story from it (the team can change it in Edit the page text)
-      if (b.epk && b.write !== false) await fromEpk(a, { notes: text(b.note, 1000) }).catch((err) => console.warn(`Stage EPK writer ${a.id}: ${err.message}`));
       a.paths = [...new Set([...(a.paths || []), ...(Array.isArray(b.paths) ? b.paths : []).filter((k) => PATHWAYS[k])])];
-      if (['18+', 'under18'].includes(b.age)) a.age = b.age;
+      if (['18+', 'under18'].includes(b.age)) a.age = b.age; // before the writer: a young act's page never fetches a photo
+      // a page made from an email (or a new EPK) starts full: written from the EPK and what they sent, with their
+      // music, videos and a photo (the team can change it in Edit the page text). A failure never stops the page.
+      if ((b.epk || created) && b.write !== false) await fromEpk(a, { notes: text(b.note, 1000) }).catch((err) => console.warn(`Stage EPK writer ${a.id}: ${err.message}`));
       if (a.age === 'under18') a.shareable = false;
       if (b.enquiry) a.enquiry = text(b.enquiry, 20);
       if (b.note) a.notes = (a.notes || []).concat({ at: iso(), by: who.name, text: text(b.note, 1000) });
@@ -1086,5 +1151,5 @@ export function stageDomain(ctx) {
   const wanting = () => db.arArtists.filter((a) => isPublic(a) && !a.festivalArtist && !['paused', 'declined'].includes(a.status) && (a.age !== 'under18' || a.status === 'live'))
     .map((a) => ({ ...publicView(a), keen: Boolean(a.stillPlay) }))
     .sort((x, y) => (y.keen - x.keen) || (y.pledged + y.boosts) - (x.pledged + x.boosts));
-  return { routes, apply, shortHref, seedFestivalArtists, startFanPage, confirmFanPage, confirmPledge, fanTarget: FAN_TARGET, publicView, ownerView, artistOf, bySlug, isPublic, live, wanting, viewed, progress, stats, score, suggest, linkJom, syncJom, unlinkJom, jomStatus };
+  return { routes, apply, settled, fromEpk, shortHref, seedFestivalArtists, startFanPage, confirmFanPage, confirmPledge, fanTarget: FAN_TARGET, publicView, ownerView, artistOf, bySlug, isPublic, live, wanting, viewed, progress, stats, score, suggest, linkJom, syncJom, unlinkJom, jomStatus };
 }
