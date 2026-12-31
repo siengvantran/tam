@@ -34,7 +34,7 @@ if (form && B && B.nights.length) {
       const from = a.from ?? null;
       return `<button type="button" data-night="${esc(n.slug)}" aria-pressed="${state.night === n.slug}" ${off ? 'disabled' : ''}>
         ${esc(n.weekday.slice(0, 3))} ${n.day} ${esc(n.month.slice(0, 3))}<small>${esc(n.label || (B.nights.length > 1 && !B.festival ? n.title : ''))}</small>
-        <b>${off ? (a.left === 0 ? 'Sold out' : 'Closed') : from !== null ? `${n.sale.mode === 'own' ? 'from ' : ''}${pounds(from)}` : ''}</b></button>`;
+        <b>${off ? (a.left === 0 ? 'Sold out' : 'Closed') : from === 0 && n.sale.mode === 'own' && n.sale.tickets.every((t) => !t.price) ? 'Free' : from !== null ? `${n.sale.mode === 'own' && n.sale.tickets.length > 1 ? 'from ' : ''}${pounds(from)}` : ''}</b></button>`;
     }).join('');
   }
 
