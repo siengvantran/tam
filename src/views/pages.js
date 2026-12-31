@@ -184,9 +184,7 @@ function home(ctx, d, req) {
         <p class="label">${fest.season}</p><p>${fest.lede}</p>
         <div class="ctas"><a class="btn hot" href="${fest.path}">Explore the festival</a><a class="btn ghost" href="${fest.path}#book">Get tickets</a></div></div>
       ${fest.heroArt ? html`<img class="fb-art" src="${fest.heroArt}" alt="" loading="lazy">` : ''}</div></section>` : '',
-    upcoming: html`<section class="section"><div class="wrap">
-      <div class="head"><h2 class="chrome">Coming up</h2><a class="more" href="/whats-on">Everything on →</a></div>
-      ${up.length ? html`<div class="nights-grid">${up.slice(0, 8).map((n) => nightCard(ctx, n, avail(n)))}</div>` : html`<p class="muted">New nights are announced soon.</p>`}</div></section>`,
+    upcoming: comingUp(ctx, up, avail),
     legends: legends.length ? html`<section class="section"><div class="wrap">
       <div class="head"><div><div class="label">They played TAM</div><h2 class="chrome gold">Cult legends</h2></div><a class="more" href="/artists">All artists →</a></div>
       <div class="chips">${legends.map((a) => artistChip(a))}</div></div></section>` : '',
@@ -236,6 +234,52 @@ ${featuredHero(ctx, featuredNow(ctx))}
 ${ticker(c.site.ticker || [])}
 ${sections.map((k) => S[k])}`,
   });
+}
+
+// Coming up on the home page, from the audience's side (Sieng, 29 Dec: "the tam homepage and menus should focus on
+// 2027. Focusing on core weekly events"; Vivian, 29 Dec: "minimise the number of steps"). A weekly night shows once,
+// at its next date, instead of filling the grid with the same night again and again; one-off nights follow, with
+// the dates Sieng has announced that aren't listed yet (content/site.json homeDates) until a listing takes over.
+const normTitle = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+function comingUp(ctx, up, avail) {
+  const today = ctx.today();
+  const soon = up.filter((n) => !n.festival && n.date <= addDays(today, 42));
+  const count = new Map();
+  for (const n of soon) count.set(normTitle(n.title), (count.get(normTitle(n.title)) || 0) + 1);
+  const weekly = [];
+  const seen = new Set();
+  for (const n of up) {
+    const k = normTitle(n.title);
+    if (n.festival || (count.get(k) || 0) < 2 || seen.has(k)) continue;
+    seen.add(k);
+    weekly.push(n);
+  }
+  const specials = up.filter((n) => !n.festival && (count.get(normTitle(n.title)) || 0) < 2);
+  const listed = (d) => specials.some((n) => n.date === d.date && normTitle(n.title).split(' ').some((w) => w.length > 3 && normTitle(d.title).includes(w)));
+  const dates = (ctx.content.site.homeDates || []).filter((d) => d.date >= today && !listed(d));
+  const special = [...specials.map((n) => ({ date: n.date, card: nightCard(ctx, n, avail(n)) })), ...dates.map((d) => ({ date: d.date, card: saveTheDate(d) }))]
+    .sort((a, b) => a.date.localeCompare(b.date)).slice(0, 8);
+  if (!weekly.length && !special.length) return html`<section class="section"><div class="wrap"><div class="head"><h2 class="chrome">Coming up</h2></div><p class="muted">New nights are announced soon.</p></div></section>`;
+  return html`${weekly.length ? html`<section class="section"><div class="wrap">
+      <div class="head"><div><div class="label">Every week at TAM</div><h2 class="chrome">Your regular nights</h2></div><a class="more" href="/whats-on">Everything on →</a></div>
+      <div class="nights-grid">${weekly.slice(0, 8).map((n) => nightCard(ctx, n, avail(n)))}</div></div></section>` : ''}
+    ${special.length ? html`<section class="section"><div class="wrap">
+      <div class="head"><div><div class="label">One night only</div><h2 class="chrome gold">Special nights</h2></div><a class="more" href="/whats-on">Everything on →</a></div>
+      <div class="nights-grid">${special.map((x) => x.card)}</div></div></section>` : ''}`;
+}
+function addDays(iso, n) {
+  const d = new Date(`${iso}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+// A date announced before its listing: same card shape as a night, "Tickets soon".
+function saveTheDate(d) {
+  const dt = new Date(`${d.date}T12:00:00Z`);
+  const wd = dt.toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' });
+  const mo = dt.toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' });
+  const inner = html`<div class="nc-date"><b>${String(dt.getUTCDate())}</b><span>${mo.slice(0, 3)}</span><small>${wd.slice(0, 3)}</small></div>
+    <div class="nc-body"><div class="label">Save the date</div><h3>${d.title}</h3>${d.text ? html`<p class="muted">${d.text}</p>` : ''}<p class="price muted">Tickets soon</p></div>`;
+  return html`<article class="night-card">${d.href ? html`<a href="${d.href}">${inner}</a>` : html`<div class="nc-static">${inner}</div>`}</article>`;
 }
 
 // Dana Gillespie's Christmas Party video near the top of the home page until the night (Sieng, 6 Dec: "add this to
