@@ -155,5 +155,17 @@
       "date": "2027-01-05",
       "note": "Closed: TAM reopens Wed 6 Jan 2027 (Vivian, 9 Dec)"
     }
+  ],
+  "homeDates": [
+    {
+      "date": "2027-02-12",
+      "title": "Ziggy 55"
+    },
+    {
+      "date": "2027-02-13",
+      "title": "Dana’s Valentine",
+      "text": "Dana Gillespie’s Valentine gig.",
+      "href": "/artists/danagillespie"
+    }
   ]
 }
